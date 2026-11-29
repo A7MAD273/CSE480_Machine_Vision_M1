@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSE480 Milestone 1</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<div class="layout">
+<nav class="side" id="nav">
+  <h1>CSE480 — Milestone 1</h1>
+  <div class="sub">Oxford-IIIT Pet · Features + Nearest Neighbours</div>
+  <a href="#s1">1. نظرة عامة</a>
+  <a href="#s2">2. الداتا والـ Splits</a>
+  <a href="#s3">3. Preprocessing</a>
+  <a href="#s4">4. Handcrafted Features</a>
+  <a href="#s5">5. Transformer (Swin-T)</a>
+  <a href="#s6">6. Bag of Visual Words</a>
+  <a href="#s7">7. Matrix Evolution</a>
+  <a href="#s8">8. Feature Dictionary</a>
+  <a href="#s9">9. mRMR</a>
+  <a href="#s10">10. 1-NN و K-NN</a>
+  <a href="#s11">11. النتايج والمقارنات</a>
+  <a href="#s12">12. Cost Analysis</a>
+  <a href="#s13">13. الخلاصة</a>
+  <a href="#s14">14. Submission Checklist</a>
+  <a href="#s15">15. شرح الـ Functions</a>
+  <button class="themebtn" id="themeBtn">☾ / ☀ تبديل الثيم</button>
+</nav>
+<main>
+
+<!-- ============================== 1 -->
+<section id="s1">
+<h2>1. نظرة عامة على المشروع</h2>
+<p><b>الهدف:</b> عايزين نعرف سلالة (breed) القطة أو الكلب من الصورة. فيه <b>37 breed</b> في داتا <span class="en">Oxford-IIIT Pet</span>، بعدد <b>7,349 صورة</b>. في Milestone 1 مفيش training لـ neural network. بنحوّل كل صورة لـ <b>vector من الأرقام (features)</b> بـ 3 طرق، وبعدين نصنّف بـ <span class="en">1-NN / K-NN</span> احنا كاتبينه من الصفر: الصورة الجديدة تاخد breed أقرب صور ليها في TRAIN.</p>
+<div class="kpis" id="kpis"></div>
+<h3>الـ Workflow كله في سطر</h3>
+<div class="flow" id="miniflow"></div>
+<p>الطرق التلاتة لاستخراج الـ features:</p>
+<ol>
+<li><b>Handcrafted descriptors</b>: احنا كاتبين المعادلات بإيدينا. <span class="en">Colour statistics</span> (ألوان)، و<span class="en">LBP و GLCM</span> (texture)، و<span class="en">HOG و Pooled HOG</span> (اتجاه الحواف والشكل).</li>
+<li><b>Frozen Vision Transformer</b>: موديل <span class="en">Swin-Tiny</span> متدرب قبل كده على ImageNet. بنستخدمه زي ما هو (frozen) عشان يطلّع vector من 768 رقم لكل صورة.</li>
+<li><b>Bag of Visual Words</b>: بنطلّع نقط مميزة بـ SIFT، ونجمّعها في "كلمات بصرية" بـ k-means، وكل صورة بتتوصف بـ histogram للكلمات دي.</li>
+</ol>
+<div class="note">كل الأرقام في الصفحة دي بتتقري من ملفات النتايج اللي طلعت من التشغيل الحقيقي (<code>results/</code> و<code>features/</code>) عن طريق <code>python -m src.build_outputs</code>. مفيش ولا رقم مكتوب بالإيد.</div>
+<div class="note"><b>قاعدة المصفوفات:</b> الصف (row) = صورة، والعمود (column) = feature. الـ labels في array منفصلة بنفس الترتيب. إضافة feature = إضافة <b>عمود</b>، وإضافة صورة = إضافة <b>صف</b>، والـ feature selection = <b>حذف أعمدة</b>، والـ standardisation = <b>تغيير القيم بس</b>، والـ predictions = <b>vector منفصل</b>.</div>
+</section>
+
+<!-- ============================== 2 -->
+<section id="s2">
+<h2>2. الداتا والـ Splits</h2>
+<img class="fig" src="assets/dataset_examples.png" alt="dataset examples">
+<p class="cap">أمثلة من الداتا، صورة من كل 3 breeds (معروضة بعد التصغير لـ 128×128).</p>
+<h3>إزاي قسمنا الداتا؟</h3>
+<ul>
+<li>الداتا جاية معاها قايمتين رسميتين: <code>trainval.txt</code> (3,680 صورة) و<code>test.txt</code> (3,669 صورة).</li>
+<li><b>TEST</b> = الـ test الرسمي زي ما هو، ومبنستخدموش في أي قرار.</li>
+<li>الـ trainval بنقسمه لـ <b>TRAIN</b> و<b>VAL</b> بنسبة <span class="en" data-v="valratio"></span> لـ VAL، و<b>stratified by breed</b>: جوه كل breed لوحده بنعمل shuffle بالـ <span class="en">seed = <span data-v="seed"></span></span>.</li>
+<li>الأحجام: <b>TRAIN = <span data-v="ntrain"></span></b>، <b>VAL = <span data-v="nval"></span></b>، <b>TEST = <span data-v="ntest"></span></b>. نسبة VAL في كل breed بين <span data-v="valshare"></span>.</li>
+</ul>
+<details><summary>ليه stratification ضروري؟</summary>
+<p>كل breed فيه حوالي 100 صورة trainval. لو سحبنا 20% عشوائي من الكل، ممكن breed يطلعله 12 صورة في VAL وbreed تاني 28. ساعتها الـ VAL accuracy هتتأثر بالحظ (أنهي breeds وقعت في VAL) بدل جودة الـ features. لما بنقسم جوه كل breed، نسب الـ breeds في TRAIN وVAL بتبقى واحدة.</p></details>
+<details><summary>ليه VAL_RATIO = 0.2 بالظبط؟ (قيمة مختارة بالمنطق، مش متجرّبة)</summary>
+<p>مع 0.2 بيبقى عندنا حوالي 80 صورة TRAIN و20 VAL لكل breed. لو استخدمنا 0.1، يبقى 10 صور VAL بس لكل breed والصورة الواحدة تساوي 0.14% من الـ accuracy، فالرقم يبقى noisy جداً. ولو 0.3 بنشيل 30% من الجيران اللي الـ K-NN محتاجهم. علشان كده 0.2 هي الحل الوسط المعتاد. والـ seed مش hyper-parameter، هو بس عشان النتيجة تتكرر بالظبط.</p></details>
+<h3>Index files</h3>
+<p>الـ split بيتحفظ <b>مرة واحدة</b> في <code>data/splits/train_indices.npy</code> و<code>val_indices.npy</code> و<code>test_indices.npy</code> (فيهم <span class="en">image_id</span> متترتبين). كل المراحل بتقرا نفس الملفات دي، والكود بيرفض يعمل split جديد فوقهم. الـ <span class="en">image_id</span> (من 0 لـ 7348) هو هوية الصف في كل feature matrix.</p>
+<img class="fig" src="assets/dataset_breed_distribution.png" alt="breed distribution">
+<p class="cap">عدد الصور لكل breed في TRAIN وVAL وTEST.</p>
+<h4>فحص الداتا (validation)</h4>
+<div id="dsval"></div>
+<div class="tbl-wrap" style="max-height:360px;overflow-y:auto" id="tbl-dist"></div>
+</section>
+
+<!-- ============================== 3 -->
+<section id="s3">
+<h2>3. Preprocessing (كله from scratch)</h2>
+<p><b>بنعمل إيه؟</b> بنجرّب عمليات بتغيّر الصورة قبل استخراج الـ features، وبنقيس تأثير كل عملية على الـ <b>VAL accuracy بتاعة 1-NN</b>.</p>
+<p><b>البروتوكول (زي ما الدكتور طالب):</b> بنغيّر <b>خطوة واحدة بس</b> في كل مرة عن الـ <b>baseline</b> (128×128، من غير filter ولا contrast ولا normalisation).</p>
+<div class="tbl-wrap"><table class="mtable"><tbody>
+<tr><td>Fixed (ثابت في كل التجارب)</td><td>الـ descriptor = كل الـ handcrafted families (Colour + LBP + GLCM + HOG + Pooled HOG) بالـ parameters الـ default، والـ classifier = 1-NN Euclidean، والـ features بتتعمل standardise بإحصائيات TRAIN. TRAIN = 2,944 جار، والتقييم على VAL = 736. TEST مش مستخدم.</td></tr>
+<tr><td>Changed (المتغير)</td><td>خطوة preprocessing واحدة.</td></tr>
+<tr><td>Input</td><td>صور TRAIN وVAL</td></tr>
+<tr><td>Output matrix</td><td><span class="en">X_train (2944 × D)</span> و<span class="en">X_val (736 × D)</span>. الـ D بيتغير بس مع الـ resolution (عشان HOG بيعتمد على عدد الـ cells).</td></tr>
+<tr><td>Rows / Columns</td><td>الصفوف نفس الصور. عدد الأعمدة ثابت ماعدا تجارب الـ resizing.</td></tr>
+<tr><td>Selection criterion</td><td>VAL 1-NN accuracy، مش شكل الصورة.</td></tr>
+<tr><td>قاعدة القرار (مكتوبة قبل ما نشوف الأرقام)</td><td>لكل مجموعة (filter، contrast، normalisation، resolution) بناخد أحسن option <b>لو بيعدّي الـ baseline</b>. لو أكتر من مجموعة اتحسنت، بنجرّب التركيبة مرة واحدة ونحتفظ بيها بس لو مش أوحش من أحسن تغيير لوحده. <b>مبنجمعش كل العمليات على بعض أوتوماتيك.</b></td></tr>
+</tbody></table></div>
+<h3>جرّب كل عملية</h3>
+<div class="tabs" id="prepTabs"></div>
+<div id="prepBody"></div>
+<h3>Table 1.1 — Preprocessing (one change at a time)</h3>
+<div class="tbl-wrap" id="tbl-11"></div>
+<img class="fig" src="assets/fig2_preprocessing_val_accuracy.png" alt="fig2">
+<p class="cap">Figure 2: الـ VAL 1-NN accuracy لكل تجربة. الخط المتقطع = الـ baseline.</p>
+<div class="note" id="prepDecision"></div>
+<img class="fig" src="assets/prep_overview.png" alt="overview">
+<p class="cap">كل العمليات على 3 صور من breeds مختلفة.</p>
+</section>
+
+<!-- ============================== 4 -->
+<section id="s4">
+<h2>4. Method 1 — Handcrafted Features</h2>
+<p>كل family عبارة عن <b>function منفصلة</b> بتاخد صورة (بعد الـ preprocessing المختار: <b class="en" data-v="prepsel"></b>) وترجّع <b>vector 1-D</b>. كلها مكتوبة من الصفر بـ NumPy. المسموح بس: مكتبة للـ I/O، والـ resizing، والتحويل لـ grey/HSV، والـ counting (bincount).</p>
+<h3>اختيار الـ parameters (tuning على VAL)</h3>
+<p>بعد ما اخترنا الـ preprocessing، عملنا <b>coordinate search</b> صغير: بنغيّر parameter واحد ونثبّت الباقي، ونقيّم الـ family <b>لوحدها</b> بـ 1-NN على VAL. بناخد الأحسن (ولو فيه تعادل بناخد اللي عدد features بتاعه أقل)، وبعدين ننتقل للـ parameter اللي بعده. القيم اللي مش في الجدول ده <b>engineering defaults</b> مختارة بالمنطق ومتجرّبتش، وده مكتوب جنب كل واحدة.</p>
+<img class="fig" src="assets/stage2_descriptor_tuning.png" alt="tuning">
+<div class="tabs" id="famTabs"></div>
+<div id="famBody"></div>
+<h3>Figure 3 — مقارنة بين breeds مختلفة</h3>
+<img class="fig" src="assets/fig3_color_histograms.png" alt="color">
+<p class="cap">RGB وhue histograms لـ 4 breeds (قطتين وكلبين).</p>
+<img class="fig" src="assets/fig3_lbp_histograms.png" alt="lbp">
+<p class="cap">صورة الـ LBP codes والـ histogram بتاعها.</p>
+<img class="fig" src="assets/fig3_glcm_statistics.png" alt="glcm">
+<p class="cap">الـ GLCM (d=1، 0°) والـ statistics بتاعتها لكل breed.</p>
+<h3>Figure 7 — HOG وLBP وSIFT</h3>
+<img class="fig" src="assets/fig7_hog_gradient_steps.png" alt="hog steps">
+<p class="cap">خطوات HOG: grey ← Gx ← Gy ← magnitude ← orientation.</p>
+<img class="fig" src="assets/fig7_descriptor_visualisations.png" alt="descriptors">
+</section>
+
+<!-- ============================== 5 -->
+<section id="s5">
+<h2>5. Method 2 — Frozen Pretrained Vision Transformer</h2>
+<div class="tbl-wrap"><table class="mtable"><tbody id="trTable"></tbody></table></div>
+<img class="fig" src="assets/transformer_architecture.png" alt="swin">
+<p class="cap">Swin-Tiny: الصندوق الأزرق frozen، والـ classification head (1000 class) متشال.</p>
+<h3>ليه Swin-Tiny بالذات؟</h3>
+<ul>
+<li>الدكتور اقترح Swin-Tiny أو ViT-B/16 أو DeiT-S. <b>Swin-T</b>: 28M parameter، و4.5 GFLOPs، و81.2% top-1 على ImageNet-1k. <b>DeiT-S</b>: 22M parameter، و4.6 GFLOPs، و79.9%. <b>ViT-B/16</b> (المتدرب على ImageNet-1k بس): 86M parameter، و17.6 GFLOPs، و~77.9%.</li>
+<li>يعني Swin-T أدق الاختيارات وتكلفته زي DeiT-S، وأرخص من ViT-B/16 حوالي 4 مرات. ده مهم لأن التشغيل بيحصل على CPU من غير GPU.</li>
+<li>الـ windows بتاعته hierarchical (من 56×56 لحد 7×7)، فالـ features بتجمع تفاصيل صغيرة زي الفرو وشكل عام زي الوش والودان.</li>
+<li><b>ملحوظة صريحة:</b> ده اختيار مبني على المنطق والأرقام المنشورة. احنا مجرّبناش التلات موديلات على VAL.</li>
+</ul>
+<h3>خطوات كل صورة</h3>
+<div class="math">RGB uint8 (224×224) → x/255 → (x − [0.485,0.456,0.406]) / [0.229,0.224,0.225] → Swin-T (no head) → LayerNorm → GlobalAvgPool(7×7) → ℝ<sup>768</sup></div>
+<ul>
+<li><b>Frozen:</b> الموديل في <code>eval()</code>، وكل <code>requires_grad=False</code>، والحساب تحت <code>torch.no_grad()</code>. مفيش training ولا fine-tuning ولا gradient.</li>
+<li><b>Cache:</b> الـ vectors اتحسبت <b>مرة واحدة</b> واتحفظت في <code>features/transformer/</code>، وكل المراحل بعد كده بتقراها من هناك.</li>
+<li><b>الـ embedding بيمثّل إيه؟</b> كل رقم من الـ 768 هو متوسط channel من آخر stage على كل مكان في الصورة. الـ channels دي اتعلمت إنها تفرّق بين 1000 class في ImageNet (منهم أكتر من 100 سلالة كلاب وقطط)، فهي بتوصف أجزاء الحيوان (ودان، وبوز، ونقشة الفرو). عمود لوحده ملوش معنى نقدر نسمّيه. المعنى في الـ vector كله.</li>
+</ul>
+<div class="kpis" id="trKpis"></div>
+</section>
+
+<!-- ============================== 6 -->
+<section id="s6">
+<h2>6. Method 3 — Bag of Visual Words</h2>
+<p><b>الفكرة:</b> زي ما نوصف مقالة بعدد مرات كل كلمة فيها، بنوصف الصورة بعدد مرات ظهور كل "<b>كلمة بصرية</b>" (patch نمطي) فيها.</p>
+<h3>3 matrices مختلفين (متلخبطش بينهم)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Matrix</th><th>الشكل</th><th>الصف</th><th>العمود</th></tr></thead><tbody id="bovwMats"></tbody></table></div>
+<ol>
+<li><b>SIFT:</b> على صور 224×224 grey (OpenCV SIFT، مسموح). كل keypoint ليه 128 رقم: 4×4 cells حوالين النقطة × 8 اتجاهات gradient. متوسط عدد الـ keypoints للصورة: <span data-v="kpmean"></span> (أقل حاجة <span data-v="kpmin"></span> وأكتر حاجة <span data-v="kpmax"></span>، ومفيش صورة طلع لها صفر).</li>
+<li><b>Vocabulary:</b> بناخد ≤ 200 descriptor عشوائي من كل صورة <b>TRAIN بس</b> (يعني <span data-v="vsample"></span> descriptor)، وبعدين k-means (seed 42). مراكز الـ clusters هي الـ visual words. <b>VAL وTEST عمرهم ما دخلوا في بناء الـ vocabulary.</b></li>
+<li><b>Encoding:</b> كل descriptor بيروح لأقرب word (Euclidean من الصفر)، ونعمل histogram فيه V عمود، وبعدين <b>L1-normalise</b> (المجموع = 1)، عشان الصورة اللي فيها 500 keypoint تتقارن بصورة فيها 50.</li>
+<li><b>اختيار V</b> من {100، 200، 500} على VAL بـ 1-NN. نفس الـ vocabulary النهائي بيتطبق على TRAIN وVAL وTEST.</li>
+</ol>
+<div class="tbl-wrap" id="tbl-bovw"></div>
+<img class="fig" src="assets/stage4_bovw_vocabulary.png" alt="bovw">
+<div class="note" id="bovwNote"></div>
+</section>
+
+<!-- ============================== 7 -->
+<section id="s7">
+<h2>7. Matrix Evolution — رحلة المصفوفات</h2>
+<p>اضغط على أي matrix عشان تشوف شكلها الحقيقي، والعملية اللي طلّعتها، وهي بتضيف ولا بتشيل ولا بتغيّر إيه، ورايحة لمين بعد كده.</p>
+<div class="flow" id="flow"></div>
+<div id="nodeBody"></div>
+<h3>جدول الـ Matrix documentation لكل مرحلة</h3>
+<div id="stageMats"></div>
+</section>
+
+<!-- ============================== 8 -->
+<section id="s8">
+<h2>8. Feature Dictionary</h2>
+<p>ملف <code>features/feature_dictionary.json</code> فيه entry لكل عمود من الـ <b><span data-v="ncols"></span></b> عمود في <span class="en">X_ALL</span>. كل matrix تانية (Colour، LBP، ...) عبارة عن block متصل من ALL بنفس الترتيب. الكود بيتأكد أوتوماتيك إن الـ dictionary مطابق للملفات (<code>feature_dictionary.validate()</code>، النتيجة: <span data-v="dictok"></span>).</p>
+<h4>الـ JSON schema</h4>
+<div class="tbl-wrap" id="tbl-schema"></div>
+<div class="tbl-wrap" id="tbl-ranges"></div>
+<h4>بحث</h4>
+<p><input class="search" id="dictQ" placeholder="ابحث بالاسم أو الوصف (مثلاً hog_b0 أو entropy)"> <select id="dictF"><option value="">كل الـ families</option></select> <span id="dictCount"></span></p>
+<div class="tbl-wrap" style="max-height:420px;overflow-y:auto" id="tbl-dict"></div>
+</section>
+
+<!-- ============================== 9 -->
+<section id="s9">
+<h2>9. mRMR Feature Selection</h2>
+<div class="tbl-wrap"><table class="mtable"><tbody id="mrmrInfo"></tbody></table></div>
+<h3>الخوارزمية خطوة بخطوة (greedy)</h3>
+<ol>
+<li>نحسب <b>relevance</b> لكل عمود = <span class="en">F-statistic</span> (ANOVA): التباين بين متوسطات الـ 37 breed ÷ التباين جوه كل breed. كل ما الرقم يكبر، العمود بيفرّق بين الـ breeds أحسن.</li>
+<li>أول feature = أعلى relevance.</li>
+<li>في كل خطوة بعد كده، لكل عمود f لسه متختارش:
+<div class="math">score(f) = F(f) / mean<sub>s ∈ S</sub> |corr(f, s)|</div>
+يعني بنقسم (<b>ratio</b> مش difference) على متوسط الـ correlation مع اللي اخترناهم قبل كده. العمود المكرر بيتعاقب.</li>
+<li>بنكرر لحد ما نوصل k = 20 أو 50 أو 100.</li>
+</ol>
+<p><b>Fit على TRAIN بس</b> بالقيم الأصلية (الـ F والـ correlation مبيتأثروش بالـ scale). الـ <b>indices</b> اللي طلعت بتتطبق زي ما هي على VAL وTEST، والـ classifier بياخد <b>القيم الأصلية</b> للأعمدة دي (مش الـ scores)، وبعدين بنعمل standardise بإحصائيات TRAIN.</p>
+<div class="tbl-wrap" id="tbl-mrmrshape"></div>
+<h3>اتختار إيه؟</h3>
+<div class="tabs" id="mrmrTabs"></div>
+<div class="tbl-wrap" style="max-height:300px;overflow-y:auto" id="mrmrSel"></div>
+<div class="note" id="mrmrNote"></div>
+</section>
+
+<!-- ============================== 10 -->
+<section id="s10">
+<h2>10. الـ Classifiers: 1-NN و K-NN (from scratch)</h2>
+<h3>Standardisation الأول</h3>
+<div class="math">z<sub>ij</sub> = (x<sub>ij</sub> − μ<sub>j</sub><sup>TRAIN</sup>) / σ<sub>j</sub><sup>TRAIN</sup></div>
+<p>ليه؟ الـ K-NN بيقارن بالمسافة. عمود بيتراوح من 0 لـ 255 (متوسط لون) هيغطي على عمود من 0 لـ 0.05 (LBP bin) بس عشان الوحدة مختلفة. بعد الـ standardisation كل عمود بيبقى متوسطه 0 وانحرافه 1 على TRAIN. نفس μ وσ (بتوع TRAIN) بيتطبقوا على VAL وTEST، والعمود اللي σ بتاعه 0 بيبقى كله أصفار. <b>شكل الـ matrix مبيتغيرش، القيم بس اللي بتتغير.</b></p>
+<h3>المسافات</h3>
+<div class="grid2">
+<div><h4>Euclidean</h4><div class="math">d(q,t) = √(‖q‖² + ‖t‖² − 2 q·t)</div><p>بتقيس <b>الفرق في القيم</b>. vector طوله ضعف التاني بيبقى بعيد عنه.</p><div id="exEuc"></div></div>
+<div><h4>Cosine</h4><div class="math">d(q,t) = 1 − q·t / (‖q‖ ‖t‖)</div><p>بتقيس <b>الزاوية</b> بس، يعني الـ "profile" أو شكل الـ vector، وبتتجاهل طوله.</p><div id="exCos"></div></div>
+</div>
+<p><b>Vectorised:</b> لكل batch من صور الـ query، بنحسب كل المسافات لكل صور TRAIN بضرب matrices واحد (<code>Q @ T.T</code>). الـ loop على الـ batches بس، <b>مفيش loop على الأزواج</b>.</p>
+<h3>Neighbour selection → Voting → Tie-break</h3>
+<ol>
+<li><code>argpartition</code> بيجيب أقرب K صورة، وبعدين بنرتبهم من الأقرب للأبعد.</li>
+<li><b>Uniform vote:</b> كل جار ليه صوت واحد للـ breed بتاعه.</li>
+<li><b>Tie:</b> لو أكتر من breed خدوا نفس أعلى عدد أصوات، بنمشي على الجيران من الأقرب وبناخد أول واحد الـ breed بتاعه من الـ breeds المتعادلة. يعني "break ties by the nearest neighbour".</li>
+<li>الـ 1-NN = K=1 Euclidean، ومفيهوش settings. علشان كده الفرق في الـ accuracy بييجي من الـ features بس.</li>
+</ol>
+<div class="note">مثال من الـ tests (<code>tests/test_knn.py</code>): TRAIN = {0→class 0، 1→class 1، 3→class 0، 4→class 1}، وK=4، والـ query = 0.9. الأصوات 2 مقابل 2 (تعادل)، وأقرب جار هو x=1 (class 1)، فالنتيجة <b>class 1</b>.</div>
+<h3>Grid search على VAL</h3>
+<p>لكل feature set: <span class="en">K ∈ {3,5,9,15} × distance ∈ {Euclidean, Cosine}</span> = 8 settings. بناخد الأعلى في VAL accuracy (لو فيه تعادل: K الأصغر، وبعدين Euclidean). بعد كده <b>بنقيّم على TEST مرة واحدة بس</b> بالـ setting المختار.</p>
+<h3>Figure 4 — VAL accuracy vs K (interactive)</h3>
+<p><select id="kSet"></select></p>
+<div class="legend"><span><i style="background:#257de0"></i>Euclidean</span><span><i style="background:#f47230"></i>Cosine</span><span><i style="background:#999;height:1px"></i>1-NN</span></div>
+<div class="chart" id="kChart"></div>
+<img class="fig" src="assets/fig4_val_accuracy_vs_k.png" alt="fig4">
+<h3>Table 1.3 — K-NN grid</h3>
+<div class="tbl-wrap" style="max-height:420px;overflow-y:auto" id="tbl-13"></div>
+<div class="note" id="distNote"></div>
+</section>
+
+<!-- ============================== 11 -->
+<section id="s11">
+<h2>11. النتايج والمقارنات</h2>
+<h3>Table 1.2 — Feature sets</h3>
+<div class="tbl-wrap" id="tbl-12"></div>
+<div id="t12Note"></div>
+<img class="fig" src="assets/accuracy_vs_dimension.png" alt="acc vs dim">
+<h3>Table 1.4 — Feature selection (mRMR on ALL)</h3>
+<div class="tbl-wrap" id="tbl-14"></div>
+<img class="fig" src="assets/fig5_mrmr_val_accuracy.png" alt="fig5">
+<div id="t14Note"></div>
+<h3>Figure 6 — Confusion matrices</h3>
+<div class="tabs" id="cmTabs"></div>
+<img class="fig" id="cmImg" src="" alt="confusion">
+<h3>ليه الـ handcrafted بتقع جامد على TEST؟</h3>
+<div id="gapNote"></div>
+<div class="tbl-wrap" id="tbl-gap"></div>
+</section>
+
+<!-- ============================== 12 -->
+<section id="s12">
+<h2>12. Cost Analysis</h2>
+<p><b>الهاردوير:</b> <span class="en" id="hw"></span>. كل الأوقات اتقاست فعلاً بـ <code>time.perf_counter</code> على الجهاز ده. وقت الـ extraction اتقاس جوه كل worker لكل صورة. وقت الـ prediction = (distance + بحث الجيران + vote) ÷ عدد صور TEST، وأحسن قراءة من 3. الـ memory = حجم الـ float32 matrices لكل الـ 7,349 صورة (والـ weights أو الـ vocabulary لو موجودين).</p>
+<div class="warn">الجهاز ده cloud server فيه 4 CPUs ومن غير GPU، مش لابتوب الفريق. لو شغلتوا على لابتوبكم الأرقام هتتغير، بس الترتيب بين الطرق هيفضل غالباً زي ما هو. ملفات <code>results/cost_analysis/*.json</code> بتتكتب تاني أوتوماتيك مع كل تشغيل.</div>
+<h3>Table 1.5 — Cost</h3>
+<div class="tbl-wrap" id="tbl-15"></div>
+<img class="fig" src="assets/cost_extraction_time.png" alt="cost">
+</section>
+
+<!-- ============================== 13 -->
+<section id="s13">
+<h2>13. الخلاصة</h2>
+<div id="conclusions"></div>
+</section>
+
+<!-- ============================== 14 -->
+<section id="s14">
+<h2>14. Submission Checklist (final audit)</h2>
+<p>كل requirement من ملف الدكتور (Milestone 1)، والملف اللي بيعمله، والـ test بتاعه، والـ output المحفوظ. الجدول ده بيتولد أوتوماتيك وبيتأكد إن الملفات موجودة فعلاً.</p>
+<div class="tbl-wrap" id="tbl-audit"></div>
+<div class="warn"><b>محتاج منكم:</b> قسم "Individual contributions" في الـ report (مين عمل إيه). ده متسابش فاضي عن قصد، ولازم تكتبوه انتوا. وكمان الـ git tag <code>m1-final</code> بيتعمل بعد ما تعملوا push للـ repo بتاعكم (الأوامر في README).</div>
+</section>
+
+<!-- ============================== 15 -->
+<section id="s15">
+<h2>15. شرح الـ Functions المهمة</h2>
+<p>لكل function: الغرض، والـ inputs والـ outputs، والـ parameters، والرياضة، والخطوات، ومثال، وأخطاء شائعة، وبتسلّم لمين. الشرح الكامل لكل ملف موجود في <code>docs/code_explanations.md</code>.</p>
+<div id="funcs"></div>
+</section>
+</main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

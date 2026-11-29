@@ -1,0 +1,37 @@
+{
+  "RGB_HIST_BINS": 16,
+  "HUE_HIST_BINS": 18,
+  "LBP_NEIGHBORS": 8,
+  "LBP_RADIUS": 1,
+  "LBP_GRID_ROWS": 2,
+  "LBP_GRID_COLS": 2,
+  "GLCM_GRAY_LEVELS": 64,
+  "GLCM_DISTANCES": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "GLCM_ANGLES_DEG": [
+    0,
+    45,
+    90,
+    135
+  ],
+  "HOG_CELL_SIZE": 8,
+  "HOG_BLOCK_SIZE": 2,
+  "HOG_ORIENTATION_BINS": 9,
+  "HOG_POOLING_GRID": 4,
+  "HOG_POOLING_METHOD": "mean",
+  "TUNING": {
+    "method": "coordinate search, 1-NN VAL accuracy of each family alone",
+    "preprocessing": {
+      "resize": 64,
+      "filter": "none",
+      "contrast": "none",
+      "normalisation": "none"
+    },
+    "table": "results/tables/stage2_descriptor_tuning.csv"
+  },
+  "_why": "see docs/parameter_justifications.md; TUNING is filled by Stage 2 when candidate values were compared on VAL"
+}

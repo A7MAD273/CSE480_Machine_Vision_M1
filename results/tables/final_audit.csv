@@ -1,0 +1,34 @@
+requirement,implemented,code,tested,test,output_saved,output,html_documented,section
+"Stratified TRAIN/VAL split of trainval, official TEST, index files",True,src/splitting.py,True,tests/test_dataset.py,True,data/splits/train_indices.npy,True,dataset
+Split sizes stated,True,src/stage0_data.py,True,tests/test_dataset.py,True,results/metrics/stage0_dataset.json,True,dataset
+"Mean, Gaussian, median filters from scratch",True,src/preprocessing.py,True,tests/test_preprocessing.py,True,results/figures/prep_mean.png,True,prep
+Histogram equalisation + contrast stretching (own histogram),True,src/preprocessing.py,True,tests/test_preprocessing.py,True,results/figures/prep_hist_eq.png,True,prep
+Per-image intensity normalisation,True,src/preprocessing.py,True,tests/test_preprocessing.py,True,results/figures/prep_per_image.png,True,prep
+Resizing 128 / 96 / 64 compared,True,src/stage1_preprocessing.py,True,tests/test_preprocessing.py,True,results/figures/prep_resize.png,True,prep
+"One change at a time, fixed descriptor + 1-NN, chosen by VAL (Table 1.1)",True,src/stage1_preprocessing.py,False,-,True,results/tables/table_1_1_preprocessing.csv,True,prep
+"Colour statistics (mean/std/skew/kurt per RGB+HSV), RGB + hue histograms",True,src/color_features.py,True,tests/test_color.py,True,features/handcrafted/color_train_X.npy,True,hand
+Uniform LBP full image + grid,True,src/lbp.py,True,tests/test_lbp.py,True,features/handcrafted/lbp_train_X.npy,True,hand
+GLCM contrast/homogeneity/energy/correlation/entropy,True,src/glcm.py,True,tests/test_glcm.py,True,features/handcrafted/glcm_train_X.npy,True,hand
+HOG with block normalisation,True,src/hog.py,True,tests/test_hog.py,True,features/handcrafted/hog_train_X.npy,True,hand
+Pooled lower-dimensional HOG,True,src/pooled_hog.py,True,tests/test_hog.py,True,features/handcrafted/pooled_hog_train_X.npy,True,hand
+"Frozen ImageNet ViT (Swin-T), 224 + ImageNet norm, no head, cached",True,src/transformer.py,False,-,True,features/transformer/transformer_train_X.npy,True,vit
+"SIFT + k-means vocabulary on TRAIN (<=200/img), V chosen on VAL from {100,200,500}, L1 histograms",True,src/bovw.py,True,tests/test_bovw.py,True,features/vocabularies/vocabulary_final.npy,True,bovw
+Feature matrices per method + ALL for TRAIN/VAL/TEST as .npy with labels,True,src/stage5_6_matrices.py,True,tests/test_matrices.py,True,features/all/all_train_X.npy,True,matrix
+"Feature dictionary JSON (index, name, method, computation, preprocessing, resolution)",True,src/feature_dictionary.py,True,tests/test_matrices.py,True,features/feature_dictionary.json,True,dict
+Extraction time per image per method,True,src/cost_analysis.py,False,-,True,results/tables/table_1_5_cost.csv,True,cost
+"mRMR library on ALL, fit on TRAIN, k in {20,50,100} chosen on VAL, original values",True,src/feature_selection.py,True,tests/test_matrices.py,True,results/tables/table_1_4_feature_selection.csv,True,mrmr
+"1-NN and K-NN from scratch, vectorised, TRAIN standardisation",True,src/knn.py,True,tests/test_knn.py,True,results/predictions/all_knn_test_pred.npy,True,clf
+"Grid K x distance on VAL, ties by nearest neighbour, TEST once (Table 1.3)",True,src/stage8_10_classification.py,True,tests/test_knn.py,True,results/tables/table_1_3_knn_grid.csv,True,clf
+Table 1.2 feature sets with confusion matrices,True,src/stage8_10_classification.py,False,-,True,results/tables/table_1_2_feature_sets.csv,True,results
+Table 1.5 cost,True,src/cost_analysis.py,False,-,True,results/tables/table_1_5_cost.csv,True,cost
+Fig: images + histograms before/after each preprocessing step,True,src/visualization.py,False,-,True,results/figures/prep_overview.png,True,prep
+Fig: 1-NN VAL accuracy per preprocessing change,True,src/visualization.py,False,-,True,results/figures/fig2_preprocessing_val_accuracy.png,True,prep
+Fig: colour/LBP histograms + GLCM statistics for different breeds,True,src/visualization.py,False,-,True,results/figures/fig3_glcm_statistics.png,True,hand
+Fig: VAL accuracy vs K for every feature set,True,src/visualization.py,False,-,True,results/figures/fig4_val_accuracy_vs_k.png,True,clf
+Fig: VAL accuracy vs k for mRMR,True,src/visualization.py,False,-,True,results/figures/fig5_mrmr_val_accuracy.png,True,mrmr
+Fig: confusion matrices,True,src/visualization.py,False,-,True,results/figures/fig6_confusion_all_test.png,True,results
+"Fig: HOG, LBP and keypoint visualisations",True,src/visualization.py,False,-,True,results/figures/fig7_descriptor_visualisations.png,True,hand
+Repository folders src/ tests/ features/ results/ notebooks/ report/,True,-,False,-,True,README.md,True,submit
+Report PDF with the required sections,True,src/build_outputs.py,False,-,True,report/milestone1_report.pdf,True,submit
+Demonstration notebook reproducing a table in minutes,True,notebooks/08_final_results.ipynb,False,-,True,notebooks/demo_reproduce_table_1_3.ipynb,True,submit
+Git tag m1-final,True,-,False,-,True,.git,True,submit

@@ -1,0 +1,12 @@
+{
+  "DATASET_PATH": "data/raw/oxford-iiit-pet",
+  "DATASET_URL_PRIMARY": "https://s3.amazonaws.com/fast-ai-imageclas/oxford-iiit-pet.tgz",
+  "DATASET_URL_OFFICIAL": "https://www.robots.ox.ac.uk/~vgg/data/pets/",
+  "RANDOM_SEED": 42,
+  "VAL_RATIO": 0.2,
+  "SPLIT_STRATEGY": "stratified by breed: inside every breed of the official trainval list, shuffle with RANDOM_SEED and send round(VAL_RATIO * n_breed) images to VAL, the rest to TRAIN. Official test list = TEST, untouched.",
+  "_why": {
+    "RANDOM_SEED": "42: any fixed integer gives reproducibility; 42 is a conventional value. Not tuned (a seed is not a hyper-parameter).",
+    "VAL_RATIO": "0.2: about 100 trainval images per breed -> ~80 TRAIN / ~20 VAL per breed. 0.1 would leave only ~10 VAL images per breed (VAL accuracy too noisy, 1 image = 0.14 %), 0.3 would remove 30 % of the neighbours the K-NN can use. 0.2 is the usual compromise. Engineering default, not tuned."
+  }
+}

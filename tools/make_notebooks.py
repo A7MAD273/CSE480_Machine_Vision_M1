@@ -1,0 +1,80 @@
+"""Creates the notebooks in notebooks/ (python tools/make_notebooks.py) and executes them,
+so the saved notebooks contain real outputs. They READ cached results; they do not re-extract."""
+import sys
+from pathlib import Path
+
+import nbformat as nbf
+from nbclient import NotebookClient
+
+ROOT = Path(__file__).resolve().parent.parent
+SETUP = """import sys, os
+from pathlib import Path
+ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
+sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
+import numpy as np, pandas as pd, json
+from IPython.display import Image, display
+pd.set_option('display.width', 200); pd.set_option('display.max_columns', 30)"""
+
+NB = {
+ "01_dataset_exploration": [
+  ("md", "# 01 — Dataset and splits\nبنقرا جدول الداتا والـ splits المحفوظة ونتأكد إنها سليمة. الـ splits بتتعمل **مرة واحدة** بـ `python -m src.main --only 0`."),
+  ("code", "from src.splitting import load_splits, check_no_overlap\ns = load_splits()\nprint({k: len(v) for k, v in s.items()}, 'no overlap:', check_no_overlap(s))"),
+  ("code", "df = pd.read_csv('data/dataset_index.csv'); df.head()"),
+  ("code", "pd.read_csv('results/tables/dataset_breed_distribution.csv').head(10)"),
+  ("code", "display(Image('results/figures/dataset_examples.png')); display(Image('results/figures/dataset_breed_distribution.png'))"),
+ ],
+ "02_preprocessing": [
+  ("md", "# 02 — Preprocessing\nكل العمليات from scratch في `src/preprocessing.py`. هنا بنطبقها على صورة واحدة، وبعدين نعرض Table 1.1 (اللي طلعت من `src/stage1_preprocessing.py`)."),
+  ("code", "from src import preprocessing as pp\nimg = np.load('data/cache/images_128.npy', mmap_mode='r')[0]\nfor name, f in [('mean', pp.mean_filter), ('gaussian', pp.gaussian_filter), ('median', pp.median_filter), ('hist_eq', pp.hist_equalize), ('stretch', pp.contrast_stretch), ('norm', pp.intensity_normalize)]:\n    out = f(np.asarray(img)); print(f'{name:9s} mean {out.mean():6.1f}  std {out.std():5.1f}')"),
+  ("code", "pd.read_csv('results/tables/table_1_1_preprocessing.csv').iloc[:, :7]"),
+  ("code", "print(json.load(open('config/preprocessing_config.json'))['SELECTED'])\ndisplay(Image('results/figures/fig2_preprocessing_val_accuracy.png'))"),
+ ],
+ "03_handcrafted_features": [
+  ("md", "# 03 — Handcrafted features\nكل descriptor بياخد صورة ويرجّع vector 1-D. بنتأكد من الأبعاد على صورة واحدة، وبعدين نقرا الـ matrices المحفوظة."),
+  ("code", "from src.color_features import color_features\nfrom src.lbp import lbp_features\nfrom src.glcm import glcm_features\nfrom src.hog import hog_features\nfrom src.pooled_hog import pooled_hog_features\nimg = np.asarray(np.load('data/cache/images_64.npy', mmap_mode='r')[0])\nfor f in [color_features, lbp_features, glcm_features, hog_features, pooled_hog_features]:\n    print(f.__name__, f(img).shape)"),
+  ("code", "from src.feature_builder import load_matrix\nfor n in ['color','lbp','glcm','hog','pooled_hog','handcrafted']:\n    X, ids, y = load_matrix(n, 'train'); print(n, X.shape)"),
+  ("code", "pd.read_csv('results/tables/stage2_descriptor_tuning.csv')"),
+  ("code", "display(Image('results/figures/fig7_descriptor_visualisations.png'))"),
+ ],
+ "04_transformer": [
+  ("md", "# 04 — Frozen Swin-Tiny\nالـ embeddings متحسبة ومحفوظة (`src/stage3_transformer.py`). هنا بنقرا الـ metadata والـ matrices بس."),
+  ("code", "meta = json.load(open('results/cost_analysis/transformer_meta.json'))\nprint(meta['backbone'], meta['n_parameters'], 'params, trainable', meta['trainable_parameters'])\nfor n, s in meta['shapes']: print(f'{n:45s} {s}')"),
+  ("code", "from src.feature_builder import load_matrix\nX, ids, y = load_matrix('transformer', 'val'); print(X.shape, X[:2, :5])"),
+  ("code", "display(Image('results/figures/transformer_architecture.png'))"),
+ ],
+ "05_bovw": [
+  ("md", "# 05 — Bag of Visual Words"),
+  ("code", "print(json.load(open('results/cost_analysis/bovw_meta.json')))\npd.read_csv('results/tables/stage4_bovw_vocabulary.csv')"),
+  ("code", "V = np.load('features/vocabularies/vocabulary_final.npy'); print('vocabulary', V.shape)\nfrom src.feature_builder import load_matrix\nX, _, _ = load_matrix('bovw', 'train'); print('BoVW TRAIN', X.shape, 'row sums', X.sum(1)[:5])"),
+ ],
+ "06_mrmr": [
+  ("md", "# 06 — mRMR\nالـ selection عملناه بـ `src/stage7_mrmr.py` (fit على TRAIN). هنا بنتأكد إن الـ matrices المختارة هي أعمدة أصلية من ALL."),
+  ("code", "sel = json.load(open('results/metrics/mrmr_selection.json'))\nprint(sel['package'])\nfor k, r in sel['runs'].items(): print(k, r['selection_time_s'], r['per_method'], r['names'][:5])"),
+  ("code", "from src.feature_builder import load_matrix\nXa, _, _ = load_matrix('all', 'val'); Xm, _, _ = load_matrix('mrmr100', 'val')\nidx = np.load('features/mrmr/mrmr100_indices.npy'); print(Xm.shape, np.array_equal(Xa[:, idx], Xm))"),
+  ("code", "pd.read_csv('results/tables/table_1_4_feature_selection.csv').iloc[:, :8]"),
+ ],
+ "07_classification": [
+  ("md", "# 07 — 1-NN / K-NN\nبنعيد تشغيل الـ grid الكامل لفيتشر سِت واحد (Swin-T) من الـ features المحفوظة، والنتيجة لازم تطابق Table 1.3."),
+  ("code", "from src.stage8_10_classification import evaluate_set\nres, grid = evaluate_set('transformer', save=False)\npd.DataFrame(grid)"),
+  ("code", "print({k: res[k] for k in ['knn_K','knn_distance','knn_val_acc','knn_test_acc']})"),
+ ],
+ "08_final_results": [
+  ("md", "# 08 — Final results\nكل الجداول المطلوبة (1.1–1.5) من `results/tables/`."),
+  ("code", "for t in ['table_1_1_preprocessing','table_1_2_feature_sets','table_1_4_feature_selection','table_1_5_cost']:\n    print('=====', t); display(pd.read_csv(f'results/tables/{t}.csv').head(25))"),
+  ("code", "display(Image('results/figures/fig4_val_accuracy_vs_k.png'))"),
+ ],
+ "demo_reproduce_table_1_3": [
+  ("md", "# Demo — reproduce Table 1.3 (K-NN grid) in a few minutes\nبيحمّل الـ features المتخزنة، والـ split indices، والـ labels، وبيشغّل الـ 1-NN/K-NN بتاعنا (من الصفر) على الـ 9 feature sets، وبيقارن بالجدول المحفوظ. مفيش feature extraction من الأول."),
+  ("code", "import time\nfrom src.splitting import load_splits\nfrom src.stage8_10_classification import evaluate_set\nsplits = load_splits(); print({k: len(v) for k, v in splits.items()})\nt = time.time(); rows = []\nfor s in ['color','lbp','glcm','hog','pooled_hog','handcrafted','transformer','bovw','all']:\n    _, g = evaluate_set(s, save=False); rows += g\nt13 = pd.DataFrame(rows); print(f'{time.time()-t:.1f} s')"),
+  ("code", "t13.pivot_table(index='feature_set', columns=['distance','K'], values='val_acc').round(4)"),
+  ("code", "saved = pd.read_csv('results/tables/table_1_3_knn_grid.csv')\nprint('identical to saved Table 1.3:', np.allclose(saved.val_acc.values, t13.val_acc.values))\nt13[t13.chosen][['feature_set','K','distance','val_acc','test_acc_chosen_only']]"),
+ ],
+}
+
+for name, cells in NB.items():
+    nb = nbf.v4.new_notebook()
+    nb.cells = [nbf.v4.new_code_cell(SETUP)] + [nbf.v4.new_markdown_cell(c) if t == "md" else nbf.v4.new_code_cell(c) for t, c in cells]
+    nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+    NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": str(ROOT / "notebooks")}}).execute()
+    nbf.write(nb, ROOT / "notebooks" / f"{name}.ipynb")
+    print("ok", name)

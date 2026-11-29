@@ -1,0 +1,88 @@
+{"time": "2026-11-29 15:25:25", "stage": "stage0", "what": "dataset indexed and split", "train": 2944, "val": 736, "test": 3669}
+{"time": "2026-11-29 15:25:49", "stage": "stage0", "what": "resized image caches built", "sizes": [128, 96, 64, 224]}
+{"time": "2026-11-29 15:26:36", "stage": "stage1", "what": "B0 128x128", "val_acc": 0.15489130434782608, "D": 3061, "ms": 19.587431530574296}
+{"time": "2026-11-29 15:26:59", "stage": "stage1", "what": "F1 128x128 + mean", "val_acc": 0.11820652173913043, "D": 3061, "ms": 23.667127932062783}
+{"time": "2026-11-29 15:27:22", "stage": "stage1", "what": "F2 128x128 + gaussian", "val_acc": 0.11413043478260869, "D": 3061, "ms": 22.79775636073285}
+{"time": "2026-11-29 15:27:45", "stage": "stage1", "what": "F3 128x128 + median", "val_acc": 0.1358695652173913, "D": 3061, "ms": 22.9011563322044}
+{"time": "2026-11-29 15:28:06", "stage": "stage1", "what": "C1 128x128 + hist_eq", "val_acc": 0.13722826086956522, "D": 3061, "ms": 19.68098675135574}
+{"time": "2026-11-29 15:28:25", "stage": "stage1", "what": "C2 128x128 + stretch", "val_acc": 0.14130434782608695, "D": 3061, "ms": 19.499790050952136}
+{"time": "2026-11-29 15:28:45", "stage": "stage1", "what": "N1 128x128 + per_image", "val_acc": 0.1453804347826087, "D": 3061, "ms": 19.497492526832236}
+{"time": "2026-11-29 15:28:56", "stage": "stage1", "what": "R1 96x96", "val_acc": 0.15217391304347827, "D": 2197, "ms": 11.383177981656948}
+{"time": "2026-11-29 15:29:04", "stage": "stage1", "what": "R2 64x64", "val_acc": 0.15625, "D": 1621, "ms": 7.479301337976846}
+{"time": "2026-11-29 15:29:04", "stage": "stage1", "what": "final preprocessing selected", "config": "64x64", "reasons": ["filter: best option F3 (0.1359) does not beat baseline (0.1549) -> keep none", "contrast: best option C2 (0.1413) does not beat baseline (0.1549) -> keep none", "normalisation: best option N1 (0.1454) does not beat baseline (0.1549) -> keep none", "resize: R2 (0.1562) > baseline (0.1549) -> keep 64", "only one group improved on the baseline, so the final configuration is that single change (already measured)"]}
+{"time": "2026-11-29 15:29:47", "stage": "stage2", "what": "tune color rgb_bins=8", "val_acc": 0.10733695652173914, "D": 66}
+{"time": "2026-11-29 15:29:50", "stage": "stage2", "what": "tune color rgb_bins=16", "val_acc": 0.11684782608695653, "D": 90}
+{"time": "2026-11-29 15:29:53", "stage": "stage2", "what": "tune color rgb_bins=32", "val_acc": 0.10597826086956522, "D": 138}
+{"time": "2026-11-29 15:29:56", "stage": "stage2", "what": "tune color hue_bins=12", "val_acc": 0.10733695652173914, "D": 84}
+{"time": "2026-11-29 15:29:59", "stage": "stage2", "what": "tune color hue_bins=18", "val_acc": 0.11684782608695653, "D": 90}
+{"time": "2026-11-29 15:30:02", "stage": "stage2", "what": "tune color hue_bins=36", "val_acc": 0.11413043478260869, "D": 108}
+{"time": "2026-11-29 15:30:04", "stage": "stage2", "what": "tune lbp lbp_PR=(8, 1)", "val_acc": 0.12635869565217392, "D": 1003}
+{"time": "2026-11-29 15:30:07", "stage": "stage2", "what": "tune lbp lbp_PR=(8, 2)", "val_acc": 0.11684782608695653, "D": 1003}
+{"time": "2026-11-29 15:32:02", "stage": "stage2", "what": "tune color rgb_bins=8", "val_acc": 0.10733695652173914, "D": 66}
+{"time": "2026-11-29 15:32:05", "stage": "stage2", "what": "tune color rgb_bins=16", "val_acc": 0.11684782608695653, "D": 90}
+{"time": "2026-11-29 15:32:07", "stage": "stage2", "what": "tune color rgb_bins=32", "val_acc": 0.10597826086956522, "D": 138}
+{"time": "2026-11-29 15:32:10", "stage": "stage2", "what": "tune color hue_bins=12", "val_acc": 0.10733695652173914, "D": 84}
+{"time": "2026-11-29 15:32:13", "stage": "stage2", "what": "tune color hue_bins=18", "val_acc": 0.11684782608695653, "D": 90}
+{"time": "2026-11-29 15:32:16", "stage": "stage2", "what": "tune color hue_bins=36", "val_acc": 0.11413043478260869, "D": 108}
+{"time": "2026-11-29 15:32:18", "stage": "stage2", "what": "tune lbp lbp_PR=(8, 1)", "val_acc": 0.12635869565217392, "D": 1003}
+{"time": "2026-11-29 15:32:19", "stage": "stage2", "what": "tune lbp lbp_PR=(8, 2)", "val_acc": 0.11684782608695653, "D": 1003}
+{"time": "2026-11-29 15:32:22", "stage": "stage2", "what": "tune lbp lbp_PR=(16, 2)", "val_acc": 0.07744565217391304, "D": 4131}
+{"time": "2026-11-29 15:32:23", "stage": "stage2", "what": "tune lbp lbp_grid=(2, 2)", "val_acc": 0.12771739130434784, "D": 295}
+{"time": "2026-11-29 15:32:24", "stage": "stage2", "what": "tune lbp lbp_grid=(3, 3)", "val_acc": 0.11956521739130435, "D": 590}
+{"time": "2026-11-29 15:32:25", "stage": "stage2", "what": "tune lbp lbp_grid=(4, 4)", "val_acc": 0.12635869565217392, "D": 1003}
+{"time": "2026-11-29 15:32:26", "stage": "stage2", "what": "tune glcm glcm_levels=16", "val_acc": 0.07608695652173914, "D": 60}
+{"time": "2026-11-29 15:32:27", "stage": "stage2", "what": "tune glcm glcm_levels=32", "val_acc": 0.07201086956521739, "D": 60}
+{"time": "2026-11-29 15:32:28", "stage": "stage2", "what": "tune glcm glcm_levels=64", "val_acc": 0.08016304347826086, "D": 60}
+{"time": "2026-11-29 15:32:29", "stage": "stage2", "what": "tune glcm glcm_distances=[1]", "val_acc": 0.07065217391304347, "D": 20}
+{"time": "2026-11-29 15:32:31", "stage": "stage2", "what": "tune glcm glcm_distances=[1, 2, 4]", "val_acc": 0.08016304347826086, "D": 60}
+{"time": "2026-11-29 15:32:32", "stage": "stage2", "what": "tune glcm glcm_distances=[1, 2, 4, 8]", "val_acc": 0.08967391304347826, "D": 80}
+{"time": "2026-11-29 15:32:33", "stage": "stage2", "what": "tune hog hog_cell=8", "val_acc": 0.09646739130434782, "D": 1764}
+{"time": "2026-11-29 15:32:33", "stage": "stage2", "what": "tune hog hog_cell=16", "val_acc": 0.08831521739130435, "D": 324}
+{"time": "2026-11-29 15:32:34", "stage": "stage2", "what": "tune hog hog_cell=32", "val_acc": 0.06114130434782609, "D": 36}
+{"time": "2026-11-29 15:32:34", "stage": "stage2", "what": "tune hog hog_bins=6", "val_acc": 0.09239130434782608, "D": 1176}
+{"time": "2026-11-29 15:32:35", "stage": "stage2", "what": "tune hog hog_bins=9", "val_acc": 0.09646739130434782, "D": 1764}
+{"time": "2026-11-29 15:32:35", "stage": "stage2", "what": "tune hog hog_bins=12", "val_acc": 0.08831521739130435, "D": 2352}
+{"time": "2026-11-29 15:32:36", "stage": "stage2", "what": "tune pooled_hog pool_grid=2", "val_acc": 0.057065217391304345, "D": 36}
+{"time": "2026-11-29 15:32:36", "stage": "stage2", "what": "tune pooled_hog pool_grid=3", "val_acc": 0.08288043478260869, "D": 81}
+{"time": "2026-11-29 15:32:37", "stage": "stage2", "what": "tune pooled_hog pool_grid=4", "val_acc": 0.08967391304347826, "D": 144}
+{"time": "2026-11-29 15:32:42", "stage": "stage2", "what": "handcrafted train", "shape": [2944, 2373], "color": 90, "lbp": 295, "glcm": 80, "hog": 1764, "pooled_hog": 144}
+{"time": "2026-11-29 15:32:43", "stage": "stage2", "what": "handcrafted val", "shape": [736, 2373], "color": 90, "lbp": 295, "glcm": 80, "hog": 1764, "pooled_hog": 144}
+{"time": "2026-11-29 15:32:50", "stage": "stage2", "what": "handcrafted test", "shape": [3669, 2373], "color": 90, "lbp": 295, "glcm": 80, "hog": 1764, "pooled_hog": 144}
+{"time": "2026-11-29 15:35:02", "stage": "stage3", "what": "transformer train", "shape": [2944, 768], "s_per_img": 0.04380785365251362}
+{"time": "2026-11-29 15:35:38", "stage": "stage3", "what": "transformer val", "shape": [736, 768], "s_per_img": 0.04852684646195649}
+{"time": "2026-11-29 15:38:17", "stage": "stage3", "what": "transformer test", "shape": [3669, 768], "s_per_img": 0.0433276302035977}
+{"time": "2026-11-29 15:38:43", "stage": "stage4", "what": "SIFT extracted", "total_descriptors": 2341055, "mean_per_image": 318.55422506463464, "zero_keypoint_images": 0}
+{"time": "2026-11-29 15:38:43", "stage": "stage4", "what": "vocabulary sample (TRAIN only)", "shape": [539591, 128]}
+{"time": "2026-11-29 15:39:10", "stage": "stage4", "what": "V=100", "val_acc": 0.07065217391304347, "kmeans_s": 24.260452174999955}
+{"time": "2026-11-29 15:39:54", "stage": "stage4", "what": "V=200", "val_acc": 0.06114130434782609, "kmeans_s": 40.096682438000016}
+{"time": "2026-11-29 15:41:39", "stage": "stage4", "what": "V=500", "val_acc": 0.059782608695652176, "kmeans_s": 91.614847607}
+{"time": "2026-11-29 15:41:39", "stage": "stage4", "what": "vocabulary selected", "V": 100}
+{"time": "2026-11-29 15:41:40", "stage": "stage5", "what": "ALL train", "shape": [2944, 3241]}
+{"time": "2026-11-29 15:41:40", "stage": "stage5", "what": "ALL val", "shape": [736, 3241]}
+{"time": "2026-11-29 15:41:40", "stage": "stage5", "what": "ALL test", "shape": [3669, 3241]}
+{"time": "2026-11-29 15:41:40", "stage": "stage6", "what": "feature dictionary built and validated", "n_columns": 3241}
+{"time": "2026-11-29 15:41:51", "stage": "stage7", "what": "mRMR k=20", "seconds": 9.775540988999865, "handcrafted": 0, "transformer": 20, "bovw": 0}
+{"time": "2026-11-29 15:42:09", "stage": "stage7", "what": "mRMR k=50", "seconds": 17.47627612700012, "handcrafted": 0, "transformer": 50, "bovw": 0}
+{"time": "2026-11-29 15:42:42", "stage": "stage7", "what": "mRMR k=100", "seconds": 33.660889689999976, "handcrafted": 0, "transformer": 100, "bovw": 0}
+{"time": "2026-11-29 15:42:52", "stage": "stage10", "what": "color", "nn1_val": 0.11684782608695653, "knn": "K=9 cosine", "knn_val": 0.12092391304347826, "knn_test": 0.05396565821749796}
+{"time": "2026-11-29 15:42:52", "stage": "stage10", "what": "lbp", "nn1_val": 0.12771739130434784, "knn": "K=3 euclidean", "knn_val": 0.12228260869565218, "knn_test": 0.06377759607522486}
+{"time": "2026-11-29 15:42:53", "stage": "stage10", "what": "glcm", "nn1_val": 0.08967391304347826, "knn": "K=3 euclidean", "knn_val": 0.08967391304347826, "knn_test": 0.05451076587626056}
+{"time": "2026-11-29 15:42:54", "stage": "stage10", "what": "hog", "nn1_val": 0.09646739130434782, "knn": "K=15 cosine", "knn_val": 0.13043478260869565, "knn_test": 0.09266830198964296}
+{"time": "2026-11-29 15:42:54", "stage": "stage10", "what": "pooled_hog", "nn1_val": 0.08967391304347826, "knn": "K=3 cosine", "knn_val": 0.09510869565217392, "knn_test": 0.05996184246388662}
+{"time": "2026-11-29 15:42:56", "stage": "stage10", "what": "handcrafted", "nn1_val": 0.13722826086956522, "knn": "K=15 cosine", "knn_val": 0.16304347826086957, "knn_test": 0.10302534750613246}
+{"time": "2026-11-29 15:42:56", "stage": "stage10", "what": "transformer", "nn1_val": 0.8858695652173914, "knn": "K=3 cosine", "knn_val": 0.9130434782608695, "knn_test": 0.8947942218588171}
+{"time": "2026-11-29 15:42:57", "stage": "stage10", "what": "bovw", "nn1_val": 0.07065217391304347, "knn": "K=15 cosine", "knn_val": 0.12228260869565218, "knn_test": 0.09484873262469337}
+{"time": "2026-11-29 15:42:59", "stage": "stage10", "what": "all", "nn1_val": 0.6807065217391305, "knn": "K=5 cosine", "knn_val": 0.813858695652174, "knn_test": 0.7530662305805397}
+{"time": "2026-11-29 15:42:59", "stage": "stage11", "what": "mRMR k=20", "val": 0.7921195652173914, "test": 0.7874080130825838}
+{"time": "2026-11-29 15:42:59", "stage": "stage11", "what": "mRMR k=50", "val": 0.8695652173913043, "test": 0.8724448078495503}
+{"time": "2026-11-29 15:42:59", "stage": "stage11", "what": "mRMR k=100", "val": 0.8858695652173914, "test": 0.892886345053148}
+{"time": "2026-11-29 15:55:52", "stage": "stage10", "what": "transformer", "nn1_val": 0.8858695652173914, "knn": "K=3 cosine", "knn_val": 0.9130434782608695, "knn_test": 0.8947942218588171}
+{"time": "2026-11-29 15:55:54", "stage": "stage10", "what": "color", "nn1_val": 0.11684782608695653, "knn": "K=9 cosine", "knn_val": 0.12092391304347826, "knn_test": 0.05396565821749796}
+{"time": "2026-11-29 15:55:55", "stage": "stage10", "what": "lbp", "nn1_val": 0.12771739130434784, "knn": "K=3 euclidean", "knn_val": 0.12228260869565218, "knn_test": 0.06377759607522486}
+{"time": "2026-11-29 15:55:55", "stage": "stage10", "what": "glcm", "nn1_val": 0.08967391304347826, "knn": "K=3 euclidean", "knn_val": 0.08967391304347826, "knn_test": 0.05451076587626056}
+{"time": "2026-11-29 15:55:56", "stage": "stage10", "what": "hog", "nn1_val": 0.09646739130434782, "knn": "K=15 cosine", "knn_val": 0.13043478260869565, "knn_test": 0.09266830198964296}
+{"time": "2026-11-29 15:55:56", "stage": "stage10", "what": "pooled_hog", "nn1_val": 0.08967391304347826, "knn": "K=3 cosine", "knn_val": 0.09510869565217392, "knn_test": 0.05996184246388662}
+{"time": "2026-11-29 15:55:58", "stage": "stage10", "what": "handcrafted", "nn1_val": 0.13722826086956522, "knn": "K=15 cosine", "knn_val": 0.16304347826086957, "knn_test": 0.10302534750613246}
+{"time": "2026-11-29 15:55:59", "stage": "stage10", "what": "transformer", "nn1_val": 0.8858695652173914, "knn": "K=3 cosine", "knn_val": 0.9130434782608695, "knn_test": 0.8947942218588171}
+{"time": "2026-11-29 15:55:59", "stage": "stage10", "what": "bovw", "nn1_val": 0.07065217391304347, "knn": "K=15 cosine", "knn_val": 0.12228260869565218, "knn_test": 0.09484873262469337}
+{"time": "2026-11-29 15:56:02", "stage": "stage10", "what": "all", "nn1_val": 0.6807065217391305, "knn": "K=5 cosine", "knn_val": 0.813858695652174, "knn_test": 0.7530662305805397}

@@ -1,0 +1,8 @@
+# dataset and caches are large and can be re-created
+data/raw/
+data/cache/
+data/weights/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/

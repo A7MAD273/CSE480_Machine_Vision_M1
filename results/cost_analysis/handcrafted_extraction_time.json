@@ -1,0 +1,12 @@
+{
+  "time_per_image_s": {
+    "color": 0.0029452353845420675,
+    "lbp": 0.001199877726084037,
+    "glcm": 0.0019528492887463781,
+    "hog": 0.00033209192012507814,
+    "pooled_hog": 0.0005118000635455166
+  },
+  "preprocessing_per_image_s": 3.521501564983747e-06,
+  "handcrafted_total_per_image_s": 0.006613283964482982,
+  "note": "pooled_hog time includes the HOG it is pooled from; image decoding + resizing are excluded (cached once)"
+}

@@ -1,0 +1,19 @@
+{
+  "sift_time_per_image_s": 0.012648420532452598,
+  "encode_time_per_image_s": 0.00034741088785954796,
+  "kmeans_fit_s": 24.260452174999955,
+  "time_per_image_s": 0.012995831420312146,
+  "descriptor_matrix_shape": [
+    2341055,
+    128
+  ],
+  "vocab_sample_shape": [
+    539591,
+    128
+  ],
+  "mean_keypoints_per_image": 318.55422506463464,
+  "min_keypoints": 25,
+  "max_keypoints": 1633,
+  "zero_keypoint_images": 0,
+  "selected_V": 100
+}

@@ -1,0 +1,19 @@
+{
+  "SIFT_IMAGE_SIZE": 224,
+  "SIFT_MAX_KEYPOINTS": 0,
+  "MAX_DESCRIPTORS_PER_IMAGE": 200,
+  "VOCABULARY_CANDIDATES": [
+    100,
+    200,
+    500
+  ],
+  "KMEANS_RANDOM_SEED": 42,
+  "KMEANS_MAX_ITER": 100,
+  "KMEANS_N_INIT": 1,
+  "VOCABULARY_SIZE": 100,
+  "_why": {
+    "SIFT_IMAGE_SIZE": "224: the professor allows original or 224x224; a fixed size gives every image a comparable number of keypoints and matches the transformer input.",
+    "SIFT_MAX_KEYPOINTS": "0 = OpenCV default (keep every keypoint) when encoding; the 200 cap applies only to building the vocabulary, as the professor states.",
+    "VOCABULARY_SIZE": "chosen in Stage 4 on VAL from {100, 200, 500}"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "color": {
+    "K": 9,
+    "distance": "cosine"
+  },
+  "lbp": {
+    "K": 3,
+    "distance": "euclidean"
+  },
+  "glcm": {
+    "K": 3,
+    "distance": "euclidean"
+  },
+  "hog": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "pooled_hog": {
+    "K": 3,
+    "distance": "cosine"
+  },
+  "handcrafted": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "transformer": {
+    "K": 3,
+    "distance": "cosine"
+  },
+  "bovw": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "all": {
+    "K": 5,
+    "distance": "cosine"
+  }
+}

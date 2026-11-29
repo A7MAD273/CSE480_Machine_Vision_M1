@@ -1,0 +1,11 @@
+{
+  "KNN_K_VALUES": [3, 5, 9, 15],
+  "KNN_DISTANCES": ["euclidean", "cosine"],
+  "KNN_WEIGHTING": "uniform",
+  "KNN_TIE_BREAK": "among the classes tied for the most votes, take the class of the nearest of the K neighbours",
+  "MRMR_K_VALUES": [20, 50, 100],
+  "MRMR_PACKAGE": "mrmr_selection",
+  "STANDARDISATION": "z = (x - mean_TRAIN) / std_TRAIN, std 0 -> 1",
+  "N_JOBS": 4,
+  "FEATURE_SETS": ["color", "lbp", "glcm", "hog", "pooled_hog", "handcrafted", "transformer", "bovw", "all"]
+}

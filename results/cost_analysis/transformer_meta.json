@@ -1,0 +1,83 @@
+{
+  "backbone": "swin_tiny_patch4_window7_224",
+  "weights": "Microsoft official ImageNet-1k Swin-T checkpoint swin_tiny_patch4_window7_224.pth (same weights as timm tag .ms_in1k)",
+  "weights_url": "https://github.com/SwinTransformer/storage/releases/download/v1.0.0/swin_tiny_patch4_window7_224.pth",
+  "feature_layer": "output of the final LayerNorm after stage 4, global average pooled over the 7x7 tokens (classification head removed: num_classes=0)",
+  "embedding_dim": 768,
+  "n_parameters": 27519354,
+  "shapes": [
+    [
+      "patch_embed (4x4 patches, linear 48->96)",
+      [
+        1,
+        56,
+        56,
+        96
+      ]
+    ],
+    [
+      "stage 1 (2 Swin blocks)",
+      [
+        1,
+        56,
+        56,
+        96
+      ]
+    ],
+    [
+      "stage 2 (2 Swin blocks)",
+      [
+        1,
+        28,
+        28,
+        192
+      ]
+    ],
+    [
+      "stage 3 (6 Swin blocks)",
+      [
+        1,
+        14,
+        14,
+        384
+      ]
+    ],
+    [
+      "stage 4 (2 Swin blocks)",
+      [
+        1,
+        7,
+        7,
+        768
+      ]
+    ],
+    [
+      "final LayerNorm",
+      [
+        1,
+        7,
+        7,
+        768
+      ]
+    ],
+    [
+      "global average pool (head removed)",
+      [
+        1,
+        768
+      ]
+    ]
+  ],
+  "trainable_parameters": 0,
+  "weights_file_mb": 109.04519367218018,
+  "time_per_image_s": 0.044040706948700506,
+  "time_per_image_by_split_s": {
+    "train": 0.04380785365251362,
+    "val": 0.04852684646195649,
+    "test": 0.0433276302035977
+  },
+  "process_rss_mb_after": 2178.59765625,
+  "batch_size": 32,
+  "device": "cpu",
+  "torch_threads": 4
+}

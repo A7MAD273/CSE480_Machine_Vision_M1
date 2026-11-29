@@ -1,0 +1,50 @@
+{
+  "ORDER": [
+    "resize",
+    "filter",
+    "contrast",
+    "normalisation"
+  ],
+  "BASELINE": {
+    "resize": 128,
+    "filter": "none",
+    "contrast": "none",
+    "normalisation": "none"
+  },
+  "MEAN_KERNEL_SIZE": 3,
+  "GAUSSIAN_KERNEL_SIZE": 5,
+  "GAUSSIAN_SIGMA": 1.0,
+  "MEDIAN_KERNEL_SIZE": 3,
+  "STRETCH_LOW_PERCENTILE": 2,
+  "STRETCH_HIGH_PERCENTILE": 98,
+  "NORM_TARGET_MEAN": 128,
+  "NORM_TARGET_STD": 48,
+  "RESIZE_CANDIDATES": [
+    128,
+    96,
+    64
+  ],
+  "SELECTED": {
+    "resize": 64,
+    "filter": "none",
+    "contrast": "none",
+    "normalisation": "none",
+    "description": "64x64",
+    "val_accuracy_1nn": 0.15625,
+    "decision_log": [
+      "filter: best option F3 (0.1359) does not beat baseline (0.1549) -> keep none",
+      "contrast: best option C2 (0.1413) does not beat baseline (0.1549) -> keep none",
+      "normalisation: best option N1 (0.1454) does not beat baseline (0.1549) -> keep none",
+      "resize: R2 (0.1562) > baseline (0.1549) -> keep 64",
+      "only one group improved on the baseline, so the final configuration is that single change (already measured)"
+    ]
+  },
+  "_why": {
+    "MEAN_KERNEL_SIZE": "3: the smallest kernel that removes pixel noise. At 128x128 a 5x5 box already erases fur texture that LBP/GLCM need.",
+    "GAUSSIAN_KERNEL_SIZE/SIGMA": "5 with sigma=1.0: the kernel must cover about +-2 sigma (2*2+1=5) so the Gaussian is not truncated; sigma=1 is a mild blur comparable to the 3x3 mean filter, so the two filters are compared at similar strength.",
+    "MEDIAN_KERNEL_SIZE": "3: removes salt-and-pepper / JPEG speckle while keeping edges; larger windows remove thin structures (whiskers, fur).",
+    "STRETCH_PERCENTILES": "2 and 98: ignore the darkest/brightest 2 % (outliers, specular highlights) so one white pixel does not block the stretch. 0/100 would make stretching do nothing on most photos (they already contain 0 and 255).",
+    "NORM_TARGET_MEAN/STD": "z-score per channel then map to mean 128 and std 48 so the result is still an 8-bit image (+-2.66 std fits inside 0..255) and the colour/GLCM histograms keep working.",
+    "SELECTED": "filled by Stage 1 from measured VAL 1-NN accuracy"
+  }
+}
