@@ -1,1427 +1,1358 @@
-<!doctype html><html><head><meta charset='utf-8'><title>CSE480 Milestone 1 Report</title><style>body{font-family:'Segoe UI',Arial,sans-serif;font-size:10.5pt;line-height:1.45;color:#191919;max-width:180mm;margin:auto}
-h1{font-size:20pt;border-bottom:2px solid #257de0;padding-bottom:4px} h2{font-size:15pt;color:#1a5fb0;margin-top:22px;page-break-after:avoid}
-h3{font-size:12pt;page-break-after:avoid} table{border-collapse:collapse;font-size:8.5pt;margin:8px 0;page-break-inside:auto}
-th,td{border:1px solid #ccc;padding:3px 6px;text-align:left} th{background:#eef3fa} img{max-width:100%;display:block;margin:8px auto;page-break-inside:avoid}
-blockquote{background:#fff3cd;border-left:4px solid #f2a600;margin:8px 0;padding:6px 12px} code{font-size:9pt;background:#f3f3ef;padding:0 3px}</style></head><body><h1>CSE480 Machine Vision — Milestone 1 Report</h1>
-<p><strong>Oxford-IIIT Pet: handcrafted, transformer and bag-of-visual-words features with from-scratch nearest-neighbour classifiers</strong>
-Ain Shams University, Faculty of Engineering, Mechatronics — Fall 2026</p>
-<h2>1. Summary</h2>
-<p>We classify the 37 breeds of Oxford-IIIT Pet (7,349 images) with three feature extractors and our own 1-NN / K-NN.
-The <strong>frozen Swin-Tiny backbone</strong> is by far the best representation: <strong>89.5 % TEST accuracy</strong>
+<!doctype html><html><head><meta charset='utf-8'><title>CSE480 Milestone 1 Report</title><style>
+@page{size:A4;margin:18mm 17mm 20mm 17mm;border:1px solid #000;padding:8mm 9mm 6mm 9mm;
+  @bottom-center{content:counter(page);font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:10pt;vertical-align:top;padding-top:3mm}}
+@page cover{padding:8mm 9mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:10pt;line-height:1.42;color:#111;margin:0;background:#fff}
+p{margin:0 0 7px 0;text-align:justify;hyphens:auto}
+h2{font-size:17pt;font-weight:700;margin:0 0 10px 0;break-before:page;break-after:avoid}
+h3{font-size:12pt;font-weight:700;margin:14px 0 6px 0;break-after:avoid}
+h2+h3{margin-top:4px}
+ul,ol{margin:0 0 8px 0;padding-left:20px} li{margin:2px 0}
+code{font-family:'JetBrains Mono','DejaVu Sans Mono',Consolas,monospace;font-size:8.6pt}
+table{border-collapse:collapse;margin:8px auto 2px auto;font-size:8.3pt;line-height:1.25;break-inside:auto}
+tr{break-inside:avoid}
+th,td{border:0.6pt solid #000;padding:2.5px 6px;text-align:center;vertical-align:middle}
+th{background:#ececec;font-weight:700}
+.cap{font-style:italic;font-size:8.6pt;text-align:center;margin:3px 0 12px 0;color:#222}
+figure{margin:8px 0 0 0;break-inside:avoid;text-align:center}
+figure img{max-width:100%;max-height:118mm;display:block;margin:0 auto}
+figure.big img{max-height:165mm}
+figure.half img{max-height:84mm}
+.contrib table{width:100%} .contrib td{height:11mm;text-align:left} .contrib td:nth-child(3){width:62%}
+.cover{page:cover;height:100%;text-align:center;display:flex;flex-direction:column;align-items:center}
+.cover img{width:62mm;margin-top:28mm}
+.cover .course{font-size:18pt;margin-top:18mm}
+.cover .title{font-size:16pt;margin-top:3mm;line-height:1.35}
+.cover .sub{font-size:11pt;margin-top:6mm;color:#333}
+.cover .names{font-size:10.5pt;font-weight:700;margin-top:9mm;line-height:1.55}
+.cover .date{font-size:10.5pt;margin-top:6mm}
+.toc h2{margin-bottom:10px}
+.toc .row{display:flex;align-items:baseline;font-size:9.6pt;margin:2.4px 0}
+.toc .row.l2{font-weight:700;font-size:10.4pt;margin-top:5px}
+.toc .row.l3{padding-left:20px;font-size:8.8pt}
+.toc .row .t{white-space:nowrap;overflow:hidden;max-width:92%}
+.toc .row.lf .t, .toc .row.lt .t{white-space:normal;overflow:visible;max-width:93%}
+.toc .row .d{flex:1;border-bottom:1px dotted #000;margin:0 3px;position:relative;top:-3px;min-width:10px}
+.toc .row .n{min-width:14px;text-align:right}
+.toc .row.lf,.toc .row.lt{font-size:8.6pt;margin:2px 0}
+.summary h2{break-before:auto}
+</style></head><body><section class="cover"><img src="assets/asu_logo.png" alt="">
+<div class="course">CSE480 Machine Vision</div>
+<div class="title">Milestone 1 Report: Pet Breed Classification with<br>Handcrafted, Transformer and Bag-of-Visual-Words Features</div>
+<div class="sub">Oxford-IIIT Pet, from-scratch nearest-neighbour classifiers</div>
+<div class="names">Ahmed Khaled Mohamed 23P0364</div>
+<div class="date">Mechatronics Engineering Department<br>Fall 2026</div></section><section class='summary'><h2 style="break-before:page" id="h0">Summary</h2>
+<p>This report presents Milestone 1 of the CSE480 Machine Vision project, in which the 37 breeds of the Oxford-IIIT Pet dataset
+(7,349 images) are classified with three feature extraction methods and nearest-neighbour classifiers written from scratch.
+The frozen <strong>Swin-Tiny backbone</strong> is by far the best representation: <strong>89.5 % TEST accuracy</strong>
 (89.2 % macro-F1) with K = 3 and the cosine distance, from 768 features.
 All handcrafted descriptors together (colour, LBP, GLCM, HOG, pooled HOG; 2373 features) reach
-10.3 %, BoVW (V = 100) 9.5 %; chance is 2.7 %.
-Concatenating everything (ALL, 3241 features) <em>hurts</em> (75.3 %) because the weak columns dominate
-the distance; mRMR with k = 100 recovers 89.3 % using only transformer columns.
-<strong>Main finding:</strong> for fine-grained breed recognition with a distance-based classifier, learned features beat every handcrafted
-descriptor by a factor of about 8, and adding weak features to a K-NN is harmful unless they are selected.
-A secondary finding is that VAL over-estimates handcrafted features because the official trainval/test lists are blocks of
-consecutive photos (Section 6.6).</p>
+10.3 %, and the bag of visual words (V = 100) 9.5 %; chance is 2.7 %.
+Concatenating everything (ALL, 3241 features) <em>lowers</em> accuracy to 75.3 % because the weak columns dominate
+the distance; mRMR with k = 100 recovers 89.3 % using transformer columns only.</p>
+<p><strong>Main finding.</strong> For fine-grained breed recognition with a distance-based classifier, learned features beat every handcrafted
+descriptor by a factor of about 9, and adding weak features to a K-NN is harmful unless they are selected.
+A secondary finding is that VAL over-estimates handcrafted features, because the official trainval/test lists are blocks of
+consecutive photos (Section 5.7).</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>features</th>
-<th>TEST acc (tuned K-NN)</th>
-<th>TEST macro-F1</th>
+<th style="white-space:nowrap">Feature set</th>
+<th style="white-space:nowrap">Features</th>
+<th>TEST accuracy (tuned K-NN)</th>
+<th style="white-space:nowrap">TEST macro-F1</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Colour</td>
-<td>90</td>
-<td>5.4 %</td>
-<td>5.3 %</td>
+<td style="white-space:nowrap">Colour</td>
+<td style="white-space:nowrap">90</td>
+<td style="white-space:nowrap">5.4 %</td>
+<td style="white-space:nowrap">5.3 %</td>
 </tr>
 <tr>
-<td>LBP</td>
-<td>295</td>
-<td>6.4 %</td>
-<td>6.3 %</td>
+<td style="white-space:nowrap">LBP</td>
+<td style="white-space:nowrap">295</td>
+<td style="white-space:nowrap">6.4 %</td>
+<td style="white-space:nowrap">6.3 %</td>
 </tr>
 <tr>
-<td>GLCM</td>
-<td>80</td>
-<td>5.5 %</td>
-<td>5.5 %</td>
+<td style="white-space:nowrap">GLCM</td>
+<td style="white-space:nowrap">80</td>
+<td style="white-space:nowrap">5.5 %</td>
+<td style="white-space:nowrap">5.5 %</td>
 </tr>
 <tr>
-<td>HOG</td>
-<td>1764</td>
-<td>9.3 %</td>
-<td>8.9 %</td>
+<td style="white-space:nowrap">HOG</td>
+<td style="white-space:nowrap">1764</td>
+<td style="white-space:nowrap">9.3 %</td>
+<td style="white-space:nowrap">8.9 %</td>
 </tr>
 <tr>
-<td>Pooled HOG</td>
-<td>144</td>
-<td>6.0 %</td>
-<td>5.9 %</td>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td style="white-space:nowrap">144</td>
+<td style="white-space:nowrap">6.0 %</td>
+<td style="white-space:nowrap">5.9 %</td>
 </tr>
 <tr>
-<td>All handcrafted</td>
-<td>2373</td>
-<td>10.3 %</td>
-<td>9.8 %</td>
+<td style="white-space:nowrap">All handcrafted</td>
+<td style="white-space:nowrap">2373</td>
+<td style="white-space:nowrap">10.3 %</td>
+<td style="white-space:nowrap">9.8 %</td>
 </tr>
 <tr>
-<td>Swin-T backbone</td>
-<td>768</td>
-<td>89.5 %</td>
-<td>89.2 %</td>
+<td style="white-space:nowrap">Swin-T backbone</td>
+<td style="white-space:nowrap">768</td>
+<td style="white-space:nowrap">89.5 %</td>
+<td style="white-space:nowrap">89.2 %</td>
 </tr>
 <tr>
-<td>BoVW</td>
-<td>100</td>
-<td>9.5 %</td>
-<td>8.9 %</td>
+<td style="white-space:nowrap">BoVW</td>
+<td style="white-space:nowrap">100</td>
+<td style="white-space:nowrap">9.5 %</td>
+<td style="white-space:nowrap">8.9 %</td>
 </tr>
 <tr>
-<td>ALL</td>
-<td>3241</td>
-<td>75.3 %</td>
-<td>74.9 %</td>
+<td style="white-space:nowrap">ALL</td>
+<td style="white-space:nowrap">3241</td>
+<td style="white-space:nowrap">75.3 %</td>
+<td style="white-space:nowrap">74.9 %</td>
 </tr>
 </tbody>
 </table>
-<h2>2. Data and splits</h2>
+<div class="cap" id="tab1">Table 1: Main results on TEST (K and distance chosen on VAL)</div>
+<h3 id="h1">Objectives</h3>
 <ul>
-<li>Dataset: Oxford-IIIT Pet, 7,349 images, 37 breeds (12 cats, 25 dogs), downloaded from the fast.ai S3 mirror of the official archive
-  (identical <code>images/</code> and <code>annotations/</code>). 3 RGBA images are converted to RGB; no image is unreadable or dropped.</li>
-<li>Image sizes vary from 114×103 to 3264×2606 pixels.</li>
-<li><strong>TEST</strong> = official <code>test.txt</code> (3669 images), never used for any decision.</li>
-<li>Official <code>trainval.txt</code> (3680) is split <strong>stratified by breed</strong> with seed 42 and VAL ratio 0.2:
-  <strong>TRAIN = 2944</strong>, <strong>VAL = 736</strong> (VAL share per breed 19.8 %–20.4 %).</li>
-<li>Index files: <code>data/splits/train_indices.npy</code>, <code>val_indices.npy</code>, <code>test_indices.npy</code> hold sorted <code>image_id</code>s (0–7348, defined in
-  <code>data/dataset_index.csv</code>). They are created once; every stage loads them, and every feature matrix stores its rows in exactly this order
+<li>Choose preprocessing steps and justify them by their measured effect on the features.</li>
+<li>Implement colour statistics, LBP, GLCM and HOG from scratch and document every feature in a feature dictionary.</li>
+<li>Extract features from a frozen pretrained transformer backbone and build a bag-of-visual-words representation.</li>
+<li>Select features from the concatenated matrix with mRMR and interpret the selected features.</li>
+<li>Implement 1-NN and K-NN from scratch and tune K and the distance with a grid search on VAL.</li>
+<li>Run leakage-free experiments with fixed splits and seeds, and report the cost of every method honestly.</li>
+</ul></section><section class='toc'><h2>Table of Contents</h2><div class="row l2"><span class="t">1 Data and Splits</span><span class="d"></span><span class="n">6</span></div><div class="row l3"><span class="t">1.1 Dataset</span><span class="d"></span><span class="n">6</span></div><div class="row l3"><span class="t">1.2 Splits and index files</span><span class="d"></span><span class="n">6</span></div><div class="row l2"><span class="t">2 Methods</span><span class="d"></span><span class="n">8</span></div><div class="row l3"><span class="t">2.1 Preprocessing (from scratch)</span><span class="d"></span><span class="n">8</span></div><div class="row l3"><span class="t">2.2 Method 1: handcrafted descriptors (from scratch)</span><span class="d"></span><span class="n">8</span></div><div class="row l3"><span class="t">2.3 Method 2: frozen Swin-Tiny backbone</span><span class="d"></span><span class="n">8</span></div><div class="row l3"><span class="t">2.4 Method 3: bag of visual words</span><span class="d"></span><span class="n">9</span></div><div class="row l3"><span class="t">2.5 Feature matrices and dictionary</span><span class="d"></span><span class="n">9</span></div><div class="row l3"><span class="t">2.6 Feature selection: mRMR</span><span class="d"></span><span class="n">9</span></div><div class="row l3"><span class="t">2.7 Classifiers: 1-NN and K-NN (from scratch)</span><span class="d"></span><span class="n">9</span></div><div class="row l2"><span class="t">3 Network Architecture: Frozen Backbone</span><span class="d"></span><span class="n">10</span></div><div class="row l2"><span class="t">4 Protocol</span><span class="d"></span><span class="n">11</span></div><div class="row l2"><span class="t">5 Results</span><span class="d"></span><span class="n">12</span></div><div class="row l3"><span class="t">5.1 Table 1.1: Preprocessing</span><span class="d"></span><span class="n">12</span></div><div class="row l3"><span class="t">5.2 Preprocessing examples and histograms</span><span class="d"></span><span class="n">13</span></div><div class="row l3"><span class="t">5.3 Handcrafted feature visualisations</span><span class="d"></span><span class="n">17</span></div><div class="row l3"><span class="t">5.4 BoVW vocabulary size</span><span class="d"></span><span class="n">19</span></div><div class="row l3"><span class="t">5.5 Table 1.2: Feature sets</span><span class="d"></span><span class="n">19</span></div><div class="row l3"><span class="t">5.6 Table 1.3: K-NN grid</span><span class="d"></span><span class="n">23</span></div><div class="row l3"><span class="t">5.7 Why VAL over-estimates handcrafted features</span><span class="d"></span><span class="n">24</span></div><div class="row l3"><span class="t">5.8 Table 1.4: Feature selection with mRMR</span><span class="d"></span><span class="n">25</span></div><div class="row l3"><span class="t">5.9 Table 1.5: Cost</span><span class="d"></span><span class="n">25</span></div><div class="row l2"><span class="t">6 Discussion</span><span class="d"></span><span class="n">27</span></div><div class="row l2"><span class="t">7 Individual Contributions</span><span class="d"></span><span class="n">28</span></div><div class="row l2"><span class="t">References</span><span class="d"></span><span class="n">29</span></div><div class="row l2"><span class="t">Appendix A: Repository and Reproduction</span><span class="d"></span><span class="n">30</span></div></section><section class='toc'><h2>List of Figures</h2><div class="row lf"><span class="t">Figure 1: One example image from every third breed</span><span class="d"></span><span class="n">6</span></div><div class="row lf"><span class="t">Figure 2: Images per breed in TRAIN, VAL and TEST</span><span class="d"></span><span class="n">7</span></div><div class="row lf"><span class="t">Figure 3: Descriptor parameter search on VAL (dark bar = selected value)</span><span class="d"></span><span class="n">8</span></div><div class="row lf"><span class="t">Figure 4: Block diagram of the frozen Swin-Tiny feature extractor</span><span class="d"></span><span class="n">10</span></div><div class="row lf"><span class="t">Figure 5: 1-NN VAL accuracy for each preprocessing change</span><span class="d"></span><span class="n">12</span></div><div class="row lf"><span class="t">Figure 6: Every preprocessing operation on three example images</span><span class="d"></span><span class="n">13</span></div><div class="row lf"><span class="t">Figure 7: Resizing to 128×128, 96×96 and 64×64 with V-channel histograms</span><span class="d"></span><span class="n">13</span></div><div class="row lf"><span class="t">Figure 8: Mean filter 3×3: image and V-channel histogram before and after</span><span class="d"></span><span class="n">14</span></div><div class="row lf"><span class="t">Figure 9: Gaussian filter 5×5, σ = 1: image and V-channel histogram before and after</span><span class="d"></span><span class="n">14</span></div><div class="row lf"><span class="t">Figure 10: Median filter 3×3: image and V-channel histogram before and after</span><span class="d"></span><span class="n">15</span></div><div class="row lf"><span class="t">Figure 11: Histogram equalisation of the V channel: image and histogram before and after</span><span class="d"></span><span class="n">15</span></div><div class="row lf"><span class="t">Figure 12: Contrast stretching (2nd to 98th percentile) of the V channel</span><span class="d"></span><span class="n">16</span></div><div class="row lf"><span class="t">Figure 13: Per-image intensity normalisation (mean 128, std 48 per channel)</span><span class="d"></span><span class="n">16</span></div><div class="row lf"><span class="t">Figure 14: Colour histograms of four breeds (Bengal, Ragdoll, chihuahua, boxer)</span><span class="d"></span><span class="n">17</span></div><div class="row lf"><span class="t">Figure 15: Uniform LBP code maps and histograms of the same four breeds</span><span class="d"></span><span class="n">17</span></div><div class="row lf"><span class="t">Figure 16: GLCM matrices and GLCM statistics of the four breeds</span><span class="d"></span><span class="n">18</span></div><div class="row lf"><span class="t">Figure 17: Example images with HOG cells, LBP code map and SIFT keypoints</span><span class="d"></span><span class="n">18</span></div><div class="row lf"><span class="t">Figure 18: HOG computation steps: grey image, horizontal and vertical gradients, magnitude and orientation</span><span class="d"></span><span class="n">19</span></div><div class="row lf"><span class="t">Figure 19: BoVW: VAL accuracy and k-means fit time against the vocabulary size</span><span class="d"></span><span class="n">19</span></div><div class="row lf"><span class="t">Figure 20: Confusion matrix, Swin-T backbone, K-NN on TEST</span><span class="d"></span><span class="n">20</span></div><div class="row lf"><span class="t">Figure 21: Confusion matrix, all handcrafted features, K-NN on TEST</span><span class="d"></span><span class="n">21</span></div><div class="row lf"><span class="t">Figure 22: Confusion matrix, BoVW, K-NN on TEST</span><span class="d"></span><span class="n">22</span></div><div class="row lf"><span class="t">Figure 23: Confusion matrix, ALL, K-NN on TEST</span><span class="d"></span><span class="n">23</span></div><div class="row lf"><span class="t">Figure 24: VAL accuracy versus K for every feature set (circle = chosen setting)</span><span class="d"></span><span class="n">24</span></div><div class="row lf"><span class="t">Figure 25: VAL accuracy versus k for mRMR and selected features per method</span><span class="d"></span><span class="n">25</span></div><div class="row lf"><span class="t">Figure 26: Feature extraction time per image for every method</span><span class="d"></span><span class="n">26</span></div></section><section class='toc'><h2>List of Tables</h2><div class="row lt"><span class="t">Table 1: Main results on TEST (K and distance chosen on VAL)</span><span class="d"></span><span class="n">2</span></div><div class="row lt"><span class="t">Table 2: Data splits</span><span class="d"></span><span class="n">6</span></div><div class="row lt"><span class="t">Table 3: Handcrafted descriptors and their selected settings</span><span class="d"></span><span class="n">8</span></div><div class="row lt"><span class="t">Table 4: Schema of one column entry in feature_dictionary.json</span><span class="d"></span><span class="n">9</span></div><div class="row lt"><span class="t">Table 5: Layers of the backbone with output sizes</span><span class="d"></span><span class="n">10</span></div><div class="row lt"><span class="t">Table 6: Experimental protocol</span><span class="d"></span><span class="n">11</span></div><div class="row lt"><span class="t">Table 7: Table 1.1, one preprocessing change at a time (all handcrafted features, 1-NN, VAL)</span><span class="d"></span><span class="n">12</span></div><div class="row lt"><span class="t">Table 8: BoVW vocabulary size on VAL</span><span class="d"></span><span class="n">19</span></div><div class="row lt"><span class="t">Table 9: Table 1.2, accuracy and macro-F1 of every feature set</span><span class="d"></span><span class="n">20</span></div><div class="row lt"><span class="t">Table 10: Table 1.3, VAL accuracy (%) for every K and distance (E = Euclidean, C = cosine; bold = chosen) and TEST accuracy of the chosen setting</span><span class="d"></span><span class="n">23</span></div><div class="row lt"><span class="t">Table 11: 1-NN accuracy on VAL and TEST</span><span class="d"></span><span class="n">24</span></div><div class="row lt"><span class="t">Table 12: Table 1.4, mRMR on ALL with the K-NN setting of ALL from Table 1.3</span><span class="d"></span><span class="n">25</span></div><div class="row lt"><span class="t">Table 13: Table 1.5, cost of every method (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, GPU: none (CPU only))</span><span class="d"></span><span class="n">26</span></div><div class="row lt"><span class="t">Table 14: Individual contributions (to be completed by the team)</span><span class="d"></span><span class="n">28</span></div><div class="row lt"><span class="t">Table 15: Repository structure</span><span class="d"></span><span class="n">30</span></div><div class="row lt"><span class="t">Table 16: Commands to reproduce the results</span><span class="d"></span><span class="n">30</span></div></section><h2 id="h0">1 Data and Splits</h2>
+<h3 id="h1">1.1 Dataset</h3>
+<p>The Oxford-IIIT Pet dataset [1] contains 7,349 images of 37 breeds (12 cat and 25 dog breeds). It was downloaded from the fast.ai
+S3 mirror of the official archive (identical <code>images/</code> and <code>annotations/</code>). 3 RGBA images are converted to RGB;
+no image is unreadable or dropped. Image sizes vary from 114×103 to
+3264×2606 pixels.</p>
+<figure class=""><img alt="One example image from every third breed" src="../results/figures/dataset_examples.png"/><div class="cap" id="fig1">Figure 1: One example image from every third breed</div></figure>
+<p>The examples show why the task is fine-grained: the pets appear in very different poses, scales, backgrounds and lighting, while
+neighbouring breeds differ only in details of the coat, ears or face. A descriptor therefore has to ignore large nuisance variation
+and still capture small differences in texture and shape.</p>
+<h3 id="h2">1.2 Splits and index files</h3>
+<ul>
+<li><strong>TEST</strong> is the official <code>test.txt</code> (3669 images) and was never used for any decision.</li>
+<li>The official <code>trainval.txt</code> (3680 images) is split <strong>stratified by breed</strong> with seed
+  42 and VAL ratio 0.2: <strong>TRAIN = 2944</strong>, <strong>VAL = 736</strong>
+  (VAL share per breed 19.8 % to 20.4 %).</li>
+<li>The index files <code>data/splits/train_indices.npy</code>, <code>val_indices.npy</code> and <code>test_indices.npy</code> hold the sorted <code>image_id</code>s (0 to 7348, defined in
+  <code>data/dataset_index.csv</code>). They are created once and every stage loads them. Every feature matrix stores its rows in exactly this order
   (<code>features/image_ids/&lt;split&gt;_image_ids.npy</code>, labels in <code>features/labels/</code>).</li>
 </ul>
-<p><img alt="" src="../results/figures/dataset_breed_distribution.png" /></p>
-<h2>3. Methods</h2>
-<h3>3.1 Preprocessing (from scratch)</h3>
-<p>Mean (3×3), Gaussian (5×5, σ = 1.0) and median (3×3) filters use our own
-sliding-window convolution / median with reflect padding. Histogram equalisation (CDF mapping) and contrast stretching (2nd–98th percentile, linear)
-use our own 256-bin histogram and act on the V channel of HSV so hue is preserved. Per-image normalisation z-scores each channel and maps it to mean
-128, std 48. Resizing uses <code>cv2.resize</code> (INTER_AREA). Fixed order: resize → filter → contrast → normalisation.
-<strong>Selected configuration: 64x64</strong> (Section 6.1).</p>
-<h3>3.2 Method 1 — handcrafted descriptors (from scratch, one function each)</h3>
 <table>
 <thead>
 <tr>
-<th>Family</th>
-<th>Settings (selected)</th>
-<th>How chosen</th>
-<th>Dim</th>
+<th style="white-space:nowrap">Split</th>
+<th style="white-space:nowrap">Source</th>
+<th style="white-space:nowrap">Images</th>
+<th style="white-space:nowrap">Used for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Colour</td>
-<td>mean, std, skewness, excess kurtosis of R,G,B,H,S,V; 16-bin R,G,B histograms; 18-bin hue histogram</td>
-<td>bins on VAL (8/16/32, 12/18/36)</td>
-<td>90</td>
+<td style="white-space:nowrap">TRAIN</td>
+<td>80 % of official trainval, stratified</td>
+<td style="white-space:nowrap">2944</td>
+<td>fitting (scaler, vocabulary, mRMR, K-NN reference set)</td>
 </tr>
 <tr>
-<td>Uniform LBP</td>
-<td>P = 8, R = 1 (bilinear), 59 bins; full image + 2×2 grid</td>
-<td>(P,R) and grid on VAL</td>
-<td>295</td>
+<td style="white-space:nowrap">VAL</td>
+<td>20 % of official trainval, stratified</td>
+<td style="white-space:nowrap">736</td>
+<td>every decision (preprocessing, parameters, K, distance, k)</td>
 </tr>
 <tr>
-<td>GLCM</td>
-<td>64 levels, d = [1, 2, 4, 8], θ = 0/45/90/135°, symmetric; contrast, homogeneity, energy (ASM), correlation, entropy</td>
-<td>levels, distances on VAL; angles default</td>
-<td>80</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>[-1,0,1] gradients, unsigned, 9 bins with linear vote, 8-px cells, 2×2 blocks stride 1 cell, L2-Hys</td>
-<td>cell, bins on VAL; block default</td>
-<td>1764</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>block-averaged HOG, mean-pooled over a 4×4 grid, L2</td>
-<td>grid on VAL</td>
-<td>144</td>
+<td style="white-space:nowrap">TEST</td>
+<td style="white-space:nowrap">official test list</td>
+<td style="white-space:nowrap">3669</td>
+<td>one final evaluation per chosen setting</td>
 </tr>
 </tbody>
 </table>
-<p>Tuning was a coordinate search: one parameter at a time, each family scored alone with 1-NN on VAL (ties → fewer features).
-Full table: <code>results/tables/stage2_descriptor_tuning.csv</code>.</p>
-<h3>3.3 Method 2 — frozen Swin-Tiny</h3>
-<p><code>timm</code> <code>swin_tiny_patch4_window7_224</code> with Microsoft's official ImageNet-1k weights (<code>swin_tiny_patch4_window7_224.pth</code>, GitHub release v1.0.0;
-same weights as timm's <code>.ms_in1k</code>). Images 224×224, ImageNet mean/std normalisation, classification head removed, global average pool of the
-final LayerNorm output → <strong>768-D</strong> per image. Frozen (eval mode, no gradients). Cached once in <code>features/transformer/</code>.
-Chosen over DeiT-S and ViT-B/16 for its higher ImageNet-1k accuracy at similar (DeiT-S) or ~4× lower (ViT-B/16) cost on a CPU — a reasoned choice,
-not a VAL experiment.</p>
-<h3>3.4 Method 3 — bag of visual words</h3>
-<p>OpenCV SIFT on 224×224 greyscale images (all keypoints; mean 319, min 25 per image). Vocabulary:
-k-means (scikit-learn, seed 42, n_init 1, ≤100 iterations) on at most 200 random descriptors per <strong>TRAIN</strong> image (539,591 descriptors).
-Every descriptor is assigned to its nearest word (our Euclidean code); histograms are L1-normalised. <strong>V = 100</strong> chosen on VAL from {100, 200, 500} (Section 6.3).</p>
-<h3>3.5 Feature matrices and dictionary</h3>
-<p>For each split and each of colour, LBP, GLCM, HOG, pooled HOG, all handcrafted, transformer, BoVW and ALL (= handcrafted | transformer | BoVW,
-3241 columns) a float32 matrix <code>features/&lt;group&gt;/&lt;name&gt;_&lt;split&gt;_X.npy</code> (rows = images in split order). Concatenation checks that
-image ids agree; all matrices are validated for shape, id alignment, labels and NaN/Inf.
-<code>features/feature_dictionary.json</code> schema:</p>
+<div class="cap" id="tab2">Table 2: Data splits</div>
+<figure class=""><img alt="Images per breed in TRAIN, VAL and TEST" src="../results/figures/dataset_breed_distribution.png"/><div class="cap" id="fig2">Figure 2: Images per breed in TRAIN, VAL and TEST</div></figure>
+<p>The split is balanced: every breed has 74 to 80 TRAIN, 19 to 20 VAL and
+88 to 100 TEST images, so accuracy and macro-F1 are close to each other throughout this report and no class weighting is needed.</p>
+<h2 id="h3">2 Methods</h2>
+<h3 id="h4">2.1 Preprocessing (from scratch)</h3>
+<p>Mean (3×3), Gaussian (5×5, σ = 1.0)
+and median (3×3) filters use our own sliding-window convolution and median with reflect padding [12].
+Histogram equalisation (CDF mapping) and contrast stretching (2nd to 98th percentile, linear) use our own 256-bin histogram and act on the
+V channel of HSV, so that hue is preserved. Per-image normalisation z-scores each channel and maps it to mean 128 and
+standard deviation 48. Resizing uses <code>cv2.resize</code> (INTER_AREA). The order is fixed: resize, filter, contrast, normalisation.
+Each step was tested alone against the baseline (Section 5.1); the <strong>selected configuration is 64x64</strong> without any filter.</p>
+<h3 id="h5">2.2 Method 1: handcrafted descriptors (from scratch)</h3>
 <table>
 <thead>
 <tr>
-<th>field</th>
-<th>meaning</th>
+<th style="white-space:nowrap">Family</th>
+<th style="white-space:nowrap">Settings (selected)</th>
+<th style="white-space:nowrap">How chosen</th>
+<th style="white-space:nowrap">Dim</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>index</code></td>
+<td style="white-space:nowrap">Colour</td>
+<td>mean, std, skewness, excess kurtosis of R, G, B, H, S, V; 16-bin R, G, B histograms; 18-bin hue histogram</td>
+<td>bins on VAL (8/16/32, 12/18/36)</td>
+<td style="white-space:nowrap">90</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Uniform LBP [3]</td>
+<td>P = 8, R = 1 (bilinear), 59 bins; full image + 2×2 grid</td>
+<td style="white-space:nowrap">(P, R) and grid on VAL</td>
+<td style="white-space:nowrap">295</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">GLCM [4]</td>
+<td>64 levels, d = [1, 2, 4, 8], θ = 0/45/90/135°, symmetric; contrast, homogeneity, energy (ASM), correlation, entropy</td>
+<td>levels and distances on VAL; angles default</td>
+<td style="white-space:nowrap">80</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">HOG [5]</td>
+<td>[-1, 0, 1] gradients, unsigned, 9 bins with linear vote, 8-px cells, 2×2 blocks with stride 1 cell, L2-Hys</td>
+<td>cell and bins on VAL; block default</td>
+<td style="white-space:nowrap">1764</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td>block-averaged HOG, mean-pooled over a 4×4 grid, L2</td>
+<td style="white-space:nowrap">grid on VAL</td>
+<td style="white-space:nowrap">144</td>
+</tr>
+</tbody>
+</table>
+<div class="cap" id="tab3">Table 3: Handcrafted descriptors and their selected settings</div>
+<p>Each descriptor is one function. The parameters were tuned with a coordinate search: one parameter at a time, each family scored alone
+with 1-NN on VAL, ties broken towards fewer features (full table in <code>results/tables/stage2_descriptor_tuning.csv</code>).</p>
+<figure class=""><img alt="Descriptor parameter search on VAL (dark bar = selected value)" src="../results/figures/stage2_descriptor_tuning.png"/><div class="cap" id="fig3">Figure 3: Descriptor parameter search on VAL (dark bar = selected value)</div></figure>
+<p>Most parameters move VAL accuracy by only one or two points (for example the HOG orientation bins: 0.8 % between the best and the
+worst value). The largest effect is the LBP (P, R): the worst value ((16, 2)) gives 7.7 % against
+12.6 % for the best. When values tie, the smaller descriptor was kept, which is why LBP uses a 2×2 grid (295
+features) instead of the 4×4 grid with more than three times as many features.</p>
+<h3 id="h6">2.3 Method 2: frozen Swin-Tiny backbone</h3>
+<p><code>timm</code> [10] <code>swin_tiny_patch4_window7_224</code> [2] with Microsoft's official ImageNet-1k [11] weights (<code>swin_tiny_patch4_window7_224.pth</code>,
+GitHub release v1.0.0; the same weights as timm's <code>.ms_in1k</code>). Images are resized to 224×224 and normalised with the ImageNet mean and std.
+The classification head is removed and the final LayerNorm output is averaged over the 7×7 positions, which gives a <strong>768-D</strong> vector per image.
+The network is frozen (eval mode, no gradients) and the features are cached once in <code>features/transformer/</code>. Swin-T was chosen over DeiT-S and
+ViT-B/16 for its higher published ImageNet-1k accuracy at a similar (DeiT-S) or about 4× lower (ViT-B/16) cost on a CPU; this is a reasoned
+choice, not a VAL experiment.</p>
+<h3 id="h7">2.4 Method 3: bag of visual words</h3>
+<p>OpenCV SIFT [6] is run on 224×224 greyscale images (all keypoints; mean 319, minimum 25 per image).
+The vocabulary is fitted with k-means (scikit-learn, seed 42, n_init 1, at most 100 iterations) on at most 200 random descriptors per <strong>TRAIN</strong>
+image (539,591 descriptors). Every descriptor is assigned to its nearest word with our own Euclidean code, and the
+histograms are L1-normalised [7]. <strong>V = 100</strong> was chosen on VAL from {100, 200, 500} (Section 5.4).</p>
+<h3 id="h8">2.5 Feature matrices and dictionary</h3>
+<p>For each split and each of colour, LBP, GLCM, HOG, pooled HOG, all handcrafted, transformer, BoVW and ALL (handcrafted, transformer and BoVW
+concatenated, 3241 columns) there is a float32 matrix <code>features/&lt;group&gt;/&lt;name&gt;_&lt;split&gt;_X.npy</code> whose rows are the images in split order.
+Concatenation checks that the image ids agree, and every matrix is validated for shape, id alignment, labels and NaN/Inf values.
+Every column is documented in <code>features/feature_dictionary.json</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Field</th>
+<th style="white-space:nowrap">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap"><code>index</code></td>
 <td>column index in X_ALL (0-based)</td>
 </tr>
 <tr>
-<td><code>name</code></td>
-<td>unique feature name</td>
+<td style="white-space:nowrap"><code>name</code></td>
+<td style="white-space:nowrap">unique feature name</td>
 </tr>
 <tr>
-<td><code>method</code></td>
-<td>handcrafted</td>
+<td style="white-space:nowrap"><code>method</code></td>
+<td>handcrafted / transformer / bovw</td>
 </tr>
 <tr>
-<td><code>family</code></td>
-<td>color</td>
+<td style="white-space:nowrap"><code>family</code></td>
+<td>color / lbp / glcm / hog / pooled_hog / transformer / bovw</td>
 </tr>
 <tr>
-<td><code>computation</code></td>
+<td style="white-space:nowrap"><code>computation</code></td>
 <td>how the value is computed</td>
 </tr>
 <tr>
-<td><code>preprocessing</code></td>
+<td style="white-space:nowrap"><code>preprocessing</code></td>
 <td>preprocessing applied to the image before this feature</td>
 </tr>
 <tr>
-<td><code>resolution</code></td>
+<td style="white-space:nowrap"><code>resolution</code></td>
 <td>image size the feature was computed on</td>
 </tr>
 <tr>
-<td><code>matrix</code></td>
+<td style="white-space:nowrap"><code>matrix</code></td>
 <td>the per-method matrix that contains this column</td>
 </tr>
 <tr>
-<td><code>index_in_matrix</code></td>
+<td style="white-space:nowrap"><code>index_in_matrix</code></td>
 <td>column index inside that matrix</td>
 </tr>
 </tbody>
 </table>
-<p>plus <code>matrices</code> (for each matrix: file pattern, column count, its column range in X_ALL) and <code>order_of_all</code>. A validator checks the dictionary against every file.</p>
-<h3>3.6 mRMR</h3>
-<p><code>mrmr_selection</code> 0.2.8, <code>mrmr_classif</code>. Relevance: ANOVA F-statistic; redundancy: absolute Pearson correlation;
-combined as a <strong>ratio</strong> (relevance / mean redundancy with the already-selected features). Greedy, fitted on TRAIN raw values of ALL;
-the selected indices are applied unchanged to VAL/TEST and the original values are passed to the classifier. k ∈ {20, 50, 100}, chosen on VAL.</p>
-<h3>3.7 Classifiers</h3>
-<p>Features standardised with TRAIN mean/std (std 0 → 1). Distances are computed per batch of queries with matrix products
-(Euclidean √(‖q‖²+‖t‖²−2q·t); cosine 1 − q̂·t̂); no loop over pairs. 1-NN: Euclidean. K-NN: uniform majority vote; ties are broken by taking, among the tied
-classes, the class of the nearest neighbour. Grid on VAL: K ∈ {3, 5, 9, 15} × {Euclidean, cosine}; ties → smaller K, then Euclidean. The chosen setting is
-evaluated once on TEST. Accuracy, macro-F1 and confusion matrices are our own code.</p>
-<h2>4. Network architecture — frozen backbone</h2>
-<p><img alt="" src="../results/figures/transformer_architecture.png" /></p>
+<div class="cap" id="tab4">Table 4: Schema of one column entry in feature_dictionary.json</div>
+<p>Besides the column list, the file holds <code>matrices</code> (for each matrix: file pattern, column count and its column range in X_ALL) and
+<code>order_of_all</code>. A validator checks the dictionary against every matrix file.</p>
+<h3 id="h9">2.6 Feature selection: mRMR</h3>
+<p><code>mrmr_selection</code> 0.2.8 (<code>mrmr_classif</code>) [8]. Relevance is the ANOVA F-statistic, redundancy is the
+absolute Pearson correlation, and they are combined as a <strong>ratio</strong> (relevance divided by the mean redundancy with the already selected features).
+The selector is greedy and fitted on the raw TRAIN values of ALL; the selected indices are applied unchanged to VAL and TEST, and the original
+values are passed to the classifier. k ∈ {20, 50, 100} was chosen on VAL.</p>
+<h3 id="h10">2.7 Classifiers: 1-NN and K-NN (from scratch)</h3>
+<p>Features are standardised with the TRAIN mean and std (a std of 0 is replaced by 1). Distances are computed per batch of queries with matrix
+products (Euclidean √(‖q‖² + ‖t‖² − 2 q·t); cosine 1 − q̂·t̂), without a loop over pairs. 1-NN uses the Euclidean distance [9]. K-NN uses a uniform
+majority vote; ties are broken by taking, among the tied classes, the class of the nearest neighbour. The grid on VAL is
+K ∈ {3, 5, 9, 15} × {Euclidean, cosine}, with ties broken towards the smaller K and then Euclidean. The chosen setting is evaluated once on TEST.
+Accuracy, macro-F1 and the confusion matrices are our own code.</p>
+<h2 id="h11">3 Network Architecture: Frozen Backbone</h2>
+<figure class=""><img alt="Block diagram of the frozen Swin-Tiny feature extractor" src="../results/figures/transformer_architecture.png"/><div class="cap" id="fig4">Figure 4: Block diagram of the frozen Swin-Tiny feature extractor</div></figure>
+<p>The image passes through a patch embedding and four Swin stages that halve the spatial size and double the channels, so the 224×224 input
+becomes a 7×7×768 map. Global average pooling turns this map into one 768-D vector per image, which is used directly as the feature vector.</p>
 <table>
 <thead>
 <tr>
-<th>block</th>
-<th>output (for one image)</th>
-<th>status</th>
+<th style="white-space:nowrap">Block</th>
+<th style="white-space:nowrap">Output (one image)</th>
+<th style="white-space:nowrap">Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>patch_embed (4x4 patches, linear 48-&gt;96)</td>
-<td>56×56×96</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">56×56×96</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
 <td>stage 1 (2 Swin blocks)</td>
-<td>56×56×96</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">56×56×96</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
 <td>stage 2 (2 Swin blocks)</td>
-<td>28×28×192</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">28×28×192</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
 <td>stage 3 (6 Swin blocks)</td>
-<td>14×14×384</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">14×14×384</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
 <td>stage 4 (2 Swin blocks)</td>
-<td>7×7×768</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">7×7×768</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
-<td>final LayerNorm</td>
-<td>7×7×768</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">final LayerNorm</td>
+<td style="white-space:nowrap">7×7×768</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 <tr>
 <td>global average pool (head removed)</td>
-<td>768</td>
-<td>pretrained, frozen</td>
+<td style="white-space:nowrap">768</td>
+<td style="white-space:nowrap">pretrained, frozen</td>
 </tr>
 </tbody>
 </table>
-<p>Input 3×224×224; 27,519,354 parameters, all pretrained and frozen; no new layers or head were attached (the 1000-class head was removed);
-the output is the pooled 768-D vector used as features.</p>
-<h2>5. Protocol</h2>
-<ul>
-<li>Fitted on TRAIN only: standardisation statistics, k-means vocabulary, mRMR selector, K-NN reference set.</li>
-<li>Decided on VAL only: preprocessing configuration, descriptor parameters, vocabulary size, K and distance per feature set, mRMR k.</li>
-<li>TEST: evaluated once per final setting after all decisions were frozen.</li>
-<li>Seeds: split 42, SIFT subsample 42, k-means 42 (<code>config/*.json</code>).</li>
-<li>Hardware: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, GPU: none (CPU only); Python 3.13.18, NumPy 2.5.3, PyTorch 2.15.0+cu132. Total compute ≈ 25 minutes for all stages.</li>
-<li>Every stage writes an append-only log (<code>docs/experiment_log.md</code>).</li>
-</ul>
-<h2>6. Results</h2>
-<h3>6.1 Table 1.1 — Preprocessing (one change at a time; all handcrafted features, 1-NN, VAL)</h3>
+<div class="cap" id="tab5">Table 5: Layers of the backbone with output sizes</div>
+<p>Input 3×224×224; 27,519,354 parameters, all pretrained and frozen. No new layers or head were attached (the 1000-class ImageNet head
+was removed); the output is the pooled 768-D vector used as features.</p>
+<h2 id="h12">4 Protocol</h2>
 <table>
 <thead>
 <tr>
-<th>Exp</th>
-<th>configuration</th>
-<th>VAL acc</th>
-<th>features</th>
-<th>ms / image</th>
+<th style="white-space:nowrap">Item</th>
+<th style="white-space:nowrap">Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>B0</td>
-<td>128x128</td>
-<td>15.49 %</td>
-<td>3061</td>
-<td>19.6</td>
+<td style="white-space:nowrap">Fitted on TRAIN only</td>
+<td>standardisation statistics, k-means vocabulary, mRMR selector, K-NN reference set</td>
 </tr>
 <tr>
-<td>F1</td>
-<td>128x128 + mean</td>
-<td>11.82 %</td>
-<td>3061</td>
-<td>23.7</td>
+<td style="white-space:nowrap">Decided on VAL only</td>
+<td>preprocessing configuration, descriptor parameters, vocabulary size, K and distance per feature set, mRMR k</td>
 </tr>
 <tr>
-<td>F2</td>
-<td>128x128 + gaussian</td>
-<td>11.41 %</td>
-<td>3061</td>
-<td>22.8</td>
+<td style="white-space:nowrap">TEST</td>
+<td>evaluated once per final setting, after all decisions were frozen</td>
 </tr>
 <tr>
-<td>F3</td>
-<td>128x128 + median</td>
-<td>13.59 %</td>
-<td>3061</td>
-<td>22.9</td>
+<td style="white-space:nowrap">Seeds</td>
+<td>split 42, SIFT subsample 42, k-means 42 (<code>config/*.json</code>)</td>
 </tr>
 <tr>
-<td>C1</td>
-<td>128x128 + hist_eq</td>
-<td>13.72 %</td>
-<td>3061</td>
-<td>19.7</td>
+<td style="white-space:nowrap">Hardware</td>
+<td>Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, GPU: none (CPU only)</td>
 </tr>
 <tr>
-<td>C2</td>
-<td>128x128 + stretch</td>
-<td>14.13 %</td>
-<td>3061</td>
-<td>19.5</td>
+<td style="white-space:nowrap">Software</td>
+<td>Python 3.13.18, NumPy 2.5.3, PyTorch 2.15.0+cu132</td>
 </tr>
 <tr>
-<td>N1</td>
-<td>128x128 + per_image</td>
-<td>14.54 %</td>
-<td>3061</td>
-<td>19.5</td>
+<td style="white-space:nowrap">Time budget</td>
+<td>about 25 minutes of compute for all stages on the hardware above</td>
 </tr>
 <tr>
-<td>R1</td>
-<td>96x96</td>
-<td>15.22 %</td>
-<td>2197</td>
-<td>11.4</td>
-</tr>
-<tr>
-<td>R2</td>
-<td>64x64</td>
-<td>15.62 %</td>
-<td>1621</td>
-<td>7.5</td>
+<td style="white-space:nowrap">Logging</td>
+<td>every stage appends to <code>docs/experiment_log.md</code></td>
 </tr>
 </tbody>
 </table>
-<p><img alt="" src="../results/figures/fig2_preprocessing_val_accuracy.png" /></p>
-<p>Every filter, contrast change and normalisation <strong>lowered</strong> VAL accuracy: smoothing removes the fur micro-texture that LBP/GLCM measure (LBP alone
-14.9 % → 13.5 % with the Gaussian), and equalisation/normalisation distort the colour statistics
-(colour alone 10.6 % → 9.5 %). Only 64×64 beat the baseline, by one image out of 736 — well within the
-±1.3-point standard error — so the honest reading is "64×64 is not worse"; it is also 2.6× faster and
-47 % smaller. Following the rule fixed before the experiment, <strong>64x64</strong> was selected.</p>
-<p><img alt="" src="../results/figures/prep_overview.png" />
-<img alt="" src="../results/figures/prep_hist_eq.png" /></p>
-<h3>6.2 Handcrafted feature visualisations</h3>
-<p><img alt="" src="../results/figures/fig3_color_histograms.png" />
-<img alt="" src="../results/figures/fig3_lbp_histograms.png" />
-<img alt="" src="../results/figures/fig3_glcm_statistics.png" />
-<img alt="" src="../results/figures/fig7_descriptor_visualisations.png" /></p>
-<p>Breeds differ visibly in hue histograms (e.g. orange/brown boxer vs grey-white Ragdoll) and in GLCM contrast/homogeneity (short smooth coat vs long fur),
-but within-breed variation from background and lighting is of the same size, which explains the low handcrafted accuracy.</p>
-<h3>6.3 BoVW vocabulary</h3>
+<div class="cap" id="tab6">Table 6: Experimental protocol</div>
+<h2 id="h13">5 Results</h2>
+<h3 id="h14">5.1 Table 1.1: Preprocessing</h3>
 <table>
 <thead>
 <tr>
-<th>V</th>
-<th>VAL 1-NN</th>
-<th>k-means s</th>
-<th>matrix MB</th>
+<th style="white-space:nowrap">Exp</th>
+<th style="white-space:nowrap">Configuration</th>
+<th style="white-space:nowrap">VAL acc</th>
+<th style="white-space:nowrap">Features</th>
+<th style="white-space:nowrap">ms / image</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>100</td>
-<td>7.07 %</td>
-<td>24.3</td>
-<td>2.80</td>
+<td style="white-space:nowrap">B0</td>
+<td style="white-space:nowrap">128x128</td>
+<td style="white-space:nowrap">15.49 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">19.6</td>
 </tr>
 <tr>
-<td>200</td>
-<td>6.11 %</td>
-<td>40.1</td>
-<td>5.61</td>
+<td style="white-space:nowrap">F1</td>
+<td style="white-space:nowrap">128x128 + mean</td>
+<td style="white-space:nowrap">11.82 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">23.7</td>
 </tr>
 <tr>
-<td>500</td>
-<td>5.98 %</td>
-<td>91.6</td>
-<td>14.02</td>
+<td style="white-space:nowrap">F2</td>
+<td style="white-space:nowrap">128x128 + gaussian</td>
+<td style="white-space:nowrap">11.41 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">22.8</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">F3</td>
+<td style="white-space:nowrap">128x128 + median</td>
+<td style="white-space:nowrap">13.59 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">22.9</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">C1</td>
+<td style="white-space:nowrap">128x128 + hist_eq</td>
+<td style="white-space:nowrap">13.72 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">19.7</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">C2</td>
+<td style="white-space:nowrap">128x128 + stretch</td>
+<td style="white-space:nowrap">14.13 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">19.5</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">N1</td>
+<td style="white-space:nowrap">128x128 + per_image</td>
+<td style="white-space:nowrap">14.54 %</td>
+<td style="white-space:nowrap">3061</td>
+<td style="white-space:nowrap">19.5</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">R1</td>
+<td style="white-space:nowrap">96x96</td>
+<td style="white-space:nowrap">15.22 %</td>
+<td style="white-space:nowrap">2197</td>
+<td style="white-space:nowrap">11.4</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">R2</td>
+<td style="white-space:nowrap">64x64</td>
+<td style="white-space:nowrap">15.62 %</td>
+<td style="white-space:nowrap">1621</td>
+<td style="white-space:nowrap">7.5</td>
 </tr>
 </tbody>
 </table>
-<p>Larger vocabularies give sparser histograms (≈319 keypoints spread over up to 500 words), so distances become noisier; V = 100 is best and cheapest.</p>
-<h3>6.4 Table 1.2 — Feature sets</h3>
+<div class="cap" id="tab7">Table 7: Table 1.1, one preprocessing change at a time (all handcrafted features, 1-NN, VAL)</div>
+<p>Every filter, contrast change and normalisation <strong>lowered</strong> VAL accuracy compared with the 128×128 baseline B0. Smoothing removes the fur
+micro-texture that LBP and GLCM measure (LBP alone 14.9 % → 13.5 % with the Gaussian), and
+equalisation and normalisation distort the colour statistics (colour alone 10.6 % → 9.5 % with
+per-image normalisation). Only 64×64 beat the baseline, by one image out of 736, which is well inside the ±1.3-point standard error,
+so the honest reading is that 64×64 is not worse. It is also 2.6× faster and
+47 % smaller, so following the rule fixed before the experiment,
+<strong>64x64</strong> was selected.</p>
+<figure class=""><img alt="1-NN VAL accuracy for each preprocessing change" src="../results/figures/fig2_preprocessing_val_accuracy.png"/><div class="cap" id="fig5">Figure 5: 1-NN VAL accuracy for each preprocessing change</div></figure>
+<p>The bar chart shows the same experiments: all bars except R2 (64×64) are below the baseline, and the filters F1 and F2 cost the most
+(3.7 % and 4.1 %). The image size has
+almost no effect on accuracy, but a large one on the feature count and the extraction time.</p>
+<h3 id="h15">5.2 Preprocessing examples and histograms</h3>
+<figure class=""><img alt="Every preprocessing operation on three example images" src="../results/figures/prep_overview.png"/><div class="cap" id="fig6">Figure 6: Every preprocessing operation on three example images</div></figure>
+<p>The overview applies each operation to the same three images. The filters blur fur and edges, histogram equalisation and stretching raise the
+contrast, and per-image normalisation shifts the overall brightness and colour. These are exactly the cues (fine texture and absolute colour)
+that the handcrafted descriptors rely on, which explains the drops in Table 1.1.</p>
+<figure class="half"><img alt="Resizing to 128×128, 96×96 and 64×64 with V-channel histograms" src="../results/figures/prep_resize.png"/><div class="cap" id="fig7">Figure 7: Resizing to 128×128, 96×96 and 64×64 with V-channel histograms</div></figure>
+<p>INTER_AREA resizing averages blocks of pixels, so the intensity histogram keeps the same overall shape at all three sizes while the finest
+detail disappears at 64×64. Since the distribution of intensities barely changes, the colour features stay the same and accuracy is almost
+unchanged (R1, R2 in Table 1.1), while the HOG and LBP grids become smaller.</p>
+<figure class="half"><img alt="Mean filter 3×3: image and V-channel histogram before and after" src="../results/figures/prep_mean.png"/><div class="cap" id="fig8">Figure 8: Mean filter 3×3: image and V-channel histogram before and after</div></figure>
+<p>The 3×3 mean filter replaces every pixel by the average of its neighbourhood. The histogram keeps roughly the same range,
+because a small window changes the global intensity distribution very little, but the image loses its fine detail. The loss of local contrast lowered VAL accuracy to
+11.8 % (F1).</p>
+<figure class="half"><img alt="Gaussian filter 5×5, σ = 1: image and V-channel histogram before and after" src="../results/figures/prep_gaussian.png"/><div class="cap" id="fig9">Figure 9: Gaussian filter 5×5, σ = 1: image and V-channel histogram before and after</div></figure>
+<p>The Gaussian filter weights nearby pixels more than distant ones, but with a 5×5 window it smooths more than the 3×3 mean filter. It gives
+the lowest accuracy of all experiments (11.4 %, F2), because it removes most of the micro-texture used by LBP and GLCM.</p>
+<figure class="half"><img alt="Median filter 3×3: image and V-channel histogram before and after" src="../results/figures/prep_median.png"/><div class="cap" id="fig10">Figure 10: Median filter 3×3: image and V-channel histogram before and after</div></figure>
+<p>The median filter removes isolated outliers but keeps edges sharper than linear smoothing, and its histogram stays close to the original.
+It is the least harmful filter (13.6 %, F3), but it still removes fine texture and does not help.</p>
+<figure class="half"><img alt="Histogram equalisation of the V channel: image and histogram before and after" src="../results/figures/prep_hist_eq.png"/><div class="cap" id="fig11">Figure 11: Histogram equalisation of the V channel: image and histogram before and after</div></figure>
+<p>Equalisation maps every V value through the cumulative histogram, so the output histogram is spread over the full 0 to 255 range. Dark and
+bright images become similar, but noise in flat backgrounds is amplified and the brightness differences between breeds are removed,
+giving 13.7 % (C1).</p>
+<figure class="half"><img alt="Contrast stretching (2nd to 98th percentile) of the V channel" src="../results/figures/prep_stretch.png"/><div class="cap" id="fig12">Figure 12: Contrast stretching (2nd to 98th percentile) of the V channel</div></figure>
+<p>Contrast stretching maps the 2nd and 98th percentiles linearly to 0 and 255. Unlike equalisation it keeps the order and
+relative spacing of the intensities and only widens the histogram (the brightest 2 % are clipped at 255), so it changes the image less and costs less accuracy (14.1 %, C2).</p>
+<figure class="half"><img alt="Per-image intensity normalisation (mean 128, std 48 per channel)" src="../results/figures/prep_per_image.png"/><div class="cap" id="fig13">Figure 13: Per-image intensity normalisation (mean 128, std 48 per channel)</div></figure>
+<p>Per-image normalisation moves every image to the same mean and spread, so the histogram is centred at 128. This removes the absolute
+brightness and colour of the coat, which is a useful cue for breeds; the colour features suffer most
+(colour alone 10.6 % → 9.5 %).</p>
+<h3 id="h16">5.3 Handcrafted feature visualisations</h3>
+<figure class=""><img alt="Colour histograms of four breeds (Bengal, Ragdoll, chihuahua, boxer)" src="../results/figures/fig3_color_histograms.png"/><div class="cap" id="fig14">Figure 14: Colour histograms of four breeds (Bengal, Ragdoll, chihuahua, boxer)</div></figure>
+<p>The hue histograms separate the breeds visibly, for example the orange-brown boxer and the grey-white Ragdoll. However, the background often
+covers a large part of the image and contributes as much to the histogram as the pet, so images of the same breed with different backgrounds
+can be further apart than images of different breeds.</p>
+<figure class=""><img alt="Uniform LBP code maps and histograms of the same four breeds" src="../results/figures/fig3_lbp_histograms.png"/><div class="cap" id="fig15">Figure 15: Uniform LBP code maps and histograms of the same four breeds</div></figure>
+<p>The LBP code maps show the fur texture as fine patterns, and the histograms are dominated by the same few uniform patterns (flat areas and
+straight edges) for all four breeds. They differ mainly in the proportions of these bins, which explains why LBP alone reaches only
+6.4 % TEST accuracy.</p>
+<figure class=""><img alt="GLCM matrices and GLCM statistics of the four breeds" src="../results/figures/fig3_glcm_statistics.png"/><div class="cap" id="fig16">Figure 16: GLCM matrices and GLCM statistics of the four breeds</div></figure>
+<p>The GLCM of a smooth short coat is concentrated near its diagonal (high homogeneity, low contrast), while long or patterned fur spreads it
+out. These differences are real, but within-breed variation from the background and the lighting is of the same size, so GLCM alone gives
+5.5 % on TEST.</p>
+<figure class=""><img alt="Example images with HOG cells, LBP code map and SIFT keypoints" src="../results/figures/fig7_descriptor_visualisations.png"/><div class="cap" id="fig17">Figure 17: Example images with HOG cells, LBP code map and SIFT keypoints</div></figure>
+<p>HOG captures the outline of the pet and of strong background edges equally, LBP responds to texture everywhere in the image, and SIFT puts
+many keypoints on textured background as well as on the face. None of the handcrafted descriptors knows where the pet is, which is the main
+reason for their low accuracy compared with the transformer.</p>
+<figure class=""><img alt="HOG computation steps: grey image, horizontal and vertical gradients, magnitude and orientation" src="../results/figures/fig7_hog_gradient_steps.png"/><div class="cap" id="fig18">Figure 18: HOG computation steps: grey image, horizontal and vertical gradients, magnitude and orientation</div></figure>
+<p>The steps show how HOG is built from scratch: the [-1, 0, 1] gradients give the edge magnitude and orientation. Strong gradients lie on the outline of the
+pet and on background edges, while the fur gives many weak responses. Each 8×8 cell then collects an orientation histogram weighted by the
+magnitude. Block normalisation (L2-Hys) then makes the descriptor robust to lighting changes.</p>
+<h3 id="h17">5.4 BoVW vocabulary size</h3>
 <table>
 <thead>
 <tr>
-<th>Feature set</th>
-<th>features</th>
-<th>1-NN VAL</th>
-<th>1-NN TEST</th>
-<th>K-NN</th>
-<th>K-NN VAL</th>
-<th>VAL F1</th>
-<th>K-NN TEST</th>
-<th>TEST F1</th>
+<th style="white-space:nowrap">V</th>
+<th style="white-space:nowrap">VAL 1-NN</th>
+<th style="white-space:nowrap">k-means fit (s)</th>
+<th style="white-space:nowrap">Matrix (MB)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Colour</td>
-<td>90</td>
-<td>11.7 %</td>
-<td>5.1 %</td>
-<td>K=9, cosine</td>
-<td>12.1 %</td>
-<td>11.8 %</td>
-<td>5.4 %</td>
-<td>5.3 %</td>
+<td style="white-space:nowrap">100</td>
+<td style="white-space:nowrap">7.07 %</td>
+<td style="white-space:nowrap">24.3</td>
+<td style="white-space:nowrap">2.80</td>
 </tr>
 <tr>
-<td>LBP</td>
-<td>295</td>
-<td>12.8 %</td>
-<td>6.1 %</td>
-<td>K=3, euclidean</td>
-<td>12.2 %</td>
-<td>11.9 %</td>
-<td>6.4 %</td>
-<td>6.3 %</td>
+<td style="white-space:nowrap">200</td>
+<td style="white-space:nowrap">6.11 %</td>
+<td style="white-space:nowrap">40.1</td>
+<td style="white-space:nowrap">5.61</td>
 </tr>
 <tr>
-<td>GLCM</td>
-<td>80</td>
-<td>9.0 %</td>
-<td>5.5 %</td>
-<td>K=3, euclidean</td>
-<td>9.0 %</td>
-<td>9.1 %</td>
-<td>5.5 %</td>
-<td>5.5 %</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>1764</td>
-<td>9.6 %</td>
-<td>6.0 %</td>
-<td>K=15, cosine</td>
-<td>13.0 %</td>
-<td>12.6 %</td>
-<td>9.3 %</td>
-<td>8.9 %</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>144</td>
-<td>9.0 %</td>
-<td>5.0 %</td>
-<td>K=3, cosine</td>
-<td>9.5 %</td>
-<td>9.3 %</td>
-<td>6.0 %</td>
-<td>5.9 %</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>2373</td>
-<td>13.7 %</td>
-<td>8.0 %</td>
-<td>K=15, cosine</td>
-<td>16.3 %</td>
-<td>15.6 %</td>
-<td>10.3 %</td>
-<td>9.8 %</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>768</td>
-<td>88.6 %</td>
-<td>87.6 %</td>
-<td>K=3, cosine</td>
-<td>91.3 %</td>
-<td>91.2 %</td>
-<td>89.5 %</td>
-<td>89.2 %</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>100</td>
-<td>7.1 %</td>
-<td>6.2 %</td>
-<td>K=15, cosine</td>
-<td>12.2 %</td>
-<td>11.3 %</td>
-<td>9.5 %</td>
-<td>8.9 %</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>3241</td>
-<td>68.1 %</td>
-<td>68.2 %</td>
-<td>K=5, cosine</td>
-<td>81.4 %</td>
-<td>80.8 %</td>
-<td>75.3 %</td>
-<td>74.9 %</td>
+<td style="white-space:nowrap">500</td>
+<td style="white-space:nowrap">5.98 %</td>
+<td style="white-space:nowrap">91.6</td>
+<td style="white-space:nowrap">14.02</td>
 </tr>
 </tbody>
 </table>
+<div class="cap" id="tab8">Table 8: BoVW vocabulary size on VAL</div>
+<p>Larger vocabularies give sparser histograms (about 319 keypoints spread over up to 500 words), so the distances become
+noisier. V = 100 is both the most accurate and the cheapest setting.</p>
+<figure class=""><img alt="BoVW: VAL accuracy and k-means fit time against the vocabulary size" src="../results/figures/stage4_bovw_vocabulary.png"/><div class="cap" id="fig19">Figure 19: BoVW: VAL accuracy and k-means fit time against the vocabulary size</div></figure>
+<p>Accuracy falls slightly as V grows while the k-means fit time grows roughly linearly with V (24 s to 92 s),
+so a larger vocabulary has no benefit here.</p>
+<h3 id="h18">5.5 Table 1.2: Feature sets</h3>
+<table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Feature set</th>
+<th style="white-space:nowrap">Features</th>
+<th style="white-space:nowrap">1-NN VAL</th>
+<th style="white-space:nowrap">1-NN TEST</th>
+<th style="white-space:nowrap">K-NN</th>
+<th style="white-space:nowrap">K-NN VAL</th>
+<th style="white-space:nowrap">VAL F1</th>
+<th style="white-space:nowrap">K-NN TEST</th>
+<th style="white-space:nowrap">TEST F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">Colour</td>
+<td style="white-space:nowrap">90</td>
+<td style="white-space:nowrap">11.7 %</td>
+<td style="white-space:nowrap">5.1 %</td>
+<td style="white-space:nowrap">K=9, cosine</td>
+<td style="white-space:nowrap">12.1 %</td>
+<td style="white-space:nowrap">11.8 %</td>
+<td style="white-space:nowrap">5.4 %</td>
+<td style="white-space:nowrap">5.3 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">LBP</td>
+<td style="white-space:nowrap">295</td>
+<td style="white-space:nowrap">12.8 %</td>
+<td style="white-space:nowrap">6.1 %</td>
+<td style="white-space:nowrap">K=3, euclidean</td>
+<td style="white-space:nowrap">12.2 %</td>
+<td style="white-space:nowrap">11.9 %</td>
+<td style="white-space:nowrap">6.4 %</td>
+<td style="white-space:nowrap">6.3 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">GLCM</td>
+<td style="white-space:nowrap">80</td>
+<td style="white-space:nowrap">9.0 %</td>
+<td style="white-space:nowrap">5.5 %</td>
+<td style="white-space:nowrap">K=3, euclidean</td>
+<td style="white-space:nowrap">9.0 %</td>
+<td style="white-space:nowrap">9.1 %</td>
+<td style="white-space:nowrap">5.5 %</td>
+<td style="white-space:nowrap">5.5 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">HOG</td>
+<td style="white-space:nowrap">1764</td>
+<td style="white-space:nowrap">9.6 %</td>
+<td style="white-space:nowrap">6.0 %</td>
+<td style="white-space:nowrap">K=15, cosine</td>
+<td style="white-space:nowrap">13.0 %</td>
+<td style="white-space:nowrap">12.6 %</td>
+<td style="white-space:nowrap">9.3 %</td>
+<td style="white-space:nowrap">8.9 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td style="white-space:nowrap">144</td>
+<td style="white-space:nowrap">9.0 %</td>
+<td style="white-space:nowrap">5.0 %</td>
+<td style="white-space:nowrap">K=3, cosine</td>
+<td style="white-space:nowrap">9.5 %</td>
+<td style="white-space:nowrap">9.3 %</td>
+<td style="white-space:nowrap">6.0 %</td>
+<td style="white-space:nowrap">5.9 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">All handcrafted</td>
+<td style="white-space:nowrap">2373</td>
+<td style="white-space:nowrap">13.7 %</td>
+<td style="white-space:nowrap">8.0 %</td>
+<td style="white-space:nowrap">K=15, cosine</td>
+<td style="white-space:nowrap">16.3 %</td>
+<td style="white-space:nowrap">15.6 %</td>
+<td style="white-space:nowrap">10.3 %</td>
+<td style="white-space:nowrap">9.8 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Swin-T backbone</td>
+<td style="white-space:nowrap">768</td>
+<td style="white-space:nowrap">88.6 %</td>
+<td style="white-space:nowrap">87.6 %</td>
+<td style="white-space:nowrap">K=3, cosine</td>
+<td style="white-space:nowrap">91.3 %</td>
+<td style="white-space:nowrap">91.2 %</td>
+<td style="white-space:nowrap">89.5 %</td>
+<td style="white-space:nowrap">89.2 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">BoVW</td>
+<td style="white-space:nowrap">100</td>
+<td style="white-space:nowrap">7.1 %</td>
+<td style="white-space:nowrap">6.2 %</td>
+<td style="white-space:nowrap">K=15, cosine</td>
+<td style="white-space:nowrap">12.2 %</td>
+<td style="white-space:nowrap">11.3 %</td>
+<td style="white-space:nowrap">9.5 %</td>
+<td style="white-space:nowrap">8.9 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">ALL</td>
+<td style="white-space:nowrap">3241</td>
+<td style="white-space:nowrap">68.1 %</td>
+<td style="white-space:nowrap">68.2 %</td>
+<td style="white-space:nowrap">K=5, cosine</td>
+<td style="white-space:nowrap">81.4 %</td>
+<td style="white-space:nowrap">80.8 %</td>
+<td style="white-space:nowrap">75.3 %</td>
+<td style="white-space:nowrap">74.9 %</td>
+</tr>
+</tbody>
+</table>
+<div class="cap" id="tab9">Table 9: Table 1.2, accuracy and macro-F1 of every feature set</div>
 <p>The transformer dominates (89.5 % TEST); the best single handcrafted family is HOG (9.3 %).
-ALL is worse than the transformer alone because K-NN weighs all 3241 standardised columns equally and 2473 of them are weak.
-Tuned K-NN improves on 1-NN for most sets, most for ALL (68.2 % → 75.3 %).</p>
-<p><img alt="" src="../results/figures/fig6_confusion_transformer_test.png" />
-<img alt="" src="../results/figures/fig6_confusion_handcrafted_test.png" /></p>
-<p>The transformer's largest TEST confusions (true → predicted, count) are Bengal → Egyptian_Mau (25), Ragdoll → Birman (20), Abyssinian → Bengal (20), Russian_Blue → British_Shorthair (19), american_pit_bull_terrier → staffordshire_bull_terrier (19), British_Shorthair → Russian_Blue (16): visually similar breeds, mostly cats with similar coat colour or pattern. The handcrafted confusion matrix is spread almost uniformly off the diagonal, i.e. the errors are not between similar breeds but close to random.</p>
-<h3>6.5 Table 1.3 — K-NN grid (VAL accuracy; TEST only for the chosen setting)</h3>
+ALL is worse than the transformer alone because K-NN weighs all 3241 standardised columns equally and
+2473 of them are weak. The tuned K-NN improves on 1-NN for
+8 of 9 feature sets, most for ALL
+(68.2 % → 75.3 %).</p>
+<figure class="big"><img alt="Confusion matrix, Swin-T backbone, K-NN on TEST" src="../results/figures/fig6_confusion_transformer_test.png"/><div class="cap" id="fig20">Figure 20: Confusion matrix, Swin-T backbone, K-NN on TEST</div></figure>
+<p>The matrix has a strong diagonal (89.5 %). The largest confusions (true → predicted, count) are Bengal → Egyptian Mau (25), Ragdoll → Birman (20), Abyssinian → Bengal (20), Russian Blue → British Shorthair (19), american pit bull terrier → staffordshire bull terrier (19).
+They are visually similar breeds, and 98 % of all errors stay within the same species (cat or dog), against
+55 % if errors were random.</p>
+<figure class="big"><img alt="Confusion matrix, all handcrafted features, K-NN on TEST" src="../results/figures/fig6_confusion_handcrafted_test.png"/><div class="cap" id="fig21">Figure 21: Confusion matrix, all handcrafted features, K-NN on TEST</div></figure>
+<p>The handcrafted matrix is spread almost uniformly off the diagonal (10.3 % correct). 68 % of the errors
+stay within the species, against 55 % by chance, so the features carry some cat-versus-dog information but very little about
+the breed: the errors are not concentrated on similar breeds as for the transformer.</p>
+<figure class="big"><img alt="Confusion matrix, BoVW, K-NN on TEST" src="../results/figures/fig6_confusion_bovw_test.png"/><div class="cap" id="fig22">Figure 22: Confusion matrix, BoVW, K-NN on TEST</div></figure>
+<p>BoVW behaves like the handcrafted features (9.5 % correct, 62 % of the errors within the species against
+55 % by chance), with no clear structure in the errors. Local SIFT patterns from the background and the pet are mixed in one histogram, so the classifier mostly guesses.</p>
+<figure class="big"><img alt="Confusion matrix, ALL, K-NN on TEST" src="../results/figures/fig6_confusion_all_test.png"/><div class="cap" id="fig23">Figure 23: Confusion matrix, ALL, K-NN on TEST</div></figure>
+<p>ALL keeps the diagonal of the transformer but with more scattered errors (75.3 % correct; largest confusions Siamese → Birman (34), american pit bull terrier → staffordshire bull terrier (28), Ragdoll → Birman (25), British Shorthair → Russian Blue (23), Bengal → Egyptian Mau (20)). The extra
+handcrafted and BoVW columns add noise to every distance and move some neighbours to the wrong breed.</p>
+<h3 id="h19">5.6 Table 1.3: K-NN grid</h3>
 <table>
 <thead>
 <tr>
-<th>Feature set</th>
-<th>K</th>
-<th>distance</th>
-<th>VAL acc</th>
-<th>chosen</th>
-<th>TEST acc</th>
+<th style="white-space:nowrap">Feature set</th>
+<th style="white-space:nowrap">E3</th>
+<th style="white-space:nowrap">E5</th>
+<th style="white-space:nowrap">E9</th>
+<th style="white-space:nowrap">E15</th>
+<th style="white-space:nowrap">C3</th>
+<th style="white-space:nowrap">C5</th>
+<th style="white-space:nowrap">C9</th>
+<th style="white-space:nowrap">C15</th>
+<th style="white-space:nowrap">Chosen</th>
+<th style="white-space:nowrap">TEST acc</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Colour</td>
-<td>3</td>
-<td>euclidean</td>
-<td>11.82 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>5</td>
-<td>euclidean</td>
-<td>10.87 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>9</td>
-<td>euclidean</td>
-<td>10.60 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>15</td>
-<td>euclidean</td>
-<td>10.46 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>3</td>
-<td>cosine</td>
-<td>11.82 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>5</td>
-<td>cosine</td>
-<td>11.41 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>9</td>
-<td>cosine</td>
-<td>12.09 %</td>
-<td>✓</td>
-<td>5.40 %</td>
-</tr>
-<tr>
-<td>Colour</td>
-<td>15</td>
-<td>cosine</td>
-<td>11.96 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>3</td>
-<td>euclidean</td>
-<td>12.23 %</td>
-<td>✓</td>
-<td>6.38 %</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>5</td>
-<td>euclidean</td>
-<td>12.09 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>9</td>
-<td>euclidean</td>
-<td>11.55 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>15</td>
-<td>euclidean</td>
-<td>12.09 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>3</td>
-<td>cosine</td>
-<td>12.09 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>5</td>
-<td>cosine</td>
-<td>11.96 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>9</td>
-<td>cosine</td>
-<td>10.05 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>LBP</td>
-<td>15</td>
-<td>cosine</td>
-<td>10.87 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>3</td>
-<td>euclidean</td>
-<td>8.97 %</td>
-<td>✓</td>
-<td>5.45 %</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>5</td>
-<td>euclidean</td>
-<td>8.97 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>9</td>
-<td>euclidean</td>
-<td>7.47 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>15</td>
-<td>euclidean</td>
-<td>7.88 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>3</td>
-<td>cosine</td>
-<td>7.74 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>5</td>
-<td>cosine</td>
-<td>7.61 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>9</td>
-<td>cosine</td>
-<td>7.47 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>GLCM</td>
-<td>15</td>
-<td>cosine</td>
-<td>6.25 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>3</td>
-<td>euclidean</td>
-<td>9.92 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>5</td>
-<td>euclidean</td>
-<td>8.97 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>9</td>
-<td>euclidean</td>
-<td>8.02 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>15</td>
-<td>euclidean</td>
-<td>8.29 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>3</td>
-<td>cosine</td>
-<td>12.36 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>5</td>
-<td>cosine</td>
-<td>11.96 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>9</td>
-<td>cosine</td>
-<td>11.41 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>HOG</td>
-<td>15</td>
-<td>cosine</td>
-<td>13.04 %</td>
-<td>✓</td>
-<td>9.27 %</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>3</td>
-<td>euclidean</td>
-<td>8.29 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>5</td>
-<td>euclidean</td>
-<td>8.02 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>9</td>
-<td>euclidean</td>
-<td>6.66 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>15</td>
-<td>euclidean</td>
-<td>8.29 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>3</td>
-<td>cosine</td>
-<td>9.51 %</td>
-<td>✓</td>
-<td>6.00 %</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>5</td>
-<td>cosine</td>
-<td>8.83 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>9</td>
-<td>cosine</td>
-<td>7.74 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Pooled HOG</td>
-<td>15</td>
-<td>cosine</td>
-<td>7.61 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>3</td>
-<td>euclidean</td>
-<td>13.45 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>5</td>
-<td>euclidean</td>
-<td>13.32 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>9</td>
-<td>euclidean</td>
-<td>11.82 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>15</td>
-<td>euclidean</td>
-<td>10.73 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>3</td>
-<td>cosine</td>
-<td>14.67 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>5</td>
-<td>cosine</td>
-<td>15.08 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>9</td>
-<td>cosine</td>
-<td>14.95 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>All handcrafted</td>
-<td>15</td>
-<td>cosine</td>
-<td>16.30 %</td>
-<td>✓</td>
-<td>10.30 %</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>3</td>
-<td>euclidean</td>
-<td>89.81 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>5</td>
-<td>euclidean</td>
-<td>89.67 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>9</td>
-<td>euclidean</td>
-<td>88.99 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>15</td>
-<td>euclidean</td>
-<td>87.64 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>3</td>
-<td>cosine</td>
-<td>91.30 %</td>
-<td>✓</td>
-<td>89.48 %</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>5</td>
-<td>cosine</td>
-<td>91.03 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>9</td>
-<td>cosine</td>
-<td>91.17 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>Swin-T backbone</td>
-<td>15</td>
-<td>cosine</td>
-<td>90.76 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>3</td>
-<td>euclidean</td>
-<td>7.61 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>5</td>
-<td>euclidean</td>
-<td>7.34 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>9</td>
-<td>euclidean</td>
-<td>7.88 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>15</td>
-<td>euclidean</td>
-<td>8.56 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>3</td>
-<td>cosine</td>
-<td>8.97 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>5</td>
-<td>cosine</td>
-<td>9.38 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>9</td>
-<td>cosine</td>
-<td>9.92 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>BoVW</td>
-<td>15</td>
-<td>cosine</td>
-<td>12.23 %</td>
-<td>✓</td>
-<td>9.48 %</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>3</td>
-<td>euclidean</td>
-<td>72.96 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>5</td>
-<td>euclidean</td>
-<td>75.27 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>9</td>
-<td>euclidean</td>
-<td>75.14 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>15</td>
-<td>euclidean</td>
-<td>74.73 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>3</td>
-<td>cosine</td>
-<td>76.49 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>5</td>
-<td>cosine</td>
-<td>81.39 %</td>
-<td>✓</td>
-<td>75.31 %</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>9</td>
-<td>cosine</td>
-<td>81.11 %</td>
-<td></td>
-<td>–</td>
-</tr>
-<tr>
-<td>ALL</td>
-<td>15</td>
-<td>cosine</td>
-<td>80.71 %</td>
-<td></td>
-<td>–</td>
+<td style="white-space:nowrap">Colour</td>
+<td style="white-space:nowrap">11.82</td>
+<td style="white-space:nowrap">10.87</td>
+<td style="white-space:nowrap">10.60</td>
+<td style="white-space:nowrap">10.46</td>
+<td style="white-space:nowrap">11.82</td>
+<td style="white-space:nowrap">11.41</td>
+<td style="white-space:nowrap"><strong>12.09</strong></td>
+<td style="white-space:nowrap">11.96</td>
+<td style="white-space:nowrap">K = 9, cosine</td>
+<td style="white-space:nowrap">5.40 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">LBP</td>
+<td style="white-space:nowrap"><strong>12.23</strong></td>
+<td style="white-space:nowrap">12.09</td>
+<td style="white-space:nowrap">11.55</td>
+<td style="white-space:nowrap">12.09</td>
+<td style="white-space:nowrap">12.09</td>
+<td style="white-space:nowrap">11.96</td>
+<td style="white-space:nowrap">10.05</td>
+<td style="white-space:nowrap">10.87</td>
+<td style="white-space:nowrap">K = 3, euclidean</td>
+<td style="white-space:nowrap">6.38 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">GLCM</td>
+<td style="white-space:nowrap"><strong>8.97</strong></td>
+<td style="white-space:nowrap">8.97</td>
+<td style="white-space:nowrap">7.47</td>
+<td style="white-space:nowrap">7.88</td>
+<td style="white-space:nowrap">7.74</td>
+<td style="white-space:nowrap">7.61</td>
+<td style="white-space:nowrap">7.47</td>
+<td style="white-space:nowrap">6.25</td>
+<td style="white-space:nowrap">K = 3, euclidean</td>
+<td style="white-space:nowrap">5.45 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">HOG</td>
+<td style="white-space:nowrap">9.92</td>
+<td style="white-space:nowrap">8.97</td>
+<td style="white-space:nowrap">8.02</td>
+<td style="white-space:nowrap">8.29</td>
+<td style="white-space:nowrap">12.36</td>
+<td style="white-space:nowrap">11.96</td>
+<td style="white-space:nowrap">11.41</td>
+<td style="white-space:nowrap"><strong>13.04</strong></td>
+<td style="white-space:nowrap">K = 15, cosine</td>
+<td style="white-space:nowrap">9.27 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td style="white-space:nowrap">8.29</td>
+<td style="white-space:nowrap">8.02</td>
+<td style="white-space:nowrap">6.66</td>
+<td style="white-space:nowrap">8.29</td>
+<td style="white-space:nowrap"><strong>9.51</strong></td>
+<td style="white-space:nowrap">8.83</td>
+<td style="white-space:nowrap">7.74</td>
+<td style="white-space:nowrap">7.61</td>
+<td style="white-space:nowrap">K = 3, cosine</td>
+<td style="white-space:nowrap">6.00 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">All handcrafted</td>
+<td style="white-space:nowrap">13.45</td>
+<td style="white-space:nowrap">13.32</td>
+<td style="white-space:nowrap">11.82</td>
+<td style="white-space:nowrap">10.73</td>
+<td style="white-space:nowrap">14.67</td>
+<td style="white-space:nowrap">15.08</td>
+<td style="white-space:nowrap">14.95</td>
+<td style="white-space:nowrap"><strong>16.30</strong></td>
+<td style="white-space:nowrap">K = 15, cosine</td>
+<td style="white-space:nowrap">10.30 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Swin-T backbone</td>
+<td style="white-space:nowrap">89.81</td>
+<td style="white-space:nowrap">89.67</td>
+<td style="white-space:nowrap">88.99</td>
+<td style="white-space:nowrap">87.64</td>
+<td style="white-space:nowrap"><strong>91.30</strong></td>
+<td style="white-space:nowrap">91.03</td>
+<td style="white-space:nowrap">91.17</td>
+<td style="white-space:nowrap">90.76</td>
+<td style="white-space:nowrap">K = 3, cosine</td>
+<td style="white-space:nowrap">89.48 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">BoVW</td>
+<td style="white-space:nowrap">7.61</td>
+<td style="white-space:nowrap">7.34</td>
+<td style="white-space:nowrap">7.88</td>
+<td style="white-space:nowrap">8.56</td>
+<td style="white-space:nowrap">8.97</td>
+<td style="white-space:nowrap">9.38</td>
+<td style="white-space:nowrap">9.92</td>
+<td style="white-space:nowrap"><strong>12.23</strong></td>
+<td style="white-space:nowrap">K = 15, cosine</td>
+<td style="white-space:nowrap">9.48 %</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">ALL</td>
+<td style="white-space:nowrap">72.96</td>
+<td style="white-space:nowrap">75.27</td>
+<td style="white-space:nowrap">75.14</td>
+<td style="white-space:nowrap">74.73</td>
+<td style="white-space:nowrap">76.49</td>
+<td style="white-space:nowrap"><strong>81.39</strong></td>
+<td style="white-space:nowrap">81.11</td>
+<td style="white-space:nowrap">80.71</td>
+<td style="white-space:nowrap">K = 5, cosine</td>
+<td style="white-space:nowrap">75.31 %</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="" src="../results/figures/fig4_val_accuracy_vs_k.png" /></p>
+<div class="cap" id="tab10">Table 10: Table 1.3, VAL accuracy (%) for every K and distance (E = Euclidean, C = cosine; bold = chosen) and TEST accuracy of the chosen setting</div>
 <p>Cosine wins for 7 of 9 feature sets. After standardisation, images with strong edges or many keypoints have
-longer vectors; cosine compares only the profile, which suits HOG (edge strength varies with lighting), BoVW (sparse histograms) and the transformer
-embedding. LBP and GLCM are low-dimensional and their absolute values are meaningful, so Euclidean is as good or slightly better there.
-Strong features prefer small K (transformer K = 3), weak, noisy ones larger K (HOG, BoVW, handcrafted K = 15).</p>
-<h3>6.6 Why VAL over-estimates handcrafted features</h3>
-<p>The official lists are blocks of consecutive image numbers (e.g. Abyssinian 1–9 test, 10–19 trainval); consecutive numbers often come from the same photo
-session. Our VAL is a random part of trainval, so many VAL images have a "sibling" (number ±3) in TRAIN; TEST images do not. Among VAL images correctly
-classified by colour 1-NN, 35 % had a sibling as nearest neighbour vs 6 % expected by chance.
-This explains VAL→TEST drops such as colour 11.7 % → 5.1 %, while the transformer is stable
-(88.6 % → 87.6 %). TEST was still never used for a decision.</p>
-<h3>6.7 Table 1.4 — Feature selection (mRMR on ALL, K-NN setting of ALL from Table 1.3)</h3>
+longer vectors; cosine compares only the direction of the vector, which suits HOG (edge strength varies with lighting), BoVW (sparse
+histograms) and the transformer embedding. LBP and GLCM are low-dimensional and their absolute values are meaningful, so the Euclidean
+distance is as good or better there. Strong features prefer a small K (transformer K = 3), weak and noisy ones a larger K
+(HOG, BoVW and all handcrafted, K = 15). TEST was evaluated only for the chosen setting.</p>
+<figure class=""><img alt="VAL accuracy versus K for every feature set (circle = chosen setting)" src="../results/figures/fig4_val_accuracy_vs_k.png"/><div class="cap" id="fig24">Figure 24: VAL accuracy versus K for every feature set (circle = chosen setting)</div></figure>
+<p>For the transformer both curves stay within about two points, so the choice of K hardly matters, and cosine is above
+Euclidean for every K. For HOG, BoVW and all handcrafted features the cosine accuracy is highest at K = 15, because averaging more
+neighbours reduces the effect of single wrong neighbours; for LBP and GLCM accuracy falls with K, because their nearest neighbour is
+already the most informative one.</p>
+<h3 id="h20">5.7 Why VAL over-estimates handcrafted features</h3>
 <table>
 <thead>
 <tr>
-<th>k</th>
-<th>K-NN</th>
-<th>VAL acc</th>
-<th>TEST acc</th>
-<th>TEST F1</th>
-<th>selection s</th>
-<th>#handcrafted</th>
-<th>#transformer</th>
-<th>#BoVW</th>
-<th>chosen</th>
+<th style="white-space:nowrap">Feature set</th>
+<th style="white-space:nowrap">1-NN VAL</th>
+<th style="white-space:nowrap">1-NN TEST</th>
+<th style="white-space:nowrap">Drop (points)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>20</td>
-<td>K=5, cosine</td>
-<td>79.21 %</td>
-<td>78.74 %</td>
-<td>78.16 %</td>
-<td>9.8</td>
-<td>0</td>
-<td>20</td>
-<td>0</td>
-<td></td>
+<td style="white-space:nowrap">Colour</td>
+<td style="white-space:nowrap">11.7 %</td>
+<td style="white-space:nowrap">5.1 %</td>
+<td style="white-space:nowrap">6.6</td>
 </tr>
 <tr>
-<td>50</td>
-<td>K=5, cosine</td>
-<td>86.96 %</td>
-<td>87.24 %</td>
-<td>86.98 %</td>
-<td>17.5</td>
-<td>0</td>
-<td>50</td>
-<td>0</td>
-<td></td>
+<td style="white-space:nowrap">LBP</td>
+<td style="white-space:nowrap">12.8 %</td>
+<td style="white-space:nowrap">6.1 %</td>
+<td style="white-space:nowrap">6.7</td>
 </tr>
 <tr>
-<td>100</td>
-<td>K=5, cosine</td>
-<td>88.59 %</td>
-<td>89.29 %</td>
-<td>89.08 %</td>
-<td>33.7</td>
-<td>0</td>
-<td>100</td>
-<td>0</td>
-<td>✓</td>
+<td style="white-space:nowrap">GLCM</td>
+<td style="white-space:nowrap">9.0 %</td>
+<td style="white-space:nowrap">5.5 %</td>
+<td style="white-space:nowrap">3.5</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">HOG</td>
+<td style="white-space:nowrap">9.6 %</td>
+<td style="white-space:nowrap">6.0 %</td>
+<td style="white-space:nowrap">3.6</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td style="white-space:nowrap">9.0 %</td>
+<td style="white-space:nowrap">5.0 %</td>
+<td style="white-space:nowrap">4.0</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">All handcrafted</td>
+<td style="white-space:nowrap">13.7 %</td>
+<td style="white-space:nowrap">8.0 %</td>
+<td style="white-space:nowrap">5.8</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Swin-T backbone</td>
+<td style="white-space:nowrap">88.6 %</td>
+<td style="white-space:nowrap">87.6 %</td>
+<td style="white-space:nowrap">1.0</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">BoVW</td>
+<td style="white-space:nowrap">7.1 %</td>
+<td style="white-space:nowrap">6.2 %</td>
+<td style="white-space:nowrap">0.8</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">ALL</td>
+<td style="white-space:nowrap">68.1 %</td>
+<td style="white-space:nowrap">68.2 %</td>
+<td style="white-space:nowrap">-0.1</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="" src="../results/figures/fig5_mrmr_val_accuracy.png" /></p>
-<p>mRMR selects only transformer columns: their F-statistics are far higher than any handcrafted or BoVW column. Keeping 100 of 3241
-columns raises TEST accuracy from 75.3 % (ALL) to 89.3 % and cuts prediction time from
-0.221 to 0.017 ms per image. Accuracy still rises at k = 100, so the optimum may lie above the allowed grid.</p>
-<h3>6.8 Table 1.5 — Cost (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, GPU: none (CPU only))</h3>
+<div class="cap" id="tab11">Table 11: 1-NN accuracy on VAL and TEST</div>
+<p>The official lists are blocks of consecutive image numbers (for example Abyssinian 1 to 9 in test, 10 to 19 in trainval), and consecutive
+numbers often come from the same photo session. Our VAL is a random part of trainval, so many VAL images have a "sibling" (number ±3) in TRAIN,
+while TEST images do not. Among the VAL images correctly classified by colour 1-NN, 35 % had a sibling as
+nearest neighbour, against 6 % expected by chance. This explains drops such as colour
+11.7 % → 5.1 %, while the transformer is stable (88.6 % →
+87.6 %). TEST was still never used for a decision.</p>
+<h3 id="h21">5.8 Table 1.4: Feature selection with mRMR</h3>
 <table>
 <thead>
 <tr>
-<th>category</th>
-<th>item</th>
-<th>extraction ms/img</th>
-<th>memory MB</th>
-<th>selection s</th>
-<th>predict ms/img</th>
+<th style="white-space:nowrap">k</th>
+<th style="white-space:nowrap">K-NN</th>
+<th style="white-space:nowrap">VAL acc</th>
+<th style="white-space:nowrap">TEST acc</th>
+<th style="white-space:nowrap">TEST F1</th>
+<th style="white-space:nowrap">Selection (s)</th>
+<th style="white-space:nowrap">#Handcrafted</th>
+<th style="white-space:nowrap">#Transformer</th>
+<th style="white-space:nowrap">#BoVW</th>
+<th style="white-space:nowrap">Chosen</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>feature extraction</td>
-<td>Colour</td>
-<td>2.95</td>
-<td>2.52</td>
-<td>–</td>
-<td>0.018</td>
+<td style="white-space:nowrap">20</td>
+<td style="white-space:nowrap">K=5, cosine</td>
+<td style="white-space:nowrap">79.21 %</td>
+<td style="white-space:nowrap">78.74 %</td>
+<td style="white-space:nowrap">78.16 %</td>
+<td style="white-space:nowrap">9.8</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">20</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>LBP</td>
-<td>1.20</td>
-<td>8.27</td>
-<td>–</td>
-<td>0.029</td>
+<td style="white-space:nowrap">50</td>
+<td style="white-space:nowrap">K=5, cosine</td>
+<td style="white-space:nowrap">86.96 %</td>
+<td style="white-space:nowrap">87.24 %</td>
+<td style="white-space:nowrap">86.98 %</td>
+<td style="white-space:nowrap">17.5</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">50</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>GLCM</td>
-<td>1.96</td>
-<td>2.24</td>
-<td>–</td>
-<td>0.024</td>
+<td style="white-space:nowrap">100</td>
+<td style="white-space:nowrap">K=5, cosine</td>
+<td style="white-space:nowrap">88.59 %</td>
+<td style="white-space:nowrap">89.29 %</td>
+<td style="white-space:nowrap">89.08 %</td>
+<td style="white-space:nowrap">33.7</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">100</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">✓</td>
+</tr>
+</tbody>
+</table>
+<div class="cap" id="tab12">Table 12: Table 1.4, mRMR on ALL with the K-NN setting of ALL from Table 1.3</div>
+<p>mRMR selects only transformer columns, because their F-statistics are far higher than those of any handcrafted or BoVW column. Keeping
+100 of 3241 columns raises TEST accuracy from 75.3 % (ALL) to 89.3 % and cuts the
+prediction time from 0.221 to 0.017 ms per image.</p>
+<figure class=""><img alt="VAL accuracy versus k for mRMR and selected features per method" src="../results/figures/fig5_mrmr_val_accuracy.png"/><div class="cap" id="fig25">Figure 25: VAL accuracy versus k for mRMR and selected features per method</div></figure>
+<p>Accuracy still rises at k = 100, so the optimum may lie above the allowed grid; with only 20 columns the selected set already reaches
+79.2 % on VAL. The right panel confirms that no handcrafted or BoVW column is selected at any k.</p>
+<h3 id="h22">5.9 Table 1.5: Cost</h3>
+<table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Category</th>
+<th style="white-space:nowrap">Item</th>
+<th style="white-space:nowrap">Extraction (ms/img)</th>
+<th style="white-space:nowrap">Memory (MB)</th>
+<th style="white-space:nowrap">Selection (s)</th>
+<th style="white-space:nowrap">Predict (ms/img)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">Colour</td>
+<td style="white-space:nowrap">2.95</td>
+<td style="white-space:nowrap">2.52</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.018</td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>HOG</td>
-<td>0.34</td>
-<td>49.45</td>
-<td>–</td>
-<td>0.117</td>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">LBP</td>
+<td style="white-space:nowrap">1.20</td>
+<td style="white-space:nowrap">8.27</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.029</td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>Pooled HOG</td>
-<td>0.52</td>
-<td>4.04</td>
-<td>–</td>
-<td>0.021</td>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">GLCM</td>
+<td style="white-space:nowrap">1.96</td>
+<td style="white-space:nowrap">2.24</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.024</td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>All handcrafted</td>
-<td>6.61</td>
-<td>66.53</td>
-<td>–</td>
-<td>0.154</td>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">HOG</td>
+<td style="white-space:nowrap">0.34</td>
+<td style="white-space:nowrap">49.45</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.117</td>
 </tr>
 <tr>
-<td>feature extraction</td>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">Pooled HOG</td>
+<td style="white-space:nowrap">0.52</td>
+<td style="white-space:nowrap">4.04</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.021</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">All handcrafted</td>
+<td style="white-space:nowrap">6.61</td>
+<td style="white-space:nowrap">66.53</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.154</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">feature extraction</td>
 <td>Swin-T backbone (frozen)</td>
-<td>44.04</td>
-<td>130.58</td>
-<td>–</td>
-<td>0.047</td>
+<td style="white-space:nowrap">44.04</td>
+<td style="white-space:nowrap">130.58</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.047</td>
 </tr>
 <tr>
-<td>feature extraction</td>
-<td>BoVW (SIFT + V=100)</td>
-<td>13.00</td>
-<td>2.85</td>
-<td>–</td>
-<td>0.017</td>
+<td style="white-space:nowrap">feature extraction</td>
+<td style="white-space:nowrap">BoVW (SIFT + V=100)</td>
+<td style="white-space:nowrap">13.00</td>
+<td style="white-space:nowrap">2.85</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.017</td>
 </tr>
 <tr>
-<td>mRMR</td>
-<td>mRMR k=20</td>
-<td>–</td>
-<td>0.56</td>
-<td>9.8</td>
-<td>0.013</td>
+<td style="white-space:nowrap">mRMR</td>
+<td style="white-space:nowrap">mRMR k=20</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.56</td>
+<td style="white-space:nowrap">9.8</td>
+<td style="white-space:nowrap">0.013</td>
 </tr>
 <tr>
-<td>mRMR</td>
-<td>mRMR k=50</td>
-<td>–</td>
-<td>1.40</td>
-<td>17.5</td>
-<td>0.015</td>
+<td style="white-space:nowrap">mRMR</td>
+<td style="white-space:nowrap">mRMR k=50</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">1.40</td>
+<td style="white-space:nowrap">17.5</td>
+<td style="white-space:nowrap">0.015</td>
 </tr>
 <tr>
-<td>mRMR</td>
-<td>mRMR k=100</td>
-<td>–</td>
-<td>2.80</td>
-<td>33.7</td>
-<td>0.017</td>
+<td style="white-space:nowrap">mRMR</td>
+<td style="white-space:nowrap">mRMR k=100</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">2.80</td>
+<td style="white-space:nowrap">33.7</td>
+<td style="white-space:nowrap">0.017</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=1, euclidean</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.171</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=1, euclidean</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.171</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=1, cosine</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.193</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=1, cosine</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.193</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=3, euclidean</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.164</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=3, euclidean</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.164</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=3, cosine</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.193</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=3, cosine</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.193</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=5, euclidean</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.167</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=5, euclidean</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.167</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=5, cosine</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.200</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=5, cosine</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.200</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=9, euclidean</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.184</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=9, euclidean</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.184</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=9, cosine</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.238</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=9, cosine</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.238</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=15, euclidean</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.211</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=15, euclidean</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.211</td>
 </tr>
 <tr>
-<td>K-NN on ALL</td>
-<td>K=15, cosine</td>
-<td>–</td>
-<td>36.40</td>
-<td>–</td>
-<td>0.250</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">K=15, cosine</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">36.40</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">0.250</td>
 </tr>
 </tbody>
 </table>
-<p>Memory = float32 feature matrices for all 7,349 images (+ model weights or vocabulary where relevant); see <code>memory_note</code> in the CSV. All times are measured.
-Swin-T extraction (44 ms/image on 4 CPU cores) is ~7× slower than all
-handcrafted descriptors together, but its 768-D vectors make prediction faster than the 2373-D handcrafted vectors.</p>
-<p><img alt="" src="../results/figures/cost_extraction_time.png" /></p>
-<h2>7. Discussion</h2>
-<p><strong>What worked:</strong> the frozen transformer (89–91 % with no training); cosine distance for high-dimensional or histogram features; mRMR to remove weak columns
-from ALL; tuned K over 1-NN for noisy features.
-<strong>What did not:</strong> every smoothing, contrast and normalisation step (they remove the texture/colour cues the descriptors rely on); larger BoVW
-vocabularies; naive concatenation (ALL).
-<strong>Accuracy vs cost:</strong> handcrafted features are cheap (6.6 ms/image) but about 8× less accurate; the transformer costs
-44 ms/image and 109 MB of weights and is the clear winner; mRMR-100 gives the transformer's accuracy with 100 columns.
-<strong>Limitations:</strong> VAL is optimistic for low-level features (6.6); 736 VAL images give ±1.3-point standard error, so small differences between settings are
-not significant; descriptor tuning was a coordinate search, not a full grid; the backbone choice is based on published numbers, not on VAL; times were
-measured on a 4-core cloud CPU, not on the team's laptops.</p>
-<h2>8. Individual contributions</h2>
-<blockquote>
-<p><strong>TO BE FILLED IN BY THE TEAM</strong> — for each of the 5 members: name, ID, and the stages / files they implemented and can explain.
-This section is intentionally left empty: it cannot be inferred from the code.</p>
-</blockquote>
+<div class="cap" id="tab13">Table 13: Table 1.5, cost of every method (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, GPU: none (CPU only))</div>
+<p>Memory is the size of the float32 feature matrices for all 7,349 images (plus the model weights or the vocabulary where relevant; see
+<code>memory_note</code> in the CSV). All times are measured. Swin-T extraction (44 ms per image on 4 CPU cores) is about
+7× slower than all handcrafted descriptors together, but its 768-D vectors make
+prediction faster than the 2373-D handcrafted vectors.</p>
+<figure class=""><img alt="Feature extraction time per image for every method" src="../results/figures/cost_extraction_time.png"/><div class="cap" id="fig26">Figure 26: Feature extraction time per image for every method</div></figure>
+<p>On the logarithmic scale the transformer is the most expensive extractor, followed by BoVW (SIFT detection dominates its
+13 ms per image). Among the handcrafted descriptors colour and GLCM are the slowest, and HOG is the fastest despite
+having the most features.</p>
+<h2 id="h23">6 Discussion</h2>
+<p><strong>What worked.</strong> The frozen transformer (89.5 % on TEST without any training); the cosine distance for
+high-dimensional or histogram features; mRMR to remove the weak columns from ALL; a tuned K instead of 1-NN for noisy features.</p>
+<p><strong>What did not work, and why.</strong> Every smoothing, contrast and normalisation step, because they remove the texture and colour cues the
+descriptors rely on; larger BoVW vocabularies, because the histograms become sparse; and naive concatenation (ALL), because K-NN gives every
+column the same weight.</p>
+<p><strong>Accuracy versus cost.</strong> Handcrafted features are cheap (6.6 ms per image) but about 9× less
+accurate. The transformer costs 44 ms per image and 109 MB of weights and is the clear winner;
+mRMR-100 reaches the transformer's accuracy with only 100 columns and the fastest prediction.</p>
+<p><strong>Limitations.</strong> VAL is optimistic for low-level features (Section 5.7); 736 VAL images give a standard error of about
+±1.3 points, so small differences between settings are not significant; the descriptor tuning was a coordinate search, not a full grid; the
+backbone choice is based on published numbers, not on VAL; and the times were measured on a 4-core cloud CPU, not on the team's laptops.</p>
+<h2 id="h24">7 Individual Contributions</h2>
+<div class="contrib">
 <table>
 <thead>
 <tr>
-<th>Member</th>
-<th>ID</th>
-<th>Contribution</th>
+<th style="white-space:nowrap">Member</th>
+<th style="white-space:nowrap">ID</th>
+<th style="white-space:nowrap">Contribution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td></td>
-<td></td>
-<td></td>
+<td style="white-space:nowrap">Ahmed Khaled Mohamed</td>
+<td style="white-space:nowrap">23P0364</td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td></td>
-<td></td>
-<td></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td></td>
-<td></td>
-<td></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td></td>
-<td></td>
-<td></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
 </tr>
 <tr>
-<td></td>
-<td></td>
-<td></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
+<td style="white-space:nowrap"></td>
 </tr>
 </tbody>
-</table></body></html>
+</table>
+</div>
+<div class="cap" id="tab14">Table 14: Individual contributions (to be completed by the team)</div>
+<h2 id="h25">References</h2>
+<ol>
+<li>O. M. Parkhi, A. Vedaldi, A. Zisserman and C. V. Jawahar, "Cats and dogs," in <em>Proc. IEEE CVPR</em>, 2012, pp. 3498–3505.</li>
+<li>Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin and B. Guo, "Swin Transformer: Hierarchical vision transformer using shifted windows," in <em>Proc. IEEE/CVF ICCV</em>, 2021, pp. 10012–10022.</li>
+<li>T. Ojala, M. Pietikäinen and T. Mäenpää, "Multiresolution gray-scale and rotation invariant texture classification with local binary patterns," <em>IEEE Trans. Pattern Anal. Mach. Intell.</em>, vol. 24, no. 7, pp. 971–987, 2002.</li>
+<li>R. M. Haralick, K. Shanmugam and I. Dinstein, "Textural features for image classification," <em>IEEE Trans. Syst., Man, Cybern.</em>, vol. SMC-3, no. 6, pp. 610–621, 1973.</li>
+<li>N. Dalal and B. Triggs, "Histograms of oriented gradients for human detection," in <em>Proc. IEEE CVPR</em>, 2005, pp. 886–893.</li>
+<li>D. G. Lowe, "Distinctive image features from scale-invariant keypoints," <em>Int. J. Comput. Vis.</em>, vol. 60, no. 2, pp. 91–110, 2004.</li>
+<li>G. Csurka, C. R. Dance, L. Fan, J. Willamowski and C. Bray, "Visual categorization with bags of keypoints," in <em>ECCV Workshop on Statistical Learning in Computer Vision</em>, 2004.</li>
+<li>H. Peng, F. Long and C. Ding, "Feature selection based on mutual information: Criteria of max-dependency, max-relevance, and min-redundancy," <em>IEEE Trans. Pattern Anal. Mach. Intell.</em>, vol. 27, no. 8, pp. 1226–1238, 2005.</li>
+<li>T. Cover and P. Hart, "Nearest neighbor pattern classification," <em>IEEE Trans. Inf. Theory</em>, vol. 13, no. 1, pp. 21–27, 1967.</li>
+<li>R. Wightman, "PyTorch Image Models (timm)," GitHub repository, 2019. https://github.com/huggingface/pytorch-image-models</li>
+<li>J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li and L. Fei-Fei, "ImageNet: A large-scale hierarchical image database," in <em>Proc. IEEE CVPR</em>, 2009, pp. 248–255.</li>
+<li>R. C. Gonzalez and R. E. Woods, <em>Digital Image Processing</em>, 4th ed. Pearson, 2018.</li>
+</ol>
+<h2 id="h26">Appendix A: Repository and Reproduction</h2>
+<table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Folder</th>
+<th style="white-space:nowrap">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap"><code>config/</code></td>
+<td>all parameters as JSON; values chosen on VAL are written here automatically</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>data/</code></td>
+<td><code>dataset_index.csv</code>, <code>breeds.json</code> and the fixed <code>splits/</code> (raw images are not tracked)</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>src/</code></td>
+<td>one <code>stageN_*.py</code> per pipeline stage plus the from-scratch algorithms</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>tests/</code></td>
+<td>pytest tests for the from-scratch algorithms and the feature matrices</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>features/</code></td>
+<td>feature matrices per method and split, labels, image ids, vocabularies, mRMR outputs, scalers, <code>feature_dictionary.json</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>results/</code></td>
+<td><code>tables/</code> (CSV), <code>figures/</code>, <code>predictions/</code>, <code>metrics/</code>, <code>cost_analysis/</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>notebooks/</code></td>
+<td>one notebook per stage plus <code>demo_reproduce_table_1_3.ipynb</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>report/</code></td>
+<td>this report (PDF, HTML and markdown source)</td>
+</tr>
+</tbody>
+</table>
+<div class="cap" id="tab15">Table 15: Repository structure</div>
+<table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Command</th>
+<th style="white-space:nowrap">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pip install -r requirements.txt</code></td>
+<td>install the dependencies</td>
+</tr>
+<tr>
+<td><code>python -m src.download_data</code></td>
+<td>download the dataset (about 800 MB, once)</td>
+</tr>
+<tr>
+<td><code>python -m pytest -q tests</code></td>
+<td style="white-space:nowrap">run the unit tests</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>python -m src.main</code></td>
+<td>run all stages (about 30 to 60 minutes on a laptop CPU)</td>
+</tr>
+<tr>
+<td><code>python -m src.main --only 13 14</code></td>
+<td>regenerate the figures, the dashboard and this report</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><code>python -m src.report</code></td>
+<td>rebuild only this report from the saved results</td>
+</tr>
+</tbody>
+</table>
+<div class="cap" id="tab16">Table 16: Commands to reproduce the results</div>
+<p>The demonstration notebook <code>notebooks/demo_reproduce_table_1_3.ipynb</code> reproduces Table 1.3 from the cached feature matrices in a few minutes.</p></body></html>

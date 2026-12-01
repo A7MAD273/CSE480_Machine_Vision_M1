@@ -72,6 +72,7 @@ Run part of the pipeline after the first full run:
 | `python -m src.main --from 8` | Classification onward, reusing the cached features |
 | `python -m src.main --from 12` | Re-measure cost (Table 1.5) on your machine |
 | `python -m src.main --only 13 14` | Regenerate figures, dashboard, and report |
+| `python -m src.report` | Rebuild only the report PDF from the saved results |
 
 > ⚠️ Do not delete or regenerate `data/splits/*.npy`. Every result depends on these fixed splits.
 
