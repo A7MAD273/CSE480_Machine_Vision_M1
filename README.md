@@ -1,67 +1,100 @@
-# CSE480 Machine Vision — Milestone 1 (Oxford-IIIT Pet)
+# CSE480 Machine Vision — Milestone 1
 
-Features (handcrafted · frozen Swin-Tiny · bag of visual words) → mRMR → from-scratch 1-NN / K-NN.
-Ain Shams University, Faculty of Engineering, Fall 2026.
+**Breed recognition on Oxford-IIIT Pet (37 cat and dog breeds)** using three feature-extraction methods, mRMR feature selection, and 1-NN / K-NN classifiers written from scratch.
 
-**افتح `dashboard/index.html` في المتصفح الأول.** فيه شرح المشروع كله بالعربي، مرحلة مرحلة، وكل الأرقام فيه من التشغيل الحقيقي.
+Ain Shams University · Faculty of Engineering · Mechatronics Engineering Department · Fall 2026
 
-## النتايج الأساسية (TEST، الـ K-NN المتظبط على VAL)
-| Feature set | features | TEST acc | TEST macro-F1 |
-|---|---|---|---|
+> 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/index.html`](dashboard/index.html). Open it in a browser.
+> 📄 The full report is in [`report/milestone1_report.pdf`](report/milestone1_report.pdf).
+
+---
+
+## Pipeline
+
+```
+Images → Preprocessing → Feature extraction ─┬─ Handcrafted (colour, LBP, GLCM, HOG, pooled HOG)
+                                             ├─ Frozen Swin-Tiny backbone (ImageNet)
+                                             └─ Bag of Visual Words (SIFT + k-means)
+                                                        │
+                                   ALL (concatenated) → mRMR → 1-NN / K-NN (NumPy only)
+```
+
+- **Splits:** TRAIN 2,944 · VAL 736 · TEST 3,669 (official trainval split stratified by breed; official test set as TEST).
+- **Rules:** everything (scaling, vocabularies, mRMR, classifiers) is fit on TRAIN only. All choices are made on VAL. TEST is used once at the end.
+- **Final preprocessing:** resize to 64×64, with no filtering, contrast, or normalisation step (chosen by 1-NN VAL accuracy).
+
+## Results (TEST, K-NN tuned on VAL)
+
+| Feature set | # features | TEST accuracy | TEST macro-F1 |
+|---|---:|---:|---:|
 | Colour | 90 | 5.4 % | 5.3 % |
 | LBP | 295 | 6.4 % | 6.4 % |
 | GLCM | 80 | 5.5 % | 5.5 % |
-| HOG | 1764 | 9.3 % | 8.9 % |
+| HOG | 1,764 | 9.3 % | 8.9 % |
 | Pooled HOG | 144 | 6.0 % | 5.9 % |
-| All handcrafted | 2373 | 10.3 % | 9.8 % |
-| **Swin-T backbone (frozen)** | 768 | **89.5 %** | **89.3 %** |
-| BoVW (V=100) | 100 | 9.5 % | 8.9 % |
-| ALL | 3241 | 75.3 % | 74.9 % |
-| mRMR k=100 on ALL | 100 | 89.3 % | 89.1 % |
+| All handcrafted | 2,373 | 10.3 % | 9.8 % |
+| **Swin-Tiny backbone (frozen)** | 768 | **89.5 %** | **89.3 %** |
+| BoVW (V = 100) | 100 | 9.5 % | 8.9 % |
+| ALL (concatenated) | 3,241 | 75.3 % | 74.9 % |
+| mRMR, k = 100 on ALL | 100 | 89.3 % | 89.1 % |
 
-Splits: TRAIN 2,944 · VAL 736 · TEST 3,669. Final preprocessing: 64×64 (no filter/contrast/normalisation). Full tables in `results/tables/`, report in `report/milestone1_report.pdf`.
+All tables from the report (1.1–1.5) are saved as CSV in [`results/tables/`](results/tables/).
 
-## التشغيل على Windows (VS Code → Terminal)
+## Quick start
+
+### Reproduce Table 1.3 without downloading the dataset
+
+The feature matrices and splits are already in the repo, so the notebooks run without the raw images:
+
+```bash
+pip install -r requirements.txt
+jupyter notebook notebooks/demo_reproduce_table_1_3.ipynb   # runs in under a minute
+```
+
+### Full run (Windows)
+
 ```bat
-cd CSE480_Machine_Vision_M1
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m src.download_data          :: ~800 MB, مرة واحدة بس
-python -m pytest -q tests            :: الـ tests
-python -m src.main                   :: كل المراحل (~30-60 دقيقة على لابتوب من غير GPU)
-```
-- بعد أول تشغيل كامل، ممكن تشغّل جزء بس: `python -m src.main --from 8` (بيستخدم الـ features المتخزنة)، أو `python -m src.main --only 13 14` (الرسومات والـ dashboard والـ report).
-- الـ demo (بيعيد Table 1.3 في أقل من دقيقة من الـ features المتخزنة): `notebooks/demo_reproduce_table_1_3.ipynb`.
-- **مهم:** الـ `features/` والـ `data/splits/` موجودين في الـ repo، فالـ demo والـ notebooks شغالين **من غير ما تنزّل الداتا**. الداتا مطلوبة بس لو هتعيد الـ extraction.
-- الـ `data/splits/*.npy` معمولين مرة واحدة. متمسحهمش، وإلا كل النتايج هتتغير.
 
-## هيكل المشروع
-```
-config/      كل الـ parameters (JSON)، والقيم اللي اتختارت على VAL بتتكتب هنا أوتوماتيك
-data/        dataset_index.csv، وsplits/ (index files)، وraw/ (الداتا، مش في git)، وcache/ (مش في git)
-src/         الكود (شرح كل ملف في docs/code_explanations.md)
-tests/       pytest للـ algorithms اللي مكتوبة من الصفر وللـ matrices
-features/    الـ feature matrices (.npy)، والـ labels، والـ image_ids، وvocabularies/، وmrmr/، وfeature_dictionary.json
-results/     tables/ (CSV)، وfigures/، وpredictions/، وmetrics/، وcost_analysis/
-notebooks/   01–08 لكل مرحلة + demo_reproduce_table_1_3.ipynb
-dashboard/   index.html (شرح تفاعلي بالعربي)
-docs/        code_explanations.md، وmatrix_evolution.md، وexperiment_log.md، وparameter_justifications.md
-report/      milestone1_report.pdf + الـ source (Markdown)
-tools/       بناء الـ notebooks وتحويل الـ report لـ PDF
+python -m src.download_data     :: downloads the dataset (~800 MB, once)
+python -m pytest -q tests       :: unit tests
+python -m src.main              :: all stages (~30–60 min on a laptop CPU)
 ```
 
-## رفع المشروع على GitHub (أول مرة)
-1. اعمل repo جديد فاضي على github.com (من غير README) باسم `CSE480_Machine_Vision_M1`.
-2. من جوه فولدر المشروع:
-```bat
-git remote add origin https://github.com/<USERNAME>/CSE480_Machine_Vision_M1.git
-git branch -M main
-git push -u origin main
-git push origin m1-final
-```
-(الـ repo فيه commit جاهز والـ tag `m1-final` معمول عليه.)
+On Linux or macOS, activate the environment with `source .venv/bin/activate` instead.
 
-## حاجات محتاجة منكم
-- **Individual contributions** في الـ report (`report/milestone1_report_source.md`، section 8): مين عمل إيه.
-- لو عايزين الـ cost (Table 1.5) يبقى على لابتوبكم: `python -m src.main --from 12`.
+Run part of the pipeline after the first full run:
+
+| Command | What it does |
+|---|---|
+| `python -m src.main --from 8` | Classification onward, reusing the cached features |
+| `python -m src.main --from 12` | Re-measure cost (Table 1.5) on your machine |
+| `python -m src.main --only 13 14` | Regenerate figures, dashboard, and report |
+
+> ⚠️ Do not delete or regenerate `data/splits/*.npy`. Every result depends on these fixed splits.
+
+## Project structure
+
+| Folder | Contents |
+|---|---|
+| `config/` | All parameters as JSON. Values chosen on VAL are written here automatically. |
+| `data/` | `dataset_index.csv`, `breeds.json`, fixed `splits/`. Raw images go in `raw/` (not tracked). |
+| `src/` | Source code, one `stageN_*.py` per pipeline stage plus the from-scratch algorithms. |
+| `tests/` | pytest tests for the from-scratch algorithms and the feature matrices. |
+| `features/` | Feature matrices (`.npy`) per method and split, labels, image IDs, BoVW vocabularies, mRMR outputs, scalers, and `feature_dictionary.json`. |
+| `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/`. |
+| `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo. |
+| `dashboard/` | Interactive explanation of the project (Arabic). |
+| `docs/` | Code explanations, experiment log, parameter justifications, matrix evolution. |
+| `report/` | Milestone 1 report (PDF, HTML, and Markdown source). |
+| `tools/` | Scripts that build the notebooks and convert the report to PDF. |
+
+## What is implemented from scratch
+
+- Preprocessing: mean, Gaussian, and median filters; histogram equalisation; contrast stretching; intensity normalisation.
+- Descriptors: colour statistics and histograms, uniform LBP, GLCM statistics, HOG with block normalisation, pooled HOG.
+- Classifiers: 1-NN and K-NN with Euclidean and cosine distance, vectorised in NumPy.
+
+Library implementations are used only where the project allows them: the Swin-Tiny backbone (timm/torchvision), SIFT (OpenCV), k-means, and mRMR (`mrmr` package).
