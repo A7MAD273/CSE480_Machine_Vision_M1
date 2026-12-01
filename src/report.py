@@ -26,8 +26,10 @@ R = config.ROOT / "report"
 FIG = "../results/figures"
 
 # Team members shown on the cover and in Section 7. Add the other members here (name, ID).
-TEAM = [("Ahmed Khaled Mohamed", "23P0364")]
-TEAM_SIZE = 5
+TEAM_NAME = "Team 29"
+TEAM = [("Ahmed Khaled Mohamed Abdellfattah", "23P0364"), ("Mohamed Ashraf Salem", "23P0377"),
+        ("Omar Kashef", "23P0298"), ("Tervina Samir", "23P0363")]
+TEAM_SIZE = len(TEAM)
 
 PARAM = {"rgb_bins": "RGB bins", "hue_bins": "hue bins", "lbp_PR": "(P, R)", "lbp_grid": "grid", "glcm_levels": "grey levels",
          "glcm_distances": "distances", "hog_cell": "cell size", "hog_bins": "orientation bins", "pool_grid": "pooling grid"}
@@ -581,7 +583,7 @@ figure{margin:8px 0 0 0;break-inside:avoid;text-align:center}
 figure img{max-width:100%;max-height:118mm;display:block;margin:0 auto}
 figure.big img{max-height:165mm}
 figure.half img{max-height:84mm}
-.contrib table{width:100%} .contrib td{height:11mm;text-align:left} .contrib td:nth-child(3){width:62%}
+.contrib table{width:100%} .contrib td{height:11mm;text-align:left} .contrib td:nth-child(3){width:50%} .contrib td:first-child{white-space:nowrap}
 .cover{page:cover;height:100%;text-align:center;display:flex;flex-direction:column;align-items:center}
 .cover img{width:62mm;margin-top:28mm}
 .cover .course{font-size:18pt;margin-top:18mm}
@@ -683,7 +685,7 @@ def build_report(D=None):
 <div class="course">CSE480 Machine Vision</div>
 <div class="title">Milestone 1 Report: Pet Breed Classification with<br>Handcrafted, Transformer and Bag-of-Visual-Words Features</div>
 <div class="sub">Oxford-IIIT Pet, from-scratch nearest-neighbour classifiers</div>
-<div class="names">{names}</div>
+<div class="names"><div style="margin-bottom:2mm">{TEAM_NAME}</div>{names}</div>
 <div class="date">Mechatronics Engineering Department<br>Fall 2026</div></section>"""
 
     def row(cls, anchor, text, pages):

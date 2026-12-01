@@ -479,11 +479,10 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-| Ahmed Khaled Mohamed | 23P0364 | |
-| | | |
-| | | |
-| | | |
-| | | |
+| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | |
+| Mohamed Ashraf Salem | 23P0377 | |
+| Omar Kashef | 23P0298 | |
+| Tervina Samir | 23P0363 | |
 
 </div>
 
