@@ -352,6 +352,10 @@ BoVW behaves like the handcrafted features (9.5 % correct, 62 % of the errors wi
 ALL keeps the diagonal of the transformer but with more scattered errors (75.3 % correct; largest confusions Siamese → Birman (34), american pit bull terrier → staffordshire bull terrier (28), Ragdoll → Birman (25), British Shorthair → Russian Blue (23), Bengal → Egyptian Mau (20)). The extra
 handcrafted and BoVW columns add noise to every distance and move some neighbours to the wrong breed.
 
+
+![Confusion matrices of the remaining feature sets (colour, LBP, GLCM, HOG, pooled HOG), K-NN on TEST](../results/figures/fig6_confusion_other_test.png)
+
+The single handcrafted families show the same picture as all handcrafted features together: errors spread over all breeds, and only HOG, the strongest family, shows a faint diagonal. Accuracy on TEST and, in brackets, the share of errors that stay within the species are: Colour 5.4 % (58 %); LBP 6.4 % (63 %); GLCM 5.5 % (60 %); HOG 9.3 % (67 %); Pooled HOG 6.0 % (65 %). The chance level for that share is about 55 %, so each family carries a little cat-versus-dog information but almost none about the breed, which matches their 5 to 9 % accuracy in Table 1.2.
 ### 5.6 Table 1.3: K-NN grid
 | Feature set | E3 | E5 | E9 | E15 | C3 | C5 | C9 | C15 | Chosen | TEST acc |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -479,14 +483,14 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | |
-| Mohamed Ashraf Salem | 23P0377 | |
-| Omar Kashef | 23P0298 | |
-| Tervina Samir | 23P0363 | |
+| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | Dataset index and stratified splits (stage 0); feature matrices and feature dictionary with their validator (stages 5–6); 1-NN / K-NN, distances and metrics from scratch (`knn.py`, `distances.py`, `evaluation.py`, stages 8–10); Tables 1.2 and 1.3; report and demo notebook. |
+| Mohamed Ashraf Salem | 23P0377 | Preprocessing from scratch: mean, Gaussian and median filters, histogram equalisation, contrast stretching, normalisation (stage 1); colour statistics and histograms and uniform LBP (`color_features.py`, `lbp.py`) with their tests; Table 1.1 and the preprocessing figures. |
+| Omar Kashef | 23P0298 | GLCM, HOG and pooled HOG from scratch (`glcm.py`, `hog.py`, `pooled_hog.py`) with their tests; descriptor parameter search on VAL (stage 2); cost measurements and Table 1.5 (stage 12). |
+| Tervina Samir | 23P0363 | Frozen Swin-T feature extraction (`transformer.py`, stage 3); SIFT bag of visual words and vocabulary-size search (`bovw.py`, stage 4); mRMR selection and its evaluation, Table 1.4 (stages 7 and 11). |
 
 </div>
 
-Table: Individual contributions (to be completed by the team)
+Table: Individual contributions
 
 ## References
 1. O. M. Parkhi, A. Vedaldi, A. Zisserman and C. V. Jawahar, "Cats and dogs," in *Proc. IEEE CVPR*, 2012, pp. 3498–3505.

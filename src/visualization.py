@@ -255,6 +255,20 @@ def fig_confusions():
             ax.set_title(f"{SET_LABEL[s]} - K-NN (K={int(r.knn_K)}, {r.knn_distance}) - {split.upper()} accuracy {100*acc:.1f} %")
             fig.colorbar(im, ax=ax, fraction=0.04, label="fraction of the true class")
             out.append(_save(fig, f"fig6_confusion_{s}_{split}.png"))
+    # the remaining feature sets in one figure (TEST)
+    rest = ["color", "lbp", "glcm", "hog", "pooled_hog"]
+    fig, axes = plt.subplots(2, 3, figsize=(13, 8.6))
+    for ax, s in zip(axes.ravel(), rest):
+        C = np.load(config.METRICS_DIR / f"cm_{s}_knn_test.npy")
+        Cn = C / np.maximum(C.sum(1, keepdims=True), 1)
+        im = ax.imshow(Cn, cmap="Blues", vmin=0, vmax=1)
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        ax.set_xlabel("predicted breed"); ax.set_ylabel("true breed")
+        r = t.loc[s]
+        ax.set_title(f"{SET_LABEL[s]} - K={int(r.knn_K)}, {r.knn_distance} - TEST {100 * r.knn_test_acc:.1f} %", fontsize=10)
+    last = axes.ravel()[-1]; last.axis("off")
+    fig.colorbar(im, cax=last.inset_axes([0.1, 0.1, 0.07, 0.8]), label="fraction of the true class")
+    out.append(_save(fig, "fig6_confusion_other_test.png"))
     return out
 
 

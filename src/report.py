@@ -29,6 +29,17 @@ FIG = "../results/figures"
 TEAM_NAME = "Team 29"
 TEAM = [("Ahmed Khaled Mohamed Abdellfattah", "23P0364"), ("Mohamed Ashraf Salem", "23P0377"),
         ("Omar Kashef", "23P0298"), ("Tervina Samir", "23P0363")]
+# what each member implemented and can explain (same order as TEAM)
+CONTRIB = [
+    "Dataset index and stratified splits (stage 0); feature matrices and feature dictionary with their validator (stages 5–6); "
+    "1-NN / K-NN, distances and metrics from scratch (`knn.py`, `distances.py`, `evaluation.py`, stages 8–10); Tables 1.2 and 1.3; report and demo notebook.",
+    "Preprocessing from scratch: mean, Gaussian and median filters, histogram equalisation, contrast stretching, normalisation (stage 1); "
+    "colour statistics and histograms and uniform LBP (`color_features.py`, `lbp.py`) with their tests; Table 1.1 and the preprocessing figures.",
+    "GLCM, HOG and pooled HOG from scratch (`glcm.py`, `hog.py`, `pooled_hog.py`) with their tests; descriptor parameter search on VAL (stage 2); "
+    "cost measurements and Table 1.5 (stage 12).",
+    "Frozen Swin-T feature extraction (`transformer.py`, stage 3); SIFT bag of visual words and vocabulary-size search (`bovw.py`, stage 4); "
+    "mRMR selection and its evaluation, Table 1.4 (stages 7 and 11).",
+]
 TEAM_SIZE = len(TEAM)
 
 PARAM = {"rgb_bins": "RGB bins", "hue_bins": "hue bins", "lbp_PR": "(P, R)", "lbp_grid": "grid", "glcm_levels": "grey levels",
@@ -83,6 +94,18 @@ def _confusions(fs, D, n=5):
     flat = np.argsort(-E.ravel())[:n]
     pairs = ", ".join(f"{names[i].replace('_', ' ')} → {names[j].replace('_', ' ')} ({E[i, j]})" for i, j in zip(*np.unravel_index(flat, E.shape)))
     return acc, within, chance, pairs
+
+
+def _others(D):
+    T12 = {r["feature_set"]: r for r in D["t12"]}
+    parts = []
+    for fs in ("color", "lbp", "glcm", "hog", "pooled_hog"):
+        acc, within, chance, _ = _confusions(fs, D)
+        parts.append(f"{LBL[fs]} {_p(acc)} ({_p(within, 0)})")
+    return ("The single handcrafted families show the same picture as all handcrafted features together: errors spread over all breeds, and "
+            "only HOG, the strongest family, shows a faint diagonal. Accuracy on TEST and, in brackets, the share of errors that stay within the species are: " + "; ".join(parts) +
+            f". The chance level for that share is about {_p(_confusions('color', D)[2], 0)}, so each family carries a little cat-versus-dog "
+            "information but almost none about the breed, which matches their 5 to 9 % accuracy in Table 1.2.")
 
 
 # ------------------------------------------------------------------ content
@@ -427,6 +450,10 @@ BoVW behaves like the handcrafted features ({_p(cm['bovw'][0])} correct, {_p(cm[
 ALL keeps the diagonal of the transformer but with more scattered errors ({_p(cm['all'][0])} correct; largest confusions {cm['all'][3]}). The extra
 handcrafted and BoVW columns add noise to every distance and move some neighbours to the wrong breed.
 
+
+![Confusion matrices of the remaining feature sets (colour, LBP, GLCM, HOG, pooled HOG), K-NN on TEST]({FIG}/fig6_confusion_other_test.png)
+
+""" + _others(D) + f"""
 ### 5.6 Table 1.3: K-NN grid
 | Feature set | E3 | E5 | E9 | E15 | C3 | C5 | C9 | C15 | Chosen | TEST acc |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -511,10 +538,10 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-""" + "".join(f"| {n} | {i} | |\n" for n, i in TEAM) + "| | | |\n" * (TEAM_SIZE - len(TEAM)) + """
+""" + "".join(f"| {n} | {i} | {c} |\n" for (n, i), c in zip(TEAM, CONTRIB)) + """
 </div>
 
-Table: Individual contributions (to be completed by the team)
+Table: Individual contributions
 
 ## References
 1. O. M. Parkhi, A. Vedaldi, A. Zisserman and C. V. Jawahar, "Cats and dogs," in *Proc. IEEE CVPR*, 2012, pp. 3498–3505.
@@ -583,7 +610,7 @@ figure{margin:8px 0 0 0;break-inside:avoid;text-align:center}
 figure img{max-width:100%;max-height:118mm;display:block;margin:0 auto}
 figure.big img{max-height:165mm}
 figure.half img{max-height:84mm}
-.contrib table{width:100%} .contrib td{height:11mm;text-align:left} .contrib td:nth-child(3){width:50%} .contrib td:first-child{white-space:nowrap}
+.contrib table{width:100%} .contrib td{text-align:left;white-space:normal;padding:5px 7px} .contrib td:nth-child(3){width:50%} .contrib td:first-child{white-space:nowrap}
 .cover{page:cover;height:100%;text-align:center;display:flex;flex-direction:column;align-items:center}
 .cover img{width:62mm;margin-top:28mm}
 .cover .course{font-size:18pt;margin-top:18mm}
