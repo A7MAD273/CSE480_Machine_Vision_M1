@@ -31,11 +31,43 @@ TEAM = [("Ahmed Khaled Mohamed Abdellfattah", "23P0364"), ("Mohamed Ashraf Salem
         ("Omar Kashef", "23P0298"), ("Tervina Samir", "23P0363")]
 # what each member implemented and can explain (same order as TEAM)
 CONTRIB = [
-    "Dataset and splits; 1-NN and K-NN with Euclidean and cosine distances, standardisation, accuracy, macro-F1 and confusion matrices; final results and cost. Notebooks: `notebooks/01_dataset_exploration.ipynb`, `notebooks/07_classification.ipynb`, `notebooks/08_final_results.ipynb`, `notebooks/demo_reproduce_table_1_3.ipynb`. Code: `src/data/dataset.py`, `src/data/splitting.py`, `src/data/download_data.py`, `src/classification/knn.py`, `src/classification/distances.py`, `src/classification/scaling.py`, `src/classification/evaluation.py`, `src/analysis/cost_analysis.py`, `src/analysis/analysis_val_test_gap.py`, `src/stages/stage0_data.py`, `src/stages/stage8_10_classification.py`, `src/main.py`, `src/config.py`. Tests: `tests/test_dataset.py`, `tests/test_knn.py`, `tests/test_distances.py`. Tables 1.2, 1.3 and 1.5.",
-    "SIFT bag of visual words and vocabulary-size search; feature matrices and feature dictionary. Notebooks: `notebooks/05_bovw.ipynb`. Code: `src/features/bovw.py`, `src/features/feature_builder.py`, `src/features/feature_dictionary.py`, `src/stages/stage4_bovw.py`, `src/stages/stage5_6_matrices.py`. Tests: `tests/test_bovw.py`, `tests/test_matrices.py`.",
-    "GLCM texture features; frozen Swin-T feature extraction. Notebooks: `notebooks/04_transformer.ipynb`. Code: `src/features/handcrafted/glcm.py`, `src/features/transformer.py`, `src/stages/stage3_transformer.py`. Tests: `tests/test_glcm.py`.",
-    "Preprocessing from scratch; colour, LBP, HOG and pooled HOG descriptors and their parameter search on VAL; mRMR feature selection. Notebooks: `notebooks/02_preprocessing.ipynb`, `notebooks/03_handcrafted_features.ipynb`, `notebooks/06_mrmr.ipynb`. Code: `src/preprocessing/preprocessing.py`, `src/features/handcrafted/color_features.py`, `src/features/handcrafted/lbp.py`, `src/features/handcrafted/hog.py`, `src/features/handcrafted/pooled_hog.py`, `src/selection/feature_selection.py`, `src/stages/stage1_preprocessing.py`, `src/stages/stage2_handcrafted.py`, `src/stages/stage7_mrmr.py`, `src/stages/stage11_mrmr_eval.py`. Tests: `tests/test_preprocessing.py`, `tests/test_color.py`, `tests/test_lbp.py`, `tests/test_hog.py`. Tables 1.1 and 1.4.",
+    {"Work": ["Dataset and stratified splits", "1-NN and K-NN (Euclidean and cosine distances, standardisation)",
+              "Accuracy, macro-F1 and confusion matrices", "Final results and cost analysis", "Tables 1.2, 1.3 and 1.5"],
+     "Notebooks": ["notebooks/01_dataset_exploration.ipynb", "notebooks/07_classification.ipynb",
+                   "notebooks/08_final_results.ipynb", "notebooks/demo_reproduce_table_1_3.ipynb"],
+     "Code": ["src/data/dataset.py", "src/data/splitting.py", "src/data/download_data.py", "src/classification/knn.py",
+              "src/classification/distances.py", "src/classification/scaling.py", "src/classification/evaluation.py",
+              "src/analysis/cost_analysis.py", "src/analysis/analysis_val_test_gap.py", "src/stages/stage0_data.py",
+              "src/stages/stage8_10_classification.py", "src/main.py", "src/config.py"],
+     "Tests": ["tests/test_dataset.py", "tests/test_knn.py", "tests/test_distances.py"]},
+    {"Work": ["SIFT bag of visual words and vocabulary-size search", "Feature matrices and feature dictionary"],
+     "Notebooks": ["notebooks/05_bovw.ipynb"],
+     "Code": ["src/features/bovw.py", "src/features/feature_builder.py", "src/features/feature_dictionary.py",
+              "src/stages/stage4_bovw.py", "src/stages/stage5_6_matrices.py"],
+     "Tests": ["tests/test_bovw.py", "tests/test_matrices.py"]},
+    {"Work": ["GLCM texture features", "Frozen Swin-T feature extraction"],
+     "Notebooks": ["notebooks/04_transformer.ipynb"],
+     "Code": ["src/features/handcrafted/glcm.py", "src/features/transformer.py", "src/stages/stage3_transformer.py"],
+     "Tests": ["tests/test_glcm.py"]},
+    {"Work": ["Preprocessing from scratch", "Colour, LBP, HOG and pooled HOG descriptors and their parameter search on VAL",
+              "mRMR feature selection", "Tables 1.1 and 1.4"],
+     "Notebooks": ["notebooks/02_preprocessing.ipynb", "notebooks/03_handcrafted_features.ipynb", "notebooks/06_mrmr.ipynb"],
+     "Code": ["src/preprocessing/preprocessing.py", "src/features/handcrafted/color_features.py", "src/features/handcrafted/lbp.py",
+              "src/features/handcrafted/hog.py", "src/features/handcrafted/pooled_hog.py", "src/selection/feature_selection.py",
+              "src/stages/stage1_preprocessing.py", "src/stages/stage2_handcrafted.py", "src/stages/stage7_mrmr.py",
+              "src/stages/stage11_mrmr_eval.py"],
+     "Tests": ["tests/test_preprocessing.py", "tests/test_color.py", "tests/test_lbp.py", "tests/test_hog.py"]},
 ]
+
+
+def _contrib_cell(c):
+    """One table cell: a bullet list per group (work, notebooks, code, tests)."""
+    out = ""
+    for key, items in c.items():
+        lis = "".join(f"<li>{x}</li>" if key == "Work" else f"<li><code>{x}</code></li>" for x in items)
+        out += f"<b>{key}</b><ul>{lis}</ul>"
+    return out
+
 TEAM_SIZE = len(TEAM)
 
 PARAM = {"rgb_bins": "RGB bins", "hue_bins": "hue bins", "lbp_PR": "(P, R)", "lbp_grid": "grid", "glcm_levels": "grey levels",
@@ -534,7 +566,7 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-""" + "".join(f"| {n} | {i} | {c} |\n" for (n, i), c in zip(TEAM, CONTRIB)) + """
+""" + "".join(f"| {n} | {i} | {_contrib_cell(c)} |\n" for (n, i), c in zip(TEAM, CONTRIB)) + """
 </div>
 
 Table: Individual contributions
@@ -606,7 +638,7 @@ figure{margin:8px 0 0 0;break-inside:avoid;text-align:center}
 figure img{max-width:100%;max-height:118mm;display:block;margin:0 auto}
 figure.big img{max-height:165mm}
 figure.half img{max-height:84mm}
-.contrib table{width:100%} .contrib td{text-align:left;white-space:normal;padding:5px 7px} .contrib td:nth-child(3){width:50%} .contrib td:first-child{white-space:nowrap}
+.contrib table{width:100%} .contrib td{text-align:left;white-space:normal;padding:5px 7px} .contrib td:nth-child(3){width:62%} .contrib td ul{margin:1px 0 4px;padding-left:16px} .contrib td li{margin:0} .contrib td:first-child{white-space:nowrap}
 .cover{page:cover;height:100%;text-align:center;display:flex;flex-direction:column;align-items:center}
 .cover img{width:62mm;margin-top:28mm}
 .cover .course{font-size:18pt;margin-top:18mm}
