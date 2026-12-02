@@ -1,16 +1,27 @@
-"""Family B1 - uniform Local Binary Patterns (from scratch).
+"""Family B1 - uniform Local Binary Patterns (LBP), from scratch.
 
-For every pixel c take P neighbours on a circle of radius R:
-    g_p = I(y - R sin(2 pi p / P), x + R cos(2 pi p / P))   (bilinear interpolation)
-    code = sum_p s(g_p - g_c) 2^p,  s(t) = 1 if t >= 0 else 0
-A pattern is *uniform* if its circular bit string has at most 2 transitions
-0->1 / 1->0 (e.g. 00011100). For P = 8 there are 58 uniform patterns; every
-non-uniform pattern goes into one extra bin -> P(P-1)+3 = 59 bins.
-Uniform patterns are edges, corners, spots and flat areas, i.e. micro-texture
-(fur, skin); they cover ~90 % of the pixels of natural images.
+The idea
+--------
+For every pixel c (the centre) take P neighbours on a circle of radius R around it:
+    g_p = I(y - R sin(2 pi p / P),  x + R cos(2 pi p / P))      p = 0 .. P-1
+(the points are usually between pixels, so we read them with bilinear interpolation).
 
-Feature vector = [full-image histogram (59)] + [histogram of each cell of a
-GRID_ROWS x GRID_COLS grid (59 each)], every histogram normalised to sum 1.
+Compare each neighbour with the centre and write a 1 if it is brighter or equal, else 0:
+    code = sum over p of  s(g_p - g_c) * 2^p,      s(t) = 1 if t >= 0 else 0
+So every pixel gets a P-bit number (for P = 8: a number 0..255).
+
+Uniform patterns
+----------------
+A pattern is "uniform" if, going around the circle, the bits change (0->1 or 1->0)
+at most 2 times, e.g. 00011100. These are edges, corners, spots and flat areas,
+i.e. micro-texture (fur, skin), and they cover ~90 % of the pixels of natural images.
+For P = 8 there are 58 uniform patterns. All the other (non-uniform) patterns share
+ONE extra bin -> 58 + 1 = 59 bins  (in general P(P-1) + 3).
+
+Feature vector
+--------------
+[histogram of the whole image (59)] + [histogram of each cell of a
+GRID_ROWS x GRID_COLS grid (59 each)]. Every histogram is normalised to sum 1.
 """
 from functools import lru_cache
 
@@ -21,81 +32,170 @@ from src.preprocessing.preprocessing import to_gray
 
 
 def transitions(code, P):
-    bits = [(code >> i) & 1 for i in range(P)]
-    return sum(bits[i] != bits[(i + 1) % P] for i in range(P))
+    """How many times the bits change when we go once around the circle."""
+    bits = [(code >> i) & 1 for i in range(P)]      # the P bits of the code
+    changes = 0
+    for i in range(P):
+        next_i = (i + 1) % P                        # after the last bit comes bit 0 again
+        if bits[i] != bits[next_i]:
+            changes += 1
+    return changes
 
 
 @lru_cache(maxsize=None)
 def uniform_lut(P):
-    """Lookup table: raw code (0 .. 2^P-1) -> bin index (0 .. P(P-1)+2)
-    (computed once per P and cached)"""
-    codes = np.arange(2 ** P)
-    bits = (codes[:, None] >> np.arange(P)) & 1
-    trans = np.sum(bits != np.roll(bits, -1, axis=1), axis=1)    # circular 0/1 changes
-    uniform = trans <= 2
-    lut = np.full(2 ** P, int(uniform.sum()), dtype=np.int64)    # non-uniform -> last bin
-    lut[uniform] = np.arange(int(uniform.sum()))
-    return lut, int(uniform.sum()) + 1
+    """Look-up table: raw code (0 .. 2^P - 1) -> bin number (0 .. P(P-1)+2).
+
+    Uniform codes get their own bin (0, 1, 2, ... in increasing code order);
+    all non-uniform codes get the LAST bin.
+    Returns (lut, number_of_bins). Computed once per P and remembered (lru_cache).
+    """
+    all_codes = np.arange(2 ** P)
+
+    # bits[code, i] = bit i of that code
+    bits = (all_codes[:, None] >> np.arange(P)) & 1
+
+    # Number of 0/1 changes around the circle for every code.
+    # np.roll(..., -1) shifts the bits by one, so we compare bit i with bit i+1.
+    changes = np.sum(bits != np.roll(bits, -1, axis=1), axis=1)
+    is_uniform = changes <= 2
+    number_of_uniform = int(is_uniform.sum())
+
+    # Start with every code in the "non-uniform" bin (the last one) ...
+    lut = np.full(2 ** P, number_of_uniform, dtype=np.int64)
+    # ... then give each uniform code its own bin 0, 1, 2, ...
+    lut[is_uniform] = np.arange(number_of_uniform)
+
+    number_of_bins = number_of_uniform + 1
+    return lut, number_of_bins
 
 
 def _bilinear(img, y, x):
-    """Sample img at real coordinates (arrays y, x) with bilinear interpolation."""
-    y0 = np.floor(y).astype(np.int64); x0 = np.floor(x).astype(np.int64)
-    y1 = np.minimum(y0 + 1, img.shape[0] - 1); x1 = np.minimum(x0 + 1, img.shape[1] - 1)
-    wy = y - y0; wx = x - x0
-    return (img[y0, x0] * (1 - wy) * (1 - wx) + img[y0, x1] * (1 - wy) * wx
-            + img[y1, x0] * wy * (1 - wx) + img[y1, x1] * wy * wx)
+    """Read img at non-integer positions (arrays y, x) with bilinear interpolation.
+
+    The value is a weighted average of the 4 surrounding pixels; the closer pixel
+    gets the bigger weight.
+    """
+    # The pixel above-left of the point, and the one below-right (kept inside the image).
+    y0 = np.floor(y).astype(np.int64)
+    x0 = np.floor(x).astype(np.int64)
+    y1 = np.minimum(y0 + 1, img.shape[0] - 1)
+    x1 = np.minimum(x0 + 1, img.shape[1] - 1)
+
+    # How far the point is from (y0, x0), between 0 and 1.
+    wy = y - y0
+    wx = x - x0
+
+    top_left = img[y0, x0] * (1 - wy) * (1 - wx)
+    top_right = img[y0, x1] * (1 - wy) * wx
+    bottom_left = img[y1, x0] * wy * (1 - wx)
+    bottom_right = img[y1, x1] * wy * wx
+    return top_left + top_right + bottom_left + bottom_right
 
 
 def lbp_codes(gray, P=None, R=None):
-    """Uniform-LBP bin index of every pixel, same size as the input (reflect padding)."""
-    cfg = config.load("feature")
-    P = P or cfg["LBP_NEIGHBORS"]; R = R or cfg["LBP_RADIUS"]
+    """Uniform-LBP bin number of every pixel. Output has the same size as `gray`."""
+    settings = config.load("feature")
+    if not P:
+        P = settings["LBP_NEIGHBORS"]
+    if not R:
+        R = settings["LBP_RADIUS"]
+
+    # Pad the image (mirror the border) so border pixels also have P neighbours.
     pad = int(np.ceil(R)) + 1
-    g = np.pad(gray.astype(np.float64), pad, mode="reflect")
+    padded = np.pad(gray.astype(np.float64), pad, mode="reflect")
     H, W = gray.shape
+
+    # yy[y, x] = y and xx[y, x] = x for every original pixel, in padded coordinates.
     yy, xx = np.mgrid[pad:pad + H, pad:pad + W].astype(np.float64)
-    center = g[pad:pad + H, pad:pad + W]
+    center = padded[pad:pad + H, pad:pad + W]
+
     code = np.zeros((H, W), dtype=np.int64)
-    for p in range(P):                               # loop over P neighbours, not pixels
-        dy = -R * np.sin(2 * np.pi * p / P); dx = R * np.cos(2 * np.pi * p / P)
-        dy, dx = np.round(dy, 10), np.round(dx, 10)  # exact integers for 0/90/180/270 deg
-        gp = _bilinear(g, yy + dy, xx + dx)
-        code |= ((gp - center) >= -1e-9).astype(np.int64) << p
+
+    # Loop over the P neighbours (8 steps), NOT over the pixels:
+    # each step handles all pixels of the image at once.
+    for p in range(P):
+        # Position of neighbour p on the circle.
+        angle = 2 * np.pi * p / P
+        dy = -R * np.sin(angle)
+        dx = R * np.cos(angle)
+        # Rounding makes 0/90/180/270 degrees exact integers (no 1e-16 noise).
+        dy = np.round(dy, 10)
+        dx = np.round(dx, 10)
+
+        neighbour_values = _bilinear(padded, yy + dy, xx + dx)
+
+        # Bit p = 1 if the neighbour is >= centre (small tolerance for rounding).
+        bit = ((neighbour_values - center) >= -1e-9).astype(np.int64)
+        code |= bit << p          # put the bit in position p
+
+    # Turn the raw codes (0..255) into uniform-LBP bins (0..58).
     lut, _ = uniform_lut(P)
     return lut[code]
 
 
 def _hist(codes, n_bins):
-    h = np.bincount(codes.ravel(), minlength=n_bins).astype(np.float64)
-    return h / max(h.sum(), 1.0)
+    """Normalised histogram of bin numbers (sums to 1)."""
+    counts = np.bincount(codes.ravel(), minlength=n_bins).astype(np.float64)
+    return counts / max(counts.sum(), 1.0)
 
 
 def lbp_features(rgb, P=None, R=None, grid=None):
-    cfg = config.load("feature")
-    P = P or cfg["LBP_NEIGHBORS"]
-    gr, gc = grid or (cfg["LBP_GRID_ROWS"], cfg["LBP_GRID_COLS"])
+    """rgb image -> 1-D float32 LBP vector (whole-image histogram + one per grid cell)."""
+    settings = config.load("feature")
+    if not P:
+        P = settings["LBP_NEIGHBORS"]
+    if grid:
+        grid_rows, grid_cols = grid
+    else:
+        grid_rows, grid_cols = settings["LBP_GRID_ROWS"], settings["LBP_GRID_COLS"]
+
     codes = lbp_codes(to_gray(rgb), P, R)
     _, n_bins = uniform_lut(P)
-    feats = [_hist(codes, n_bins)]
+
+    # Histogram of the whole image first.
+    histograms = [_hist(codes, n_bins)]
+
+    # Then one histogram per grid cell, row by row. This keeps WHERE the texture is.
     H, W = codes.shape
-    for i in range(gr):
-        for j in range(gc):
-            feats.append(_hist(codes[i * H // gr:(i + 1) * H // gr, j * W // gc:(j + 1) * W // gc], n_bins))
-    return np.concatenate(feats).astype(np.float32)
+    for row in range(grid_rows):
+        for col in range(grid_cols):
+            top = row * H // grid_rows
+            bottom = (row + 1) * H // grid_rows
+            left = col * W // grid_cols
+            right = (col + 1) * W // grid_cols
+            cell = codes[top:bottom, left:right]
+            histograms.append(_hist(cell, n_bins))
+
+    return np.concatenate(histograms).astype(np.float32)
 
 
 def lbp_names(P=None, grid=None):
-    cfg = config.load("feature")
-    P = P or cfg["LBP_NEIGHBORS"]; R = cfg["LBP_RADIUS"]
-    gr, gc = grid or (cfg["LBP_GRID_ROWS"], cfg["LBP_GRID_COLS"])
+    """Name and short explanation of every number in the LBP vector (same order)."""
+    settings = config.load("feature")
+    if not P:
+        P = settings["LBP_NEIGHBORS"]
+    R = settings["LBP_RADIUS"]
+    if grid:
+        grid_rows, grid_cols = grid
+    else:
+        grid_rows, grid_cols = settings["LBP_GRID_ROWS"], settings["LBP_GRID_COLS"]
     _, n_bins = uniform_lut(P)
-    names, how = [], []
-    regions = [("full", "whole image")] + [(f"cell{i}{j}", f"grid cell row {i} col {j} of {gr}x{gc}")
-                                           for i in range(gr) for j in range(gc)]
-    for tag, desc in regions:
+
+    # The regions in the same order as lbp_features: whole image, then the cells.
+    regions = [("full", "whole image")]
+    for i in range(grid_rows):
+        for j in range(grid_cols):
+            regions.append((f"cell{i}{j}", f"grid cell row {i} col {j} of {grid_rows}x{grid_cols}"))
+
+    names = []
+    how = []
+    for tag, description in regions:
         for b in range(n_bins):
-            kind = "non-uniform patterns" if b == n_bins - 1 else f"uniform pattern #{b}"
+            if b == n_bins - 1:
+                kind = "non-uniform patterns"
+            else:
+                kind = f"uniform pattern #{b}"
             names.append(f"lbp_{tag}_bin{b:02d}")
-            how.append(f"fraction of pixels in {desc} with {kind} (P={P}, R={R})")
+            how.append(f"fraction of pixels in {description} with {kind} (P={P}, R={R})")
     return names, how

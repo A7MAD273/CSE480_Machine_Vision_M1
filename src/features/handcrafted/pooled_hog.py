@@ -1,14 +1,16 @@
 """Family C2 - pooled, lower-dimensional HOG (from scratch).
 
-Start from the normalised HOG blocks (nby, nbx, b, b, bins):
- 1. average the b*b cells of each block -> one bins-vector per block (nby, nbx, bins);
- 2. divide the block grid into HOG_POOLING_GRID x HOG_POOLING_GRID regions and take
-    the MEAN (HOG_POOLING_METHOD) of the block vectors in each region;
- 3. L2-normalise the result.
-Length = POOL^2 * bins (= 4*4*9 = 144), independent of the image resolution.
-It keeps "which edge orientations are present in which part of the image" but
-drops the exact cell position, so it is smaller (144 vs 1764) and more tolerant
-to small shifts and pose changes.
+Start from the normalised HOG blocks (n_blocks_y, n_blocks_x, b, b, bins):
+ 1. Average the b*b cells of each block -> one bins-vector per block
+    -> array (n_blocks_y, n_blocks_x, bins).
+ 2. Divide the grid of blocks into HOG_POOLING_GRID x HOG_POOLING_GRID regions and take
+    the MEAN (HOG_POOLING_METHOD) of the block vectors inside each region.
+ 3. L2-normalise the result (length 1).
+
+Length = POOL^2 * bins (= 4*4*9 = 144), the same for any image resolution.
+It keeps "which edge orientations are in which part of the image" but drops the
+exact cell position, so it is smaller (144 vs 1764) and more tolerant to small
+shifts and pose changes.
 """
 import numpy as np
 
@@ -17,34 +19,72 @@ from src.features.handcrafted.hog import hog_blocks
 
 
 def pool_regions(n, g):
-    """Split range(n) into g nearly equal consecutive chunks (each at least 1)."""
+    """Split range(n) into g nearly equal consecutive chunks (each at least 1 long).
+
+    Example: n = 7, g = 4 -> [(0, 1), (1, 3), (3, 5), (5, 7)]
+    """
     edges = np.linspace(0, n, g + 1)
-    return [(int(np.floor(edges[k])), max(int(np.floor(edges[k])) + 1, int(np.floor(edges[k + 1]))))
-            for k in range(g)]
+    regions = []
+    for k in range(g):
+        start = int(np.floor(edges[k]))
+        end = int(np.floor(edges[k + 1]))
+        end = max(start + 1, end)          # never an empty chunk
+        regions.append((start, end))
+    return regions
 
 
 def pooled_hog_features(rgb, grid=None, method=None, blocks=None):
-    cfg = config.load("feature")
-    grid = grid or cfg["HOG_POOLING_GRID"]; method = method or cfg["HOG_POOLING_METHOD"]
-    B = hog_blocks(rgb) if blocks is None else blocks
-    per_block = B.mean(axis=(2, 3))                       # (nby, nbx, bins)
-    reduce = np.mean if method == "mean" else np.max
-    out = []
-    for (y0, y1) in pool_regions(per_block.shape[0], grid):
-        for (x0, x1) in pool_regions(per_block.shape[1], grid):
-            out.append(reduce(per_block[y0:y1, x0:x1].reshape(-1, per_block.shape[2]), axis=0))
-    v = np.concatenate(out)
-    return (v / (np.linalg.norm(v) + 1e-12)).astype(np.float32)
+    """rgb image -> 1-D float32 pooled-HOG vector.
+
+    blocks : optional, already computed hog_blocks(rgb) (to avoid computing HOG twice).
+    """
+    settings = config.load("feature")
+    if not grid:
+        grid = settings["HOG_POOLING_GRID"]
+    if not method:
+        method = settings["HOG_POOLING_METHOD"]
+
+    if blocks is None:
+        blocks = hog_blocks(rgb)
+
+    # Step 1: average the cells inside every block -> (n_blocks_y, n_blocks_x, bins).
+    per_block = blocks.mean(axis=(2, 3))
+    bins = per_block.shape[2]
+
+    if method == "mean":
+        combine = np.mean
+    else:
+        combine = np.max
+
+    # Step 2: one bins-vector per region of the pooling grid.
+    pooled = []
+    for (y_start, y_end) in pool_regions(per_block.shape[0], grid):
+        for (x_start, x_end) in pool_regions(per_block.shape[1], grid):
+            region = per_block[y_start:y_end, x_start:x_end]       # some blocks
+            region_vectors = region.reshape(-1, bins)               # one row per block
+            pooled.append(combine(region_vectors, axis=0))          # average of the rows
+
+    v = np.concatenate(pooled)
+
+    # Step 3: L2-normalise (+1e-12 avoids dividing by 0 for a blank image).
+    v = v / (np.linalg.norm(v) + 1e-12)
+    return v.astype(np.float32)
 
 
 def pooled_hog_names():
-    cfg = config.load("feature")
-    g, bins = cfg["HOG_POOLING_GRID"], cfg["HOG_ORIENTATION_BINS"]
-    w = 180 / bins
-    names, how = [], []
-    for i in range(g):
-        for j in range(g):
+    """Name and short explanation of every number in the pooled-HOG vector (same order)."""
+    settings = config.load("feature")
+    grid = settings["HOG_POOLING_GRID"]
+    bins = settings["HOG_ORIENTATION_BINS"]
+    method = settings["HOG_POOLING_METHOD"]
+    bin_width = 180 / bins
+    names = []
+    how = []
+    for i in range(grid):
+        for j in range(grid):
             for k in range(bins):
                 names.append(f"phog_r{i}{j}_o{k}")
-                how.append(f"{cfg['HOG_POOLING_METHOD']} of block-averaged HOG at orientation [{k*w:.0f},{(k+1)*w:.0f}) deg over region ({i},{j}) of a {g}x{g} grid, then L2-normalised")
+                how.append(f"{method} of block-averaged HOG at orientation "
+                           f"[{k*bin_width:.0f},{(k+1)*bin_width:.0f}) deg over region ({i},{j}) "
+                           f"of a {grid}x{grid} grid, then L2-normalised")
     return names, how

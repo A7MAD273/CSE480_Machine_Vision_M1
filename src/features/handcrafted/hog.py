@@ -1,19 +1,28 @@
-"""Family C1 - Histogram of Oriented Gradients with block normalisation (from scratch).
+"""Family C1 - Histogram of Oriented Gradients (HOG) with block normalisation (from scratch).
 
 Steps (Dalal & Triggs, 2005):
+
  1. Gradients with the centred kernel [-1, 0, 1]:
-        Gx = I(y, x+1) - I(y, x-1),   Gy = I(y+1, x) - I(y-1, x)
-        magnitude m = sqrt(Gx^2 + Gy^2),  orientation theta = atan2(Gy, Gx) mod 180 deg
-    (unsigned orientation: a dark->bright and a bright->dark edge count the same).
- 2. Cells of HOG_CELL_SIZE x HOG_CELL_SIZE pixels: each pixel adds its magnitude to an
-    HOG_ORIENTATION_BINS histogram; the vote is split linearly between the 2 nearest
-    bin centres (avoids jumps when an angle crosses a bin border).
- 3. Blocks of HOG_BLOCK_SIZE x HOG_BLOCK_SIZE cells, sliding by one cell. Each block
-    vector is L2-Hys normalised: v <- v / sqrt(|v|^2 + eps^2), clip at 0.2, normalise
-    again. This makes the descriptor robust to local lighting/contrast.
- 4. HOG = concatenation of all block vectors.
-Length = (Cy - b + 1)(Cx - b + 1) * b^2 * bins, Cy = H // cell
-(128x128, cell 16, block 2, 9 bins -> 7*7*36 = 1764).
+        Gx = I(y, x+1) - I(y, x-1)        (change from left to right)
+        Gy = I(y+1, x) - I(y-1, x)        (change from top to bottom)
+        magnitude   m     = sqrt(Gx^2 + Gy^2)          (how strong the edge is)
+        orientation theta = atan2(Gy, Gx) mod 180 deg  (which direction)
+    "Unsigned" orientation: a dark->bright and a bright->dark edge count the same.
+
+ 2. Cells of HOG_CELL_SIZE x HOG_CELL_SIZE pixels. Every pixel adds its magnitude
+    to a histogram with HOG_ORIENTATION_BINS bins. The vote is split linearly
+    between the 2 nearest bin centres (so there is no jump when an angle crosses
+    a bin border).
+
+ 3. Blocks of HOG_BLOCK_SIZE x HOG_BLOCK_SIZE cells, moving one cell at a time.
+    Each block vector is L2-Hys normalised:
+        v <- v / sqrt(|v|^2 + eps^2),  clip every value at 0.2,  normalise again.
+    This makes the descriptor robust to local lighting / contrast changes.
+
+ 4. HOG = all block vectors one after the other.
+
+Length = (Cy - b + 1)(Cx - b + 1) * b^2 * bins,  with Cy = H // cell
+(128x128 image, cell 16, block 2, 9 bins -> 7*7*36 = 1764).
 """
 import numpy as np
 
@@ -21,103 +30,166 @@ from src import config
 from src.preprocessing.preprocessing import to_gray
 
 
+def _hog_settings(cell=None, block=None, bins=None):
+    """Use the given values, or the ones from the config when they are not given."""
+    settings = config.load("feature")
+    if not cell:
+        cell = settings["HOG_CELL_SIZE"]
+    if not block:
+        block = settings["HOG_BLOCK_SIZE"]
+    if not bins:
+        bins = settings["HOG_ORIENTATION_BINS"]
+    return cell, block, bins
+
+
 def gradients(gray):
+    """Return Gx, Gy, magnitude and orientation (0..180 deg) of every pixel."""
     g = gray.astype(np.float64)
-    gx = np.zeros_like(g); gy = np.zeros_like(g)
-    gx[:, 1:-1] = g[:, 2:] - g[:, :-2]
-    gy[1:-1, :] = g[2:, :] - g[:-2, :]
-    mag = np.sqrt(gx ** 2 + gy ** 2)
-    ang = np.rad2deg(np.arctan2(gy, gx)) % 180.0
-    return gx, gy, mag, ang
+
+    # The border pixels have no left/right (or up/down) neighbour, so they stay 0.
+    gx = np.zeros_like(g)
+    gy = np.zeros_like(g)
+    gx[:, 1:-1] = g[:, 2:] - g[:, :-2]      # right pixel - left pixel
+    gy[1:-1, :] = g[2:, :] - g[:-2, :]      # lower pixel - upper pixel
+
+    magnitude = np.sqrt(gx ** 2 + gy ** 2)
+    orientation = np.rad2deg(np.arctan2(gy, gx)) % 180.0    # fold 0..360 into 0..180
+    return gx, gy, magnitude, orientation
 
 
 def cell_histograms(gray, cell, bins):
-    """(n_cells_y, n_cells_x, bins) orientation histograms."""
-    _, _, mag, ang = gradients(gray)
-    ncy, ncx = gray.shape[0] // cell, gray.shape[1] // cell
-    mag = mag[:ncy * cell, :ncx * cell]; ang = ang[:ncy * cell, :ncx * cell]
-    width = 180.0 / bins
-    pos = ang / width - 0.5                     # bin centres at (k + 0.5) * width
-    lo = np.floor(pos).astype(np.int64)
-    w_hi = pos - lo
-    lo_bin, hi_bin = lo % bins, (lo + 1) % bins
-    yy, xx = np.indices(mag.shape)
-    cid = (yy // cell) * ncx + (xx // cell)
-    n = ncy * ncx * bins
-    h = (np.bincount((cid * bins + lo_bin).ravel(), weights=(mag * (1 - w_hi)).ravel(), minlength=n)
-         + np.bincount((cid * bins + hi_bin).ravel(), weights=(mag * w_hi).ravel(), minlength=n))
-    return h.reshape(ncy, ncx, bins)
+    """Orientation histogram of every cell -> array (n_cells_y, n_cells_x, bins)."""
+    _, _, magnitude, orientation = gradients(gray)
+
+    # Number of whole cells; extra pixels at the right/bottom edge are dropped.
+    n_cells_y = gray.shape[0] // cell
+    n_cells_x = gray.shape[1] // cell
+    magnitude = magnitude[:n_cells_y * cell, :n_cells_x * cell]
+    orientation = orientation[:n_cells_y * cell, :n_cells_x * cell]
+
+    # --- Split every vote between the two nearest bins ---------------------------
+    # Bin k covers [k*width, (k+1)*width) and its centre is at (k + 0.5) * width.
+    # Example with 9 bins (width 20): angle 25 -> position 0.75 -> 25 % to bin 0,
+    # 75 % to bin 1.
+    bin_width = 180.0 / bins
+    position = orientation / bin_width - 0.5
+    lower = np.floor(position).astype(np.int64)
+    weight_upper = position - lower                   # share for the upper bin
+    weight_lower = 1 - weight_upper                   # share for the lower bin
+    lower_bin = lower % bins                          # % bins wraps 180 deg back to 0
+    upper_bin = (lower + 1) % bins
+
+    # --- Which cell does each pixel belong to? -----------------------------------
+    pixel_y, pixel_x = np.indices(magnitude.shape)
+    cell_number = (pixel_y // cell) * n_cells_x + (pixel_x // cell)
+
+    # --- Add up the votes ---------------------------------------------------------
+    # Every (cell, bin) pair gets one number: cell_number * bins + bin.
+    # np.bincount with weights adds the weights of all pixels with the same number.
+    total_slots = n_cells_y * n_cells_x * bins
+    votes_lower = np.bincount((cell_number * bins + lower_bin).ravel(),
+                              weights=(magnitude * weight_lower).ravel(),
+                              minlength=total_slots)
+    votes_upper = np.bincount((cell_number * bins + upper_bin).ravel(),
+                              weights=(magnitude * weight_upper).ravel(),
+                              minlength=total_slots)
+    histograms = votes_lower + votes_upper
+    return histograms.reshape(n_cells_y, n_cells_x, bins)
 
 
 def l2_hys(v, eps=1e-6, clip=0.2):
+    """L2-Hys normalisation along the last axis: normalise, clip at 0.2, normalise again."""
     v = v / np.sqrt(np.sum(v ** 2, axis=-1, keepdims=True) + eps ** 2)
-    v = np.minimum(v, clip)
-    return v / np.sqrt(np.sum(v ** 2, axis=-1, keepdims=True) + eps ** 2)
+    v = np.minimum(v, clip)      # no single orientation can dominate the block
+    v = v / np.sqrt(np.sum(v ** 2, axis=-1, keepdims=True) + eps ** 2)
+    return v
 
 
 def block_tensor(cells, block):
-    """(nby, nbx, block, block, bins) normalised blocks (stride = 1 cell)."""
-    ncy, ncx, bins = cells.shape
-    nby, nbx = ncy - block + 1, ncx - block + 1
-    b = np.stack([np.stack([cells[i:i + nby, j:j + nbx] for j in range(block)], axis=2)
-                  for i in range(block)], axis=2)            # (nby, nbx, block, block, bins)
-    flat = l2_hys(b.reshape(nby, nbx, -1))
-    return flat.reshape(nby, nbx, block, block, bins)
+    """Group cells into overlapping blocks and normalise each block.
+
+    cells : (n_cells_y, n_cells_x, bins)
+    Returns (n_blocks_y, n_blocks_x, block, block, bins); blocks move by 1 cell.
+    """
+    n_cells_y, n_cells_x, bins = cells.shape
+    n_blocks_y = n_cells_y - block + 1
+    n_blocks_x = n_cells_x - block + 1
+
+    # Copy the block x block cells of every block into one array.
+    blocks = np.zeros((n_blocks_y, n_blocks_x, block, block, bins), dtype=cells.dtype)
+    for by in range(n_blocks_y):
+        for bx in range(n_blocks_x):
+            blocks[by, bx] = cells[by:by + block, bx:bx + block]
+
+    # Normalise every block as ONE long vector (block * block * bins numbers).
+    flat = blocks.reshape(n_blocks_y, n_blocks_x, -1)
+    flat = l2_hys(flat)
+    return flat.reshape(n_blocks_y, n_blocks_x, block, block, bins)
 
 
 def hog_blocks(rgb, cell=None, block=None, bins=None):
-    cfg = config.load("feature")
-    cell = cell or cfg["HOG_CELL_SIZE"]; block = block or cfg["HOG_BLOCK_SIZE"]
-    bins = bins or cfg["HOG_ORIENTATION_BINS"]
-    return block_tensor(cell_histograms(to_gray(rgb), cell, bins), block)
+    """rgb image -> normalised HOG blocks (n_blocks_y, n_blocks_x, block, block, bins)."""
+    cell, block, bins = _hog_settings(cell, block, bins)
+    cells = cell_histograms(to_gray(rgb), cell, bins)
+    return block_tensor(cells, block)
 
 
 def hog_features(rgb, cell=None, block=None, bins=None):
+    """rgb image -> 1-D float32 HOG vector."""
     return hog_blocks(rgb, cell, block, bins).ravel().astype(np.float32)
 
 
 def hog_dim(size, cell=None, block=None, bins=None):
-    cfg = config.load("feature")
-    cell = cell or cfg["HOG_CELL_SIZE"]; block = block or cfg["HOG_BLOCK_SIZE"]
-    bins = bins or cfg["HOG_ORIENTATION_BINS"]
-    nb = size // cell - block + 1
-    return nb * nb * block * block * bins
+    """Length of the HOG vector for a size x size image."""
+    cell, block, bins = _hog_settings(cell, block, bins)
+    n_blocks = size // cell - block + 1
+    return n_blocks * n_blocks * block * block * bins
 
 
 def hog_names(size):
-    cfg = config.load("feature")
-    cell, block, bins = cfg["HOG_CELL_SIZE"], cfg["HOG_BLOCK_SIZE"], cfg["HOG_ORIENTATION_BINS"]
-    nb = size // cell - block + 1
-    names, how = [], []
-    w = 180 / bins
-    for by in range(nb):
-        for bx in range(nb):
+    """Name and short explanation of every number in the HOG vector (same order)."""
+    cell, block, bins = _hog_settings()
+    n_blocks = size // cell - block + 1
+    bin_width = 180 / bins
+    names = []
+    how = []
+    for by in range(n_blocks):
+        for bx in range(n_blocks):
             for cy in range(block):
                 for cx in range(block):
                     for k in range(bins):
                         names.append(f"hog_b{by}_{bx}_c{cy}{cx}_o{k}")
-                        how.append(f"L2-Hys normalised gradient energy at orientation [{k*w:.0f},{(k+1)*w:.0f}) deg in cell ({by+cy},{bx+cx}) of block ({by},{bx}); cell {cell}px, block {block}x{block}")
+                        how.append(f"L2-Hys normalised gradient energy at orientation "
+                                   f"[{k*bin_width:.0f},{(k+1)*bin_width:.0f}) deg in cell "
+                                   f"({by+cy},{bx+cx}) of block ({by},{bx}); "
+                                   f"cell {cell}px, block {block}x{block}")
     return names, how
 
 
 def hog_visual(rgb, cell=None, bins=None):
-    """Picture of the cell histograms: in every cell a line per orientation, with
-    length proportional to the bin value, drawn perpendicular to the gradient (i.e.
-    along the edge). Returns a float image the size of the input."""
-    cfg = config.load("feature")
-    cell = cell or cfg["HOG_CELL_SIZE"]; bins = bins or cfg["HOG_ORIENTATION_BINS"]
+    """Picture of the cell histograms (only for figures, not used as a feature).
+
+    In every cell we draw one short line per orientation bin. The line brightness
+    is the bin value, and the line is drawn perpendicular to the gradient
+    (i.e. along the edge). Returns a float image the size of the input.
+    """
+    cell, _, bins = _hog_settings(cell, None, bins)
     cells = cell_histograms(to_gray(rgb), cell, bins)
-    cells = cells / (cells.max() + 1e-12)
+    cells = cells / (cells.max() + 1e-12)          # scale to 0..1
+
     H, W = rgb.shape[:2]
-    out = np.zeros((H, W))
-    r = cell / 2 - 1
-    t = np.linspace(-r, r, 2 * cell)
+    picture = np.zeros((H, W))
+    half_length = cell / 2 - 1
+    steps_along_line = np.linspace(-half_length, half_length, 2 * cell)
+
     for i in range(cells.shape[0]):
         for j in range(cells.shape[1]):
-            cy, cx = i * cell + cell / 2, j * cell + cell / 2
+            centre_y = i * cell + cell / 2
+            centre_x = j * cell + cell / 2
             for k in range(bins):
-                theta = np.deg2rad((k + 0.5) * 180 / bins + 90)       # edge direction
-                ys = np.clip(np.rint(cy - t * np.sin(theta)).astype(int), 0, H - 1)
-                xs = np.clip(np.rint(cx + t * np.cos(theta)).astype(int), 0, W - 1)
-                out[ys, xs] = np.maximum(out[ys, xs], cells[i, j, k])
-    return out
+                # Bin centre angle + 90 deg = direction of the edge.
+                theta = np.deg2rad((k + 0.5) * 180 / bins + 90)
+                ys = np.clip(np.rint(centre_y - steps_along_line * np.sin(theta)).astype(int), 0, H - 1)
+                xs = np.clip(np.rint(centre_x + steps_along_line * np.cos(theta)).astype(int), 0, W - 1)
+                picture[ys, xs] = np.maximum(picture[ys, xs], cells[i, j, k])
+    return picture
