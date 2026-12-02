@@ -37,11 +37,12 @@ CONTRIB = [
     "Notebook 08 (final results): Tables 1.2 and 1.5, cost analysis, comparison of the methods; demo notebook.",
     "Notebook 05 (BoVW): SIFT bag of visual words (`bovw.py`) and vocabulary-size search, test `test_bovw`; "
     "feature matrices and feature dictionary, test `test_matrices`.",
+    "GLCM texture features from scratch (`glcm.py`): co-occurrence matrices and Haralick statistics, test `test_glcm`. "
     "Notebook 04 (transformer): frozen Swin-T feature extraction (`transformer.py`).",
     "Notebook 02 (preprocessing): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching and "
     "normalisation from scratch (`preprocessing.py`), Table 1.1, test `test_preprocessing`. "
-    "Notebook 03 (handcrafted features): colour, LBP, GLCM, HOG and pooled HOG from scratch (`color_features.py`, `lbp.py`, `glcm.py`, "
-    "`hog.py`, `pooled_hog.py`) and the descriptor parameter search on VAL, tests `test_color`, `test_lbp`, `test_glcm` and `test_hog`. "
+    "Notebook 03 (handcrafted features): colour, LBP, HOG and pooled HOG from scratch (`color_features.py`, `lbp.py`, "
+    "`hog.py`, `pooled_hog.py`) and the descriptor parameter search on VAL, tests `test_color`, `test_lbp` and `test_hog`. "
     "Notebook 06 (mRMR): mRMR feature selection (`feature_selection.py`) and its evaluation, Table 1.4.",
 ]
 TEAM_SIZE = len(TEAM)
