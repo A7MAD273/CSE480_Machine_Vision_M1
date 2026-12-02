@@ -5,6 +5,7 @@
 Ain Shams University · Faculty of Engineering · Mechatronics Engineering Department · Fall 2026
 
 > 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/index.html`](dashboard/index.html). Open it in a browser.
+>
 > 📄 The full report is in [`report/milestone1_report.pdf`](report/milestone1_report.pdf).
 
 ---
