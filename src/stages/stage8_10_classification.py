@@ -25,19 +25,20 @@ from src.reporting.experiment_log import log
 C = 37
 
 
-def standardised(name):
+def standardised(name, save=True):
     Xtr, _, ytr = load_matrix(name, "train")
     Xva, _, yva = load_matrix(name, "val")
     Xte, _, yte = load_matrix(name, "test")
     sc = Standardizer().fit(Xtr)
-    (config.FEATURES_DIR / "scalers").mkdir(exist_ok=True)
-    sc.save(config.FEATURES_DIR / "scalers" / f"{name}_scaler.npz")
+    if save:   # the demo notebook passes save=False so it does not change any file
+        (config.FEATURES_DIR / "scalers").mkdir(exist_ok=True)
+        sc.save(config.FEATURES_DIR / "scalers" / f"{name}_scaler.npz")
     return sc.transform(Xtr), ytr, sc.transform(Xva), yva, sc.transform(Xte), yte, sc
 
 
 def evaluate_set(name, save=True):
     cfg = config.load("experiment")
-    Xtr, ytr, Xva, yva, Xte, yte, sc = standardised(name)
+    Xtr, ytr, Xva, yva, Xte, yte, sc = standardised(name, save)
     res = {"feature_set": name, "feature_count": Xtr.shape[1], "constant_columns": sc.n_constant_}
     # --- 1-NN
     nn = KNN(1, "euclidean").fit(Xtr, ytr)
@@ -76,8 +77,9 @@ def evaluate_set(name, save=True):
         np.save(config.METRICS_DIR / f"cm_{name}_knn_val.npy", confusion_matrix(yva, pk_va, C))
         np.save(config.METRICS_DIR / f"cm_{name}_knn_test.npy", confusion_matrix(yte, pk_te, C))
         np.save(config.METRICS_DIR / f"cm_{name}_1nn_test.npy", confusion_matrix(yte, p_te, C))
-    log("stage10", f"{name}", nn1_val=res["nn1_val_acc"], knn=f"K={best['K']} {best['distance']}",
-        knn_val=res["knn_val_acc"], knn_test=res["knn_test_acc"])
+    if save:
+        log("stage10", f"{name}", nn1_val=res["nn1_val_acc"], knn=f"K={best['K']} {best['distance']}",
+            knn_val=res["knn_val_acc"], knn_test=res["knn_test_acc"])
     return res, grid
 
 
