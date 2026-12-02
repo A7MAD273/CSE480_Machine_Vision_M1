@@ -483,10 +483,10 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | Dataset index and stratified splits (stage 0); feature matrices and feature dictionary with their validator (stages 5–6); 1-NN / K-NN, distances and metrics from scratch (`knn.py`, `distances.py`, `evaluation.py`, stages 8–10); Tables 1.2 and 1.3; report and demo notebook. |
-| Mohamed Ashraf Salem | 23P0377 | Preprocessing from scratch: mean, Gaussian and median filters, histogram equalisation, contrast stretching, normalisation (stage 1); colour statistics and histograms and uniform LBP (`color_features.py`, `lbp.py`) with their tests; Table 1.1 and the preprocessing figures. |
-| Omar Kashef | 23P0298 | GLCM, HOG and pooled HOG from scratch (`glcm.py`, `hog.py`, `pooled_hog.py`) with their tests; descriptor parameter search on VAL (stage 2); cost measurements and Table 1.5 (stage 12). |
-| Tervina Samir | 23P0363 | Frozen Swin-T feature extraction (`transformer.py`, stage 3); SIFT bag of visual words and vocabulary-size search (`bovw.py`, stage 4); mRMR selection and its evaluation, Table 1.4 (stages 7 and 11). |
+| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | HOG and pooled HOG from scratch (`hog.py`, `pooled_hog.py`): gradients, cell histograms and block normalisation; mRMR feature selection; 1-NN and K-NN classifiers from scratch (`knn.py`, `distances.py`, `scaling.py`, `evaluation.py`): Euclidean and cosine distances, standardisation, neighbour voting, accuracy, macro-F1 and confusion matrix; results and comparisons; tests `test_hog`, `test_knn` and `test_distances`; notebooks 06 and 07; Tables 1.2, 1.3 and 1.4 and the confusion matrices. |
+| Mohamed Ashraf Salem | 23P0377 | SIFT bag of visual words (`bovw.py`) and vocabulary-size search; evolution of the feature matrices; explanation of the functions; test `test_bovw`; notebook 05. |
+| Omar Kashef | 23P0298 | Colour and GLCM features (`color_features.py`): mean, std, skewness, kurtosis, histograms and GLCM statistics; frozen Swin-T transformer; cost analysis and conclusion; tests `test_color` and `test_glcm`; notebooks 03 and 04; Table 1.5. |
+| Tervina Samir | 23P0363 | Preprocessing from scratch (`preprocessing.py`): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching and normalisation; uniform LBP (`lbp.py`); feature dictionary; submission checklist; tests `test_preprocessing` and `test_lbp`; notebook 02; Table 1.1. |
 
 </div>
 
