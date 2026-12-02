@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from src import config
-from src.feature_builder import concat_checked, validate_matrix
-from src.scaling import Standardizer
+from src.features.feature_builder import concat_checked, validate_matrix
+from src.classification.scaling import Standardizer
 
 
 def test_concat_adds_columns_and_checks_ids():
@@ -33,9 +33,9 @@ def test_validate_matrix_flags_nan():
 
 @pytest.mark.skipif(not (config.FEATURES_DIR / "feature_dictionary.json").exists(), reason="features not built")
 def test_saved_matrices_and_dictionary_consistent():
-    from src.feature_dictionary import validate
-    from src.feature_builder import load_matrix
-    from src.splitting import load_splits
+    from src.features.feature_dictionary import validate
+    from src.features.feature_builder import load_matrix
+    from src.data.splitting import load_splits
     assert validate() == []
     s = load_splits()
     for split in ("train", "val", "test"):
@@ -45,7 +45,7 @@ def test_saved_matrices_and_dictionary_consistent():
 
 @pytest.mark.skipif(not (config.FEATURES_DIR / "mrmr" / "mrmr20_indices.npy").exists(), reason="mRMR not run")
 def test_mrmr_matrices_are_original_columns():
-    from src.feature_builder import load_matrix
+    from src.features.feature_builder import load_matrix
     idx = np.load(config.FEATURES_DIR / "mrmr" / "mrmr20_indices.npy")
     Xa, _, _ = load_matrix("all", "val"); Xm, _, _ = load_matrix("mrmr20", "val")
     assert Xm.shape == (Xa.shape[0], 20) and np.array_equal(Xa[:, idx], Xm)

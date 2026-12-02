@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.hog import gradients, cell_histograms, l2_hys, hog_features, hog_dim
-from src.pooled_hog import pooled_hog_features
+from src.features.handcrafted.hog import gradients, cell_histograms, l2_hys, hog_features, hog_dim
+from src.features.handcrafted.pooled_hog import pooled_hog_features
 
 
 def test_vertical_edge_gives_horizontal_gradient():

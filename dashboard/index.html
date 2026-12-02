@@ -44,7 +44,7 @@
 <li><b>Frozen Vision Transformer</b>: موديل <span class="en">Swin-Tiny</span> متدرب قبل كده على ImageNet. بنستخدمه زي ما هو (frozen) عشان يطلّع vector من 768 رقم لكل صورة.</li>
 <li><b>Bag of Visual Words</b>: بنطلّع نقط مميزة بـ SIFT، ونجمّعها في "كلمات بصرية" بـ k-means، وكل صورة بتتوصف بـ histogram للكلمات دي.</li>
 </ol>
-<div class="note">كل الأرقام في الصفحة دي بتتقري من ملفات النتايج اللي طلعت من التشغيل الحقيقي (<code>results/</code> و<code>features/</code>) عن طريق <code>python -m src.build_outputs</code>. مفيش ولا رقم مكتوب بالإيد.</div>
+<div class="note">كل الأرقام في الصفحة دي بتتقري من ملفات النتايج اللي طلعت من التشغيل الحقيقي (<code>results/</code> و<code>features/</code>) عن طريق <code>python -m src.reporting.build_outputs</code>. مفيش ولا رقم مكتوب بالإيد.</div>
 <div class="note"><b>قاعدة المصفوفات:</b> الصف (row) = صورة، والعمود (column) = feature. الـ labels في array منفصلة بنفس الترتيب. إضافة feature = إضافة <b>عمود</b>، وإضافة صورة = إضافة <b>صف</b>، والـ feature selection = <b>حذف أعمدة</b>، والـ standardisation = <b>تغيير القيم بس</b>، والـ predictions = <b>vector منفصل</b>.</div>
 </section>
 

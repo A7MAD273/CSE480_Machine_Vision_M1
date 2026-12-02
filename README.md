@@ -59,7 +59,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m src.download_data     :: downloads the dataset (~800 MB, once)
+python -m src.data.download_data     :: downloads the dataset (~800 MB, once)
 python -m pytest -q tests       :: unit tests
 python -m src.main              :: all stages (~30–60 min on a laptop CPU)
 ```
@@ -73,7 +73,7 @@ Run part of the pipeline after the first full run:
 | `python -m src.main --from 8` | Classification onward, reusing the cached features |
 | `python -m src.main --from 12` | Re-measure cost (Table 1.5) on your machine |
 | `python -m src.main --only 13 14` | Regenerate figures, dashboard, and report |
-| `python -m src.report` | Rebuild only the report PDF from the saved results |
+| `python -m src.reporting.report` | Rebuild only the report PDF from the saved results |
 
 > ⚠️ Do not delete or regenerate `data/splits/*.npy`. Every result depends on these fixed splits.
 
@@ -83,7 +83,7 @@ Run part of the pipeline after the first full run:
 |---|---|
 | `config/` | All parameters as JSON. Values chosen on VAL are written here automatically. |
 | `data/` | `dataset_index.csv`, `breeds.json`, fixed `splits/`. Raw images go in `raw/` (not tracked). |
-| `src/` | Source code, one `stageN_*.py` per pipeline stage plus the from-scratch algorithms. |
+| `src/` | Source code, grouped by pipeline part (see the tree below). |
 | `tests/` | pytest tests for the from-scratch algorithms and the feature matrices. |
 | `features/` | Feature matrices (`.npy`) per method and split, labels, image IDs, BoVW vocabularies, mRMR outputs, scalers, and `feature_dictionary.json`. |
 | `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/`. |
@@ -92,6 +92,27 @@ Run part of the pipeline after the first full run:
 | `docs/` | Code explanations, experiment log, parameter justifications, matrix evolution. |
 | `report/` | Milestone 1 report (PDF, HTML, and Markdown source). |
 | `tools/` | Scripts that build the notebooks and convert the report to PDF. |
+
+### Inside `src/`
+
+```
+src/
+├── main.py                 runs every stage in order
+├── config.py               paths and settings shared by everything
+├── data/                   dataset index, download, TRAIN/VAL/TEST splits
+├── preprocessing/          filters, histogram equalisation, normalisation
+├── features/
+│   ├── handcrafted/        colour, LBP, GLCM, HOG, pooled HOG
+│   ├── transformer.py      frozen Swin-T embeddings
+│   ├── bovw.py             SIFT + bag of visual words
+│   ├── feature_builder.py  builds and saves the feature matrices
+│   └── feature_dictionary.py
+├── selection/              mRMR feature selection
+├── classification/         distances, K-NN, standardisation, metrics
+├── stages/                 stage0 ... stage11, one file per pipeline stage
+├── analysis/               cost analysis, VAL/TEST gap
+└── reporting/              figures, report, dashboard, experiment log
+```
 
 ## What is implemented from scratch
 

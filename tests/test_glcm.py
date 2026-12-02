@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.glcm import glcm, glcm_stats, quantize, glcm_features
+from src.features.handcrafted.glcm import glcm, glcm_stats, quantize, glcm_features
 
 
 def test_glcm_small_known_matrix():

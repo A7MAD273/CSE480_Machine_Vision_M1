@@ -1,7 +1,9 @@
 import numpy as np
 import pytest
 
-from src import config, dataset, splitting
+from src import config
+from src.data import dataset
+from src.data import splitting
 
 
 def test_breed_from_name():

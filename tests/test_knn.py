@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.knn import KNN
-from src.evaluation import accuracy, macro_f1, confusion_matrix
+from src.classification.knn import KNN
+from src.classification.evaluation import accuracy, macro_f1, confusion_matrix
 
 
 def test_1nn_on_training_data_is_perfect():

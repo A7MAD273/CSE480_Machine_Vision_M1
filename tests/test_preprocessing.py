@@ -1,6 +1,6 @@
 import numpy as np
 
-from src import preprocessing as pp
+from src.preprocessing import preprocessing as pp
 
 rng = np.random.default_rng(0)
 IMG = rng.integers(0, 256, (32, 32, 3), dtype=np.uint8)

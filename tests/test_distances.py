@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.distances import euclidean, cosine
+from src.classification.distances import euclidean, cosine
 
 rng = np.random.default_rng(0)
 Q, T = rng.normal(size=(5, 7)), rng.normal(size=(9, 7))

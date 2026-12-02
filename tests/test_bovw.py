@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.bovw import encode, vocabulary_sample
+from src.features.bovw import encode, vocabulary_sample
 
 
 def test_encode_histogram():

@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.lbp import uniform_lut, transitions, lbp_codes, lbp_features, lbp_names
+from src.features.handcrafted.lbp import uniform_lut, transitions, lbp_codes, lbp_features, lbp_names
 
 
 def test_uniform_lut_sizes():

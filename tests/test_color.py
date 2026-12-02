@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.color_features import moments, color_features, color_names
+from src.features.handcrafted.color_features import moments, color_features, color_names
 
 
 def test_moments_known_values():

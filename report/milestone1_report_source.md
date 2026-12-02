@@ -511,7 +511,7 @@ Table: Individual contributions
 |---|---|
 | `config/` | all parameters as JSON; values chosen on VAL are written here automatically |
 | `data/` | `dataset_index.csv`, `breeds.json` and the fixed `splits/` (raw images are not tracked) |
-| `src/` | one `stageN_*.py` per pipeline stage plus the from-scratch algorithms |
+| `src/` | code grouped by pipeline part: `data/`, `preprocessing/`, `features/`, `selection/`, `classification/`, `stages/` (one `stageN_*.py` per stage), `analysis/`, `reporting/` |
 | `tests/` | pytest tests for the from-scratch algorithms and the feature matrices |
 | `features/` | feature matrices per method and split, labels, image ids, vocabularies, mRMR outputs, scalers, `feature_dictionary.json` |
 | `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/` |
@@ -523,11 +523,11 @@ Table: Repository structure
 | Command | What it does |
 |---|---|
 | `pip install -r requirements.txt` | install the dependencies |
-| `python -m src.download_data` | download the dataset (about 800 MB, once) |
+| `python -m src.data.download_data` | download the dataset (about 800 MB, once) |
 | `python -m pytest -q tests` | run the unit tests |
 | `python -m src.main` | run all stages (about 30 to 60 minutes on a laptop CPU) |
 | `python -m src.main --only 13 14` | regenerate the figures, the dashboard and this report |
-| `python -m src.report` | rebuild only this report from the saved results |
+| `python -m src.reporting.report` | rebuild only this report from the saved results |
 
 Table: Commands to reproduce the results
 

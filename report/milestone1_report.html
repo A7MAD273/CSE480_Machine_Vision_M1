@@ -1292,7 +1292,7 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 </tr>
 <tr>
 <td style="white-space:nowrap"><code>src/</code></td>
-<td>one <code>stageN_*.py</code> per pipeline stage plus the from-scratch algorithms</td>
+<td>code grouped by pipeline part: <code>data/</code>, <code>preprocessing/</code>, <code>features/</code>, <code>selection/</code>, <code>classification/</code>, <code>stages/</code> (one <code>stageN_*.py</code> per stage), <code>analysis/</code>, <code>reporting/</code></td>
 </tr>
 <tr>
 <td style="white-space:nowrap"><code>tests/</code></td>
@@ -1330,7 +1330,7 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 <td>install the dependencies</td>
 </tr>
 <tr>
-<td><code>python -m src.download_data</code></td>
+<td><code>python -m src.data.download_data</code></td>
 <td>download the dataset (about 800 MB, once)</td>
 </tr>
 <tr>
@@ -1346,7 +1346,7 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 <td>regenerate the figures, the dashboard and this report</td>
 </tr>
 <tr>
-<td style="white-space:nowrap"><code>python -m src.report</code></td>
+<td style="white-space:nowrap"><code>python -m src.reporting.report</code></td>
 <td>rebuild only this report from the saved results</td>
 </tr>
 </tbody>
