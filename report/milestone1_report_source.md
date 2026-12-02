@@ -483,10 +483,10 @@ backbone choice is based on published numbers, not on VAL; and the times were me
 
 | Member | ID | Contribution |
 |---|---|---|
-| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | HOG and pooled HOG from scratch (`hog.py`, `pooled_hog.py`): gradients, cell histograms and block normalisation; 1-NN and K-NN classifiers from scratch (`knn.py`, `distances.py`, `scaling.py`, `evaluation.py`): Euclidean and cosine distances, standardisation, neighbour voting, accuracy and macro-F1; tests `test_hog`, `test_knn` and `test_distances`; notebook 07; Tables 1.2 and 1.3. |
-| Mohamed Ashraf Salem | 23P0377 | SIFT bag of visual words (`bovw.py`) and vocabulary-size search; evolution of the feature matrices; mRMR feature selection; results and comparisons and the confusion matrices; explanation of the functions; test `test_bovw`; notebooks 05 and 06; Table 1.4. |
-| Omar Kashef | 23P0298 | Colour and GLCM features (`color_features.py`): mean, std, skewness, kurtosis, histograms and GLCM statistics; frozen Swin-T transformer; cost analysis and conclusion; tests `test_color` and `test_glcm`; notebooks 03 and 04; Table 1.5. |
-| Tervina Samir | 23P0363 | Preprocessing from scratch (`preprocessing.py`): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching and normalisation; uniform LBP (`lbp.py`); feature dictionary; submission checklist; tests `test_preprocessing` and `test_lbp`; notebook 02; Table 1.1. |
+| Ahmed Khaled Mohamed Abdellfattah | 23P0364 | Notebook 07 (classification): 1-NN and K-NN from scratch (`knn.py`, `distances.py`, `scaling.py`, `evaluation.py`), Euclidean and cosine distances, standardisation, accuracy, macro-F1 and confusion matrices, Table 1.3, tests `test_knn` and `test_distances`. Notebook 08 (final results): Tables 1.2 and 1.5, cost analysis, comparison of the methods; demo notebook. |
+| Mohamed Ashraf Salem | 23P0377 | Notebook 05 (BoVW): SIFT bag of visual words (`bovw.py`) and vocabulary-size search, test `test_bovw`. Notebook 06 (mRMR): mRMR feature selection (`feature_selection.py`) and its evaluation, Table 1.4; feature matrices and feature dictionary, test `test_matrices`. |
+| Omar Kashef | 23P0298 | Notebook 03 (handcrafted features): colour, LBP, GLCM, HOG and pooled HOG from scratch (`color_features.py`, `lbp.py`, `glcm.py`, `hog.py`, `pooled_hog.py`) and the descriptor parameter search on VAL, tests `test_color`, `test_lbp`, `test_glcm` and `test_hog`. Notebook 04 (transformer): frozen Swin-T feature extraction (`transformer.py`). |
+| Tervina Samir | 23P0363 | Notebook 01 (dataset): dataset index and stratified TRAIN/VAL/TEST splits (`dataset.py`, `splitting.py`), test `test_dataset`. Notebook 02 (preprocessing): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching and normalisation from scratch (`preprocessing.py`), Table 1.1, test `test_preprocessing`. |
 
 </div>
 
