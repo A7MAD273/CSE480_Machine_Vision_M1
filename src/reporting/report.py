@@ -31,19 +31,10 @@ TEAM = [("Ahmed Khaled Mohamed Abdellfattah", "23P0364"), ("Mohamed Ashraf Salem
         ("Omar Kashef", "23P0298"), ("Tervina Samir", "23P0363")]
 # what each member implemented and can explain (same order as TEAM)
 CONTRIB = [
-    "Notebook 01 (dataset): dataset index and stratified TRAIN/VAL/TEST splits (`dataset.py`, `splitting.py`), test `test_dataset`. "
-    "Notebook 07 (classification): 1-NN and K-NN from scratch (`knn.py`, `distances.py`, `scaling.py`, `evaluation.py`), Euclidean and cosine "
-    "distances, standardisation, accuracy, macro-F1 and confusion matrices, Table 1.3, tests `test_knn` and `test_distances`. "
-    "Notebook 08 (final results): Tables 1.2 and 1.5, cost analysis, comparison of the methods; demo notebook.",
-    "Notebook 05 (BoVW): SIFT bag of visual words (`bovw.py`) and vocabulary-size search, test `test_bovw`; "
-    "feature matrices and feature dictionary, test `test_matrices`.",
-    "GLCM texture features from scratch (`glcm.py`): co-occurrence matrices and Haralick statistics, test `test_glcm`. "
-    "Notebook 04 (transformer): frozen Swin-T feature extraction (`transformer.py`).",
-    "Notebook 02 (preprocessing): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching and "
-    "normalisation from scratch (`preprocessing.py`), Table 1.1, test `test_preprocessing`. "
-    "Notebook 03 (handcrafted features): colour, LBP, HOG and pooled HOG from scratch (`color_features.py`, `lbp.py`, "
-    "`hog.py`, `pooled_hog.py`) and the descriptor parameter search on VAL, tests `test_color`, `test_lbp` and `test_hog`. "
-    "Notebook 06 (mRMR): mRMR feature selection (`feature_selection.py`) and its evaluation, Table 1.4.",
+    "Dataset and splits; 1-NN and K-NN with Euclidean and cosine distances, standardisation, accuracy, macro-F1 and confusion matrices; final results and cost. Notebooks: `notebooks/01_dataset_exploration.ipynb`, `notebooks/07_classification.ipynb`, `notebooks/08_final_results.ipynb`, `notebooks/demo_reproduce_table_1_3.ipynb`. Code: `src/data/dataset.py`, `src/data/splitting.py`, `src/data/download_data.py`, `src/classification/knn.py`, `src/classification/distances.py`, `src/classification/scaling.py`, `src/classification/evaluation.py`, `src/analysis/cost_analysis.py`, `src/analysis/analysis_val_test_gap.py`, `src/stages/stage0_data.py`, `src/stages/stage8_10_classification.py`, `src/main.py`, `src/config.py`. Tests: `tests/test_dataset.py`, `tests/test_knn.py`, `tests/test_distances.py`. Tables 1.2, 1.3 and 1.5.",
+    "SIFT bag of visual words and vocabulary-size search; feature matrices and feature dictionary. Notebooks: `notebooks/05_bovw.ipynb`. Code: `src/features/bovw.py`, `src/features/feature_builder.py`, `src/features/feature_dictionary.py`, `src/stages/stage4_bovw.py`, `src/stages/stage5_6_matrices.py`. Tests: `tests/test_bovw.py`, `tests/test_matrices.py`.",
+    "GLCM texture features; frozen Swin-T feature extraction. Notebooks: `notebooks/04_transformer.ipynb`. Code: `src/features/handcrafted/glcm.py`, `src/features/transformer.py`, `src/stages/stage3_transformer.py`. Tests: `tests/test_glcm.py`.",
+    "Preprocessing from scratch; colour, LBP, HOG and pooled HOG descriptors and their parameter search on VAL; mRMR feature selection. Notebooks: `notebooks/02_preprocessing.ipynb`, `notebooks/03_handcrafted_features.ipynb`, `notebooks/06_mrmr.ipynb`. Code: `src/preprocessing/preprocessing.py`, `src/features/handcrafted/color_features.py`, `src/features/handcrafted/lbp.py`, `src/features/handcrafted/hog.py`, `src/features/handcrafted/pooled_hog.py`, `src/selection/feature_selection.py`, `src/stages/stage1_preprocessing.py`, `src/stages/stage2_handcrafted.py`, `src/stages/stage7_mrmr.py`, `src/stages/stage11_mrmr_eval.py`. Tests: `tests/test_preprocessing.py`, `tests/test_color.py`, `tests/test_lbp.py`, `tests/test_hog.py`. Tables 1.1 and 1.4.",
 ]
 TEAM_SIZE = len(TEAM)
 
