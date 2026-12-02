@@ -31,12 +31,11 @@ TEAM = [("Ahmed Khaled Mohamed Abdellfattah", "23P0364"), ("Mohamed Ashraf Salem
         ("Omar Kashef", "23P0298"), ("Tervina Samir", "23P0363")]
 # what each member implemented and can explain (same order as TEAM)
 CONTRIB = [
-    "HOG and pooled HOG from scratch (`hog.py`, `pooled_hog.py`): gradients, cell histograms and block normalisation; mRMR feature selection; "
+    "HOG and pooled HOG from scratch (`hog.py`, `pooled_hog.py`): gradients, cell histograms and block normalisation; "
     "1-NN and K-NN classifiers from scratch (`knn.py`, `distances.py`, `scaling.py`, `evaluation.py`): Euclidean and cosine distances, "
-    "standardisation, neighbour voting, accuracy, macro-F1 and confusion matrix; results and comparisons; tests `test_hog`, `test_knn` and "
-    "`test_distances`; notebooks 06 and 07; Tables 1.2, 1.3 and 1.4 and the confusion matrices.",
-    "SIFT bag of visual words (`bovw.py`) and vocabulary-size search; evolution of the feature matrices; explanation of the functions; "
-    "test `test_bovw`; notebook 05.",
+    "standardisation, neighbour voting, accuracy and macro-F1; tests `test_hog`, `test_knn` and `test_distances`; notebook 07; Tables 1.2 and 1.3.",
+    "SIFT bag of visual words (`bovw.py`) and vocabulary-size search; evolution of the feature matrices; mRMR feature selection; "
+    "results and comparisons and the confusion matrices; explanation of the functions; test `test_bovw`; notebooks 05 and 06; Table 1.4.",
     "Colour and GLCM features (`color_features.py`): mean, std, skewness, kurtosis, histograms and GLCM statistics; frozen Swin-T transformer; "
     "cost analysis and conclusion; tests `test_color` and `test_glcm`; notebooks 03 and 04; Table 1.5.",
     "Preprocessing from scratch (`preprocessing.py`): convolution, mean, Gaussian and median filters, histogram equalisation, contrast stretching "
