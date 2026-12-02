@@ -25,7 +25,7 @@ NB = {
  ],
  "02_preprocessing": [
   ("md", "# 02 — Preprocessing\nAll operations are written from scratch in `src/preprocessing/preprocessing.py`. Here we apply them to one image, then show Table 1.1 (produced by `src/stages/stage1_preprocessing.py`)."),
-  ("code", "from src import preprocessing as pp\nimg = np.load('data/cache/images_128.npy', mmap_mode='r')[0]\nfor name, f in [('mean', pp.mean_filter), ('gaussian', pp.gaussian_filter), ('median', pp.median_filter), ('hist_eq', pp.hist_equalize), ('stretch', pp.contrast_stretch), ('norm', pp.intensity_normalize)]:\n    out = f(np.asarray(img)); print(f'{name:9s} mean {out.mean():6.1f}  std {out.std():5.1f}')"),
+  ("code", "from src.preprocessing import preprocessing as pp\nimg = np.load('data/cache/images_128.npy', mmap_mode='r')[0]\nfor name, f in [('mean', pp.mean_filter), ('gaussian', pp.gaussian_filter), ('median', pp.median_filter), ('hist_eq', pp.hist_equalize), ('stretch', pp.contrast_stretch), ('norm', pp.intensity_normalize)]:\n    out = f(np.asarray(img)); print(f'{name:9s} mean {out.mean():6.1f}  std {out.std():5.1f}')"),
   ("code", "pd.read_csv('results/tables/table_1_1_preprocessing.csv').iloc[:, :7]"),
   ("code", "print(json.load(open('config/preprocessing_config.json'))['SELECTED'])\ndisplay(Image('results/figures/fig2_preprocessing_val_accuracy.png'))"),
  ],
