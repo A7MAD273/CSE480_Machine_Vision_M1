@@ -43,48 +43,48 @@ def matrix_nodes():
                       "prev": prev, "next": nxt, "row_meaning": row_meaning, "col_meaning": col_meaning,
                       "sample": sample, "shapes": shapes, "file": file})
 
-    add("dataset", "Dataset index", 7349, 8, "قراءة annotations/trainval.txt و test.txt", "new",
-        "-", "splits", "صورة", "image_id, name, label, breed, species, official split, ...", file="data/dataset_index.csv")
-    add("splits", "Split index files", None, 1, "stratified split للـ trainval (80/20) + الـ test الرسمي", "new",
+    add("dataset", "Dataset index", 7349, 8, "read annotations/trainval.txt and test.txt", "new",
+        "-", "splits", "image", "image_id, name, label, breed, species, official split, ...", file="data/dataset_index.csv")
+    add("splits", "Split index files", None, 1, "stratified split of trainval (80/20) + the official test set", "new",
         "dataset", "preprocessing", "image_id", "-", shapes={s: [n[s]] for s in n}, file="data/splits/*_indices.npy")
     add("prep", f"Preprocessed images ({sel['description']})", 7349, f"{sel['resize']}x{sel['resize']}x3",
-        "resize ثم filter/contrast/normalisation حسب الاختيار", "values", "splits",
-        "color, lbp, glcm, hog, pooled_hog", "صورة", "بكسلات (مش features لسه)")
+        "resize, then the chosen filter/contrast/normalisation", "values", "splits",
+        "color, lbp, glcm, hog, pooled_hog", "image", "pixels (not features yet)")
     for fam, title in [("color", "X_COLOR"), ("lbp", "X_LBP"), ("glcm", "X_GLCM"), ("hog", "X_HOG"), ("pooled_hog", "X_POOLED_HOG")]:
         X, _, _ = load_matrix(fam, "val")
-        add(fam, title, None, X.shape[1], f"descriptor {fam} على كل صورة", "new", "prep", "handcrafted", "صورة", f"features الـ {fam}",
+        add(fam, title, None, X.shape[1], f"{fam} descriptor on every image", "new", "prep", "handcrafted", "image", f"the {fam} features",
             sample=_sample(X), shapes={s: [n[s], X.shape[1]] for s in n}, file=f"features/handcrafted/{fam}_<split>_X.npy")
     X, _, _ = load_matrix("handcrafted", "val")
-    add("handcrafted", "X_HANDCRAFTED", None, X.shape[1], "horizontal concatenation للخمس matrices", "add_cols",
-        "color + lbp + glcm + hog + pooled_hog", "all", "صورة", "كل الـ handcrafted features", sample=_sample(X),
+    add("handcrafted", "X_HANDCRAFTED", None, X.shape[1], "horizontal concatenation of the five matrices", "add_cols",
+        "color + lbp + glcm + hog + pooled_hog", "all", "image", "all handcrafted features", sample=_sample(X),
         shapes={s: [n[s], X.shape[1]] for s in n}, file="features/handcrafted/handcrafted_<split>_X.npy")
     X, _, _ = load_matrix("transformer", "val")
     add("transformer", "X_TRANSFORMER", None, X.shape[1], "Swin-T frozen (224x224 + ImageNet norm)", "new", "splits", "all",
-        "صورة", "768 embedding channel", sample=_sample(X), shapes={s: [n[s], X.shape[1]] for s in n},
+        "image", "768 embedding channel", sample=_sample(X), shapes={s: [n[s], X.shape[1]] for s in n},
         file="features/transformer/transformer_<split>_X.npy")
-    add("sift", "SIFT descriptor matrix", bmeta["descriptor_matrix_shape"][0], 128, "OpenCV SIFT على 224x224 grey", "new",
-        "splits", "vocab", "keypoint (مش صورة!)", "128 قيمة لكل keypoint (4x4 cells x 8 orientations)", file="data/cache/sift_descriptors.npy")
+    add("sift", "SIFT descriptor matrix", bmeta["descriptor_matrix_shape"][0], 128, "OpenCV SIFT on 224x224 grey", "new",
+        "splits", "vocab", "keypoint (not an image!)", "128 values per keypoint (4x4 cells x 8 orientations)", file="data/cache/sift_descriptors.npy")
     V = config.load("bovw")["VOCABULARY_SIZE"]
     vocab = np.load(F / "vocabularies" / "vocabulary_final.npy")
-    add("vocab", "Visual vocabulary", V, 128, f"k-means على {bmeta['vocab_sample_shape'][0]:,} descriptor من TRAIN بس", "new",
-        "sift", "bovw", "visual word (centroid)", "128 قيمة الـ centroid", sample=_sample(vocab), file="features/vocabularies/vocabulary_final.npy")
+    add("vocab", "Visual vocabulary", V, 128, f"k-means on {bmeta['vocab_sample_shape'][0]:,} descriptors from TRAIN only", "new",
+        "sift", "bovw", "visual word (centroid)", "128 values of the centroid", sample=_sample(vocab), file="features/vocabularies/vocabulary_final.npy")
     X, _, _ = load_matrix("bovw", "val")
-    add("bovw", "X_BOVW", None, X.shape[1], "كل descriptor -> أقرب word، histogram، L1", "new", "sift + vocab", "all",
-        "صورة", "نسبة الـ keypoints لكل visual word", sample=_sample(X), shapes={s: [n[s], X.shape[1]] for s in n},
+    add("bovw", "X_BOVW", None, X.shape[1], "each descriptor -> nearest word, histogram, L1", "new", "sift + vocab", "all",
+        "image", "fraction of keypoints for each visual word", sample=_sample(X), shapes={s: [n[s], X.shape[1]] for s in n},
         file="features/bovw/bovw_<split>_X.npy")
     X, _, _ = load_matrix("all", "val")
     add("all", "X_ALL", None, X.shape[1], "horizontal concatenation: handcrafted | transformer | bovw", "add_cols",
-        "handcrafted + transformer + bovw", "mrmr, standardisation", "صورة", "كل الـ features", sample=_sample(X),
+        "handcrafted + transformer + bovw", "mrmr, standardisation", "image", "all features", sample=_sample(X),
         shapes={s: [n[s], X.shape[1]] for s in n}, file="features/all/all_<split>_X.npy")
     for k in config.load("experiment")["MRMR_K_VALUES"]:
         X, _, _ = load_matrix(f"mrmr{k}", "val")
-        add(f"mrmr{k}", f"X_MRMR_{k}", None, k, f"mRMR (fit على TRAIN) بيختار {k} عمود من ALL", "remove_cols", "all",
-            "standardisation", "صورة", f"{k} عمود أصلي من ALL", sample=_sample(X), shapes={s: [n[s], k] for s in n},
+        add(f"mrmr{k}", f"X_MRMR_{k}", None, k, f"mRMR (fitted on TRAIN) selects {k} columns of ALL", "remove_cols", "all",
+            "standardisation", "image", f"{k} original columns of ALL", sample=_sample(X), shapes={s: [n[s], k] for s in n},
             file=f"features/mrmr/mrmr{k}_<split>_X.npy")
-    add("std", "Z (standardised copy)", None, "نفس عدد أعمدة الـ input", "z = (x - mean_TRAIN)/std_TRAIN", "values",
-        "أي feature set", "1-NN / K-NN", "صورة", "نفس الـ features بقيم standardised", file="features/scalers/*_scaler.npz")
-    add("pred", "Prediction vectors", None, 1, "1-NN / K-NN على VAL و TEST", "new_vector", "std", "metrics",
-        "صورة", "breed المتوقع (0..36)", shapes={"val": [n["val"]], "test": [n["test"]]}, file="results/predictions/*.npy")
+    add("std", "Z (standardised copy)", None, "same number of columns as the input", "z = (x - mean_TRAIN)/std_TRAIN", "values",
+        "any feature set", "1-NN / K-NN", "image", "the same features with standardised values", file="features/scalers/*_scaler.npz")
+    add("pred", "Prediction vectors", None, 1, "1-NN / K-NN on VAL and TEST", "new_vector", "std", "metrics",
+        "image", "predicted breed (0..36)", shapes={"val": [n["val"]], "test": [n["test"]]}, file="results/predictions/*.npy")
     return nodes
 
 
@@ -198,9 +198,9 @@ def build_docs(data):
         lines.append(f"| {r['time']} | {r['stage']} | {r['what']} | {vals} |")
     (D / "experiment_log.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     # matrix evolution
-    eff = {"new": "matrix جديدة مستقلة", "add_cols": "إضافة أعمدة", "remove_cols": "حذف أعمدة", "values": "تغيير القيم بس",
-           "new_vector": "vector جديد منفصل"}
-    lines = ["# Matrix evolution (الأبعاد الحقيقية من الملفات)", "",
+    eff = {"new": "new separate matrix", "add_cols": "adds columns", "remove_cols": "removes columns", "values": "changes values only",
+           "new_vector": "new separate vector"}
+    lines = ["# Matrix evolution (real shapes read from the files)", "",
              "Rows = images, columns = features. Labels are separate arrays in `features/labels/`.", "",
              "| # | Matrix | TRAIN | VAL | TEST | Operation | Effect | From | To |", "|---|---|---|---|---|---|---|---|---|"]
     for i, n in enumerate(data["nodes"]):
