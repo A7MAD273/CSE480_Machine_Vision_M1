@@ -6,7 +6,7 @@ Ain Shams University · Faculty of Engineering · Mechatronics Engineering Depar
 
 > 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/index.html`](dashboard/index.html). Open it in a browser.
 >
-> 📄 The full report is in [`report/milestone1_report.pdf`](report/milestone1_report.pdf).
+> 📄 Reports: [`report/milestone1_report.pdf`](report/milestone1_report.pdf) and [`report/milestone2_report.pdf`](report/milestone2_report.pdf).
 
 ---
 
@@ -120,7 +120,7 @@ Run part of the pipeline after the first full run:
 | `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo. `milestone2/`: one notebook per team member. |
 | `dashboard/` | Interactive explanation of the project (Arabic); `milestone2.html` explains Milestone 2. |
 | `docs/` | Code explanations, experiment log, parameter justifications, matrix evolution. |
-| `report/` | Milestone 1 report (PDF, HTML, and Markdown source). |
+| `report/` | Milestone 1 and Milestone 2 reports (PDF, HTML, and Markdown source). |
 | `tools/` | Scripts that build the notebooks and convert the report to PDF. |
 
 ### Inside `src/`

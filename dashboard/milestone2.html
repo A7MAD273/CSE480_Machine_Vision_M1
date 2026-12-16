@@ -40,10 +40,10 @@ nav a{display:inline-block;margin:3px 6px}
 <p>قسمنا Milestone 2 لـ 12 خطوة، كل خطوة ملف مترقم في <code>src/milestone2/</code>. كل عضو عنده 3 ملفات ورا بعض ونوتبوك واحد في <code>notebooks/milestone2/</code> بيشغلهم.</p>
 <table>
 <tr><th>العضو</th><th>النوتبوك</th><th>الملفات</th><th>الجزء</th></tr>
-<tr><td>Member 1</td><td><code>member1_data_training_loop_cnn.ipynb</code></td><td>step01, step02, step03</td><td>تجهيز الداتا، الـ training loop المشترك، EfficientNet-B0 (الـ CNN)</td></tr>
-<tr><td>Member 2</td><td><code>member2_transformer_convnext_comparison.ipynb</code></td><td>step04, step05, step06</td><td>Swin-Tiny (الـ transformer)، ConvNeXt-Tiny (اختيارنا)، المقارنة Table 2.1</td></tr>
-<tr><td>Member 3</td><td><code>member3_tuning_semantic_segmentation.ipynb</code></td><td>step07, step08, step09</td><td>الـ random search، الموديل النهائي Table 2.4، الـ semantic segmentation Table 2.2</td></tr>
-<tr><td>Member 4</td><td><code>member4_instance_segmentation_cost.ipynb</code></td><td>step10, step11, step12</td><td>Mask R-CNN Table 2.3، مقارنة الـ segmentation، الدقة قصاد التكلفة والـ diagrams</td></tr>
+<tr><td>Member 1: Ahmed Khaled</td><td><code>member1_data_training_loop_cnn.ipynb</code></td><td>step01, step02, step03</td><td>تجهيز الداتا، الـ training loop المشترك، EfficientNet-B0 (الـ CNN)</td></tr>
+<tr><td>Member 2: Omar Kashef</td><td><code>member2_transformer_convnext_comparison.ipynb</code></td><td>step04, step05, step06</td><td>Swin-Tiny (الـ transformer)، ConvNeXt-Tiny (اختيارنا)، المقارنة Table 2.1</td></tr>
+<tr><td>Member 3: Tervina Samir</td><td><code>member3_tuning_semantic_segmentation.ipynb</code></td><td>step07, step08, step09</td><td>الـ random search، الموديل النهائي Table 2.4، الـ semantic segmentation Table 2.2</td></tr>
+<tr><td>Member 4: Mohamed Ashraf</td><td><code>member4_instance_segmentation_cost.ipynb</code></td><td>step10, step11, step12</td><td>Mask R-CNN Table 2.3، مقارنة الـ segmentation، الدقة قصاد التكلفة والـ diagrams</td></tr>
 </table>
 <p>كل نوتبوك فيه سطر <code>RETRAIN = False</code>. وهو False النوتبوك بيقرا النتايج المحفوظة ويعرضها في ثواني. لو خليناه True بيدرب من الأول (ساعات على CPU).</p>
 <p>تشغيل النوتبوك: نفتحه في VS Code ونضغط Run All. أول خلية بتلاقي فولدر المشروع لوحدها.</p>
@@ -345,6 +345,7 @@ nav a{display:inline-block;margin:3px 6px}
   </tbody>
 </table>
 <img src="../results/figures/milestone2/fig10_val_accuracy_vs_hyperparameters.png" alt="fig10_val_accuracy_vs_hyperparameters.png">
+<img src="../results/figures/milestone2/fig10b_tuned_curve.png" alt="fig10b_tuned_curve.png">
 <img src="../results/figures/milestone2/fig11_tuned_predictions.png" alt="fig11_tuned_predictions.png">
 
 <h3>Step 09 — الـ semantic segmentation (Table 2.2) (Member 3)</h3>
@@ -1091,6 +1092,18 @@ Run:  python -m src.milestone2.step08_final_tuned_model
 <tr><td><pre>    fig.tight_layout()</pre></td><td>نظبط المسافات.</td></tr>
 <tr><td><pre>    fig.savefig(FIG_DIR / &quot;fig10_val_accuracy_vs_hyperparameters.png&quot;, dpi=110)</pre></td><td>نحفظ.</td></tr>
 <tr><td><pre>    plt.close(fig)</pre></td><td>نقفل الشكل عشان الرام.</td></tr>
+<tr><td><pre>def plot_final_curve(final):</pre></td><td>رسمة الـ training/validation curve للموديل المظبوط (الـ spec طالب curves لكل موديل).</td></tr>
+<tr><td><pre>    &quot;&quot;&quot;Training and validation curve of the tuned network (full budget).&quot;&quot;&quot;</pre></td><td>docstring: نص بين علامات تنصيص تلاتية بيشرح الملف أو الدالة بالإنجليزي. بايثون مابتنفذوش، هو للقارئ بس.</td></tr>
+<tr><td><pre>    h = final[&quot;history&quot;]</pre></td><td>تاريخ التدريب المحفوظ.</td></tr>
+<tr><td><pre>    epochs = range(1, len(h[&quot;val_acc&quot;]) + 1)</pre></td><td>أرقام الـ epochs.</td></tr>
+<tr><td><pre>    fig, ax = plt.subplots(figsize=(6, 4))</pre></td><td>رسمة واحدة.</td></tr>
+<tr><td><pre>    ax.plot(epochs, h[&quot;train_acc&quot;], &quot;--&quot;, label=&quot;TRAIN accuracy&quot;)</pre></td><td>TRAIN accuracy خط متقطع.</td></tr>
+<tr><td><pre>    ax.plot(epochs, h[&quot;val_acc&quot;], &quot;-o&quot;, label=&quot;VAL accuracy&quot;)</pre></td><td>VAL accuracy بنقط.</td></tr>
+<tr><td><pre>    ax.set_xlabel(&quot;epoch&quot;); ax.set_ylabel(&quot;accuracy&quot;); ax.grid(alpha=0.3); ax.legend()</pre></td><td>المحاور والمفتاح.</td></tr>
+<tr><td><pre>    ax.set_title(f&quot;Tuned {final[&#x27;model&#x27;]} (trial {final[&#x27;chosen_trial&#x27;]} setting)&quot;)</pre></td><td>العنوان فيه اسم الشبكة ورقم الـ trial.</td></tr>
+<tr><td><pre>    fig.tight_layout()</pre></td><td>نظبط المسافات.</td></tr>
+<tr><td><pre>    fig.savefig(FIG_DIR / &quot;fig10b_tuned_curve.png&quot;, dpi=110)</pre></td><td>نحفظ.</td></tr>
+<tr><td><pre>    plt.close(fig)</pre></td><td>نقفل الشكل عشان الرام.</td></tr>
 <tr><td><pre>def plot_predictions(n=8):</pre></td><td>رسمة 8 صور TEST مع السلالة الحقيقية والمتوقعة (predictions next to ground truth).</td></tr>
 <tr><td><pre>    &quot;&quot;&quot;TEST images with the true breed and the breed predicted by the tuned network.&quot;&quot;&quot;</pre></td><td>docstring: نص بين علامات تنصيص تلاتية بيشرح الملف أو الدالة بالإنجليزي. بايثون مابتنفذوش، هو للقارئ بس.</td></tr>
 <tr><td><pre>    df = load_index()</pre></td><td>جدول الداتا.</td></tr>
@@ -1111,6 +1124,7 @@ Run:  python -m src.milestone2.step08_final_tuned_model
 <tr><td><pre>    final = json.load(open(FINAL_FILE)) if FINAL_FILE.exists() and not retrain else train_final()</pre></td><td>لو النتيجة محفوظة نقراها، غير كده ندرب.</td></tr>
 <tr><td><pre>    table = write_table(final)</pre></td><td>نكتب الجدول.</td></tr>
 <tr><td><pre>    plot_hyperparameters()</pre></td><td>نرسم.</td></tr>
+<tr><td><pre>    plot_final_curve(final)</pre></td><td>نرسم الـ curve.</td></tr>
 <tr><td><pre>    if (M2_DIR / &quot;tuned_test_predictions.npy&quot;).exists() and IMAGES_FILE.exists():</pre></td><td>لو التوقعات والصور موجودين...</td></tr>
 <tr><td><pre>        plot_predictions()</pre></td><td>...نرسم الأمثلة.</td></tr>
 <tr><td><pre>    print(f&quot;tuned {final[&#x27;model&#x27;]}: VAL acc {final[&#x27;val_acc&#x27;]:.3f}  TEST acc {final[&#x27;test_acc&#x27;]:.3f}  TEST F1 {final[&#x27;test_f1&#x27;]:.3f}&quot;)</pre></td><td>نطبع النتيجة النهائية.</td></tr>

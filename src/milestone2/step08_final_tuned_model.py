@@ -81,6 +81,20 @@ def plot_hyperparameters():
     plt.close(fig)
 
 
+def plot_final_curve(final):
+    """Training and validation curve of the tuned network (full budget)."""
+    h = final["history"]
+    epochs = range(1, len(h["val_acc"]) + 1)
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(epochs, h["train_acc"], "--", label="TRAIN accuracy")
+    ax.plot(epochs, h["val_acc"], "-o", label="VAL accuracy")
+    ax.set_xlabel("epoch"); ax.set_ylabel("accuracy"); ax.grid(alpha=0.3); ax.legend()
+    ax.set_title(f"Tuned {final['model']} (trial {final['chosen_trial']} setting)")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig10b_tuned_curve.png", dpi=110)
+    plt.close(fig)
+
+
 def plot_predictions(n=8):
     """TEST images with the true breed and the breed predicted by the tuned network."""
     df = load_index()
@@ -103,6 +117,7 @@ def main(retrain=False):
     final = json.load(open(FINAL_FILE)) if FINAL_FILE.exists() and not retrain else train_final()
     table = write_table(final)
     plot_hyperparameters()
+    plot_final_curve(final)
     if (M2_DIR / "tuned_test_predictions.npy").exists() and IMAGES_FILE.exists():
         plot_predictions()
     print(f"tuned {final['model']}: VAL acc {final['val_acc']:.3f}  TEST acc {final['test_acc']:.3f}  TEST F1 {final['test_f1']:.3f}")
