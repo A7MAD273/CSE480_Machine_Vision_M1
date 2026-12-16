@@ -26,9 +26,12 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 
 IMAGES_FILE = config.CACHE_DIR / "m2_images_256.npy"
 MASKS_FILE = config.CACHE_DIR / "m2_masks_256.npy"
-M2_DIR = config.RESULTS_DIR / "milestone2"          # every Milestone 2 output goes here
+M2_DIR = config.ROOT / "results" / "milestone2"     # every Milestone 2 output goes here
+M2_TABLES = M2_DIR / "tables"                       # Tables 2.1 - 2.5 (CSV)
+M2_FIGURES = M2_DIR / "figures"                     # Milestone 2 figures (PNG)
 WEIGHTS_DIR = config.DATA_DIR / "weights"            # trained weights (large, not committed)
-M2_DIR.mkdir(parents=True, exist_ok=True)
+M2_TABLES.mkdir(parents=True, exist_ok=True)
+M2_FIGURES.mkdir(parents=True, exist_ok=True)
 WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
 
 N_CLASSES = 37

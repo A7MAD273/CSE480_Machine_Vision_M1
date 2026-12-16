@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from src import config
-from src.milestone2.step01_prepare_data import M2_DIR
+from src.milestone2.step01_prepare_data import M2_DIR, M2_TABLES
 from src.milestone2.step06_compare_classifiers import FIG_DIR
 from src.milestone2.step09_semantic_segmentation import SEG_DIR
 from src.milestone2.step10_instance_segmentation import INST_DIR
@@ -70,7 +70,7 @@ def m1_points():
 
 
 def m2_points():
-    t21 = pd.read_csv(config.TABLES_DIR / "table_2_1_classifiers.csv")
+    t21 = pd.read_csv(M2_TABLES / "table_2_1_classifiers.csv")
     rows = [{"milestone": "M2", "configuration": r["model"], "test_acc": r["test_acc"],
              "ms_per_image": r["inference_ms_per_image"]} for _, r in t21.iterrows() if not r["model"].startswith("M1")]
     final = json.load(open(M2_DIR / "tuned_final.json"))
@@ -115,7 +115,7 @@ def summary():
     sem = json.load(open(SEG_DIR / "semantic_results.json"))
     inst = json.load(open(INST_DIR / "instance_results.json"))
     final = json.load(open(M2_DIR / "tuned_final.json"))
-    t21 = pd.read_csv(config.TABLES_DIR / "table_2_1_classifiers.csv")
+    t21 = pd.read_csv(M2_TABLES / "table_2_1_classifiers.csv")
     return {"best_untuned": t21.loc[t21["val_acc"].idxmax(), "model"],
             "tuned_test_acc": final["test_acc"], "tuned_test_f1": final["test_f1"],
             "semantic_test_mean_iou": sem["test"]["mean_iou"], "semantic_test_pixel_acc": sem["test"]["pixel_acc"],
@@ -124,7 +124,7 @@ def summary():
 
 def main():
     table = pd.DataFrame(m1_points() + m2_points())
-    table.to_csv(config.TABLES_DIR / "table_2_5_accuracy_vs_cost.csv", index=False)
+    table.to_csv(M2_TABLES / "table_2_5_accuracy_vs_cost.csv", index=False)
     plot_accuracy_vs_cost(table)
     plot_diagrams()
     s = summary()

@@ -24,7 +24,7 @@ from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from torchvision.models.detection.mask_rcnn import MaskRCNNPredictor
 
 from src import config
-from src.milestone2.step01_prepare_data import M2_DIR, SEED, WEIGHTS_DIR, load_cache, split_ids
+from src.milestone2.step01_prepare_data import M2_DIR, M2_TABLES, SEED, WEIGHTS_DIR, load_cache, split_ids
 
 torch.set_num_threads(4)
 
@@ -176,7 +176,7 @@ def main(retrain=False):
     for split, r in [("VAL (chosen)", val), ("TEST (chosen)", test)]:
         rows.append({"setting": f"lr={hist['lr']}, epoch {hist['best_epoch']}", "split": split, **r,
                      "train_s": result["train_seconds"]})
-    pd.DataFrame(rows).to_csv(config.TABLES_DIR / "table_2_3_instance_segmentation.csv", index=False)
+    pd.DataFrame(rows).to_csv(M2_TABLES / "table_2_3_instance_segmentation.csv", index=False)
     print("TEST:", test)
     return result
 

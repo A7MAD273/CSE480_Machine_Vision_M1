@@ -1,7 +1,7 @@
 """STEP 06 - Table 2.1: compare the three fine-tuned networks with the best Milestone 1 K-NN.
 
-Reads the results of steps 03-05 and of Milestone 1 (results/tables/table_1_2 and table_1_5),
-writes results/tables/table_2_1_classifiers.csv and draws:
+Reads the results of steps 03-05 and of Milestone 1 (results/milestone1/tables/table_1_2 and table_1_5),
+writes results/milestone2/tables/table_2_1_classifiers.csv and draws:
   * training / validation curves of every network,
   * the TEST confusion matrix of every network.
 
@@ -14,13 +14,13 @@ import numpy as np
 import pandas as pd
 
 from src import config
+from src.milestone2.step01_prepare_data import M2_FIGURES, M2_TABLES
 from src.milestone2.step02_training_loop import CLS_DIR, load_result
 
 MODELS = {"efficientnet_b0": "EfficientNet-B0 (CNN)",
           "swin_t": "Swin-Tiny (transformer)",
           "convnext_tiny": "ConvNeXt-Tiny (our choice)"}
-FIG_DIR = config.FIGURES_DIR / "milestone2"
-FIG_DIR.mkdir(parents=True, exist_ok=True)
+FIG_DIR = M2_FIGURES
 
 
 def best_knn_row():
@@ -51,7 +51,7 @@ def build_table():
                      "chosen_lr": r["chosen_settings"]["lr"], "trials": len(r["trials"])})
     rows.append(best_knn_row())
     table = pd.DataFrame(rows)
-    table.to_csv(config.TABLES_DIR / "table_2_1_classifiers.csv", index=False)
+    table.to_csv(M2_TABLES / "table_2_1_classifiers.csv", index=False)
     return table
 
 

@@ -5,7 +5,7 @@ Fair comparison: Mask R-CNN predicts the whole animal (pet + border merged), so 
 we compare the predicted silhouette "pet + border" against the true silhouette "pet + border".
 We also report the semantic model's strict pet-class IoU (pet pixels only) from step 09.
 
-Outputs: results/tables/table_2_3b_pet_iou_comparison.csv and figures 12-13.
+Outputs: results/milestone2/tables/table_2_3b_pet_iou_comparison.csv and figures 12-13.
 
 Run:  python -m src.milestone2.step11_compare_segmentation
 """
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from src import config
-from src.milestone2.step01_prepare_data import IMAGES_FILE, MASKS_FILE, split_ids
+from src.milestone2.step01_prepare_data import IMAGES_FILE, M2_TABLES, MASKS_FILE, split_ids
 from src.milestone2.step06_compare_classifiers import FIG_DIR
 from src.milestone2.step09_semantic_segmentation import PRED_FILE as SEM_FILE, SEG_DIR
 from src.milestone2.step10_instance_segmentation import PRED_FILE as INST_FILE, INST_DIR
@@ -57,7 +57,7 @@ def compare():
     ])
     table["images_where_better"] = [(per_image[:, 0] > per_image[:, 1]).sum(),
                                     (per_image[:, 1] > per_image[:, 0]).sum()]
-    table.to_csv(config.TABLES_DIR / "table_2_3b_pet_iou_comparison.csv", index=False)
+    table.to_csv(M2_TABLES / "table_2_3b_pet_iou_comparison.csv", index=False)
     return table, per_image
 
 
@@ -107,7 +107,7 @@ def plot_curves():
 
 
 def main():
-    path = config.TABLES_DIR / "table_2_3b_pet_iou_comparison.csv"
+    path = M2_TABLES / "table_2_3b_pet_iou_comparison.csv"
     if SEM_FILE.exists() and INST_FILE.exists():
         table, per_image = compare()
         plot_examples(per_image)

@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torchvision.models as tvm
 
-from src.classification.evaluation import accuracy, confusion_matrix, macro_f1
+from src.milestone1.classification.evaluation import accuracy, confusion_matrix, macro_f1
 from src.milestone2.step01_prepare_data import (M2_DIR, N_CLASSES, SEED, WEIGHTS_DIR,
                                                 PetClassification)
 

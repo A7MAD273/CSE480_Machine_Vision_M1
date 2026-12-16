@@ -4,9 +4,9 @@
 
 Ain Shams University · Faculty of Engineering · Mechatronics Engineering Department · Fall 2026
 
-> 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/index.html`](dashboard/index.html). Open it in a browser.
+> 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/milestone1/index.html`](dashboard/milestone1/index.html). Open it in a browser.
 >
-> 📄 Reports: [`report/milestone1_report.pdf`](report/milestone1_report.pdf) and [`report/milestone2_report.pdf`](report/milestone2_report.pdf).
+> 📄 Reports: [`report/milestone1/milestone1_report.pdf`](report/milestone1/milestone1_report.pdf) and [`report/milestone2/milestone2_report.pdf`](report/milestone2/milestone2_report.pdf).
 
 ---
 
@@ -39,7 +39,7 @@ Images → Preprocessing → Feature extraction ─┬─ Handcrafted (colour, L
 | ALL (concatenated) | 3,241 | 75.3 % | 74.9 % |
 | mRMR, k = 100 on ALL | 100 | 89.3 % | 89.1 % |
 
-All tables from the report (1.1–1.5) are saved as CSV in [`results/tables/`](results/tables/).
+All tables from the report (1.1–1.5) are saved as CSV in [`results/milestone1/tables/`](results/milestone1/tables/).
 
 ## Milestone 2 — fine-tuned classifiers and segmentation
 
@@ -55,8 +55,8 @@ Same splits as Milestone 1. PyTorch, torchvision pretrained weights, our own tra
 | Semantic segmentation (pet / background / border) | DeepLabV3-MobileNetV3 | 78.1 % mean IoU, 92.4 % pixel accuracy |
 | Instance segmentation (pet) | Mask R-CNN ResNet-50 FPN | 75.2 % box AP, 80.5 % mask AP (IoU 0.5:0.95) |
 
-Tables 2.1–2.5 are in [`results/tables/`](results/tables/), figures in [`results/figures/milestone2/`](results/figures/milestone2/).
-A step-by-step explanation of every step, every chosen value and every line of code (in Arabic) is in [`dashboard/milestone2.html`](dashboard/milestone2.html).
+Tables 2.1–2.5 are in [`results/milestone2/tables/`](results/milestone2/tables/), figures in [`results/milestone2/figures/`](results/milestone2/figures/).
+A step-by-step explanation of every step, every chosen value and every line of code (in Arabic) is in [`dashboard/milestone2/index.html`](dashboard/milestone2/index.html).
 
 ### Code and notebooks
 
@@ -79,7 +79,7 @@ The feature matrices and splits are already in the repo, so the notebooks run wi
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook notebooks/demo_reproduce_table_1_3.ipynb   # runs in under a minute
+jupyter notebook notebooks/milestone1/demo_reproduce_table_1_3.ipynb   # runs in under a minute
 ```
 
 ### Full run (Windows)
@@ -89,9 +89,9 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m src.data.download_data     :: downloads the dataset (~800 MB, once)
+python -m src.milestone1.data.download_data     :: downloads the dataset (~800 MB, once)
 python -m pytest -q tests       :: unit tests
-python -m src.main              :: all stages (~30–60 min on a laptop CPU)
+python -m src.milestone1.main              :: all stages (~30–60 min on a laptop CPU)
 ```
 
 On Linux or macOS, activate the environment with `source .venv/bin/activate` instead.
@@ -100,49 +100,53 @@ Run part of the pipeline after the first full run:
 
 | Command | What it does |
 |---|---|
-| `python -m src.main --from 8` | Classification onward, reusing the cached features |
-| `python -m src.main --from 12` | Re-measure cost (Table 1.5) on your machine |
-| `python -m src.main --only 13 14` | Regenerate figures, dashboard, and report |
-| `python -m src.reporting.report` | Rebuild only the report PDF from the saved results |
+| `python -m src.milestone1.main --from 8` | Classification onward, reusing the cached features |
+| `python -m src.milestone1.main --from 12` | Re-measure cost (Table 1.5) on your machine |
+| `python -m src.milestone1.main --only 13 14` | Regenerate figures, dashboard, and report |
+| `python -m src.milestone1.reporting.report` | Rebuild only the report PDF from the saved results |
 
 > ⚠️ Do not delete or regenerate `data/splits/*.npy`. Every result depends on these fixed splits.
 
 ## Project structure
 
-| Folder | Contents |
-|---|---|
-| `config/` | All parameters as JSON. Values chosen on VAL are written here automatically. |
-| `data/` | `dataset_index.csv`, `breeds.json`, fixed `splits/`. Raw images go in `raw/` (not tracked). |
-| `src/` | Source code, grouped by pipeline part (see the tree below). |
-| `tests/` | pytest tests for the from-scratch algorithms and the feature matrices. |
-| `features/` | Feature matrices (`.npy`) per method and split, labels, image IDs, BoVW vocabularies, mRMR outputs, scalers, and `feature_dictionary.json`. |
-| `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/`. |
-| `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo. `milestone2/`: one notebook per team member. |
-| `dashboard/` | Interactive explanation of the project (Arabic); `milestone2.html` explains Milestone 2. |
-| `docs/` | Code explanations, experiment log, parameter justifications, matrix evolution. |
-| `report/` | Milestone 1 and Milestone 2 reports (PDF, HTML, and Markdown source). |
-| `tools/` | Scripts that build the notebooks and convert the report to PDF. |
+Every top-level folder has a `milestone1/` and a `milestone2/` part (where that milestone has files). `data/` is shared by both milestones.
+
+| Folder | Milestone 1 | Milestone 2 |
+|---|---|---|
+| `src/` | `src/milestone1/` (pipeline, see the tree below) | `src/milestone2/` (step01 ... step12) |
+| `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo | one notebook per team member |
+| `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/` | `tables/`, `figures/`, `classifiers/`, `semantic/`, `instance/` |
+| `report/` | report PDF, HTML, and Markdown source | report PDF, HTML, and Markdown source |
+| `tests/` | pytest tests for the from-scratch algorithms and the feature matrices | tests for the data pipeline and metrics |
+| `dashboard/` | interactive explanation of the project (Arabic) | explanation of every step and line of code (Arabic) |
+| `tools/` | builds the Milestone 1 notebooks | builds the Milestone 2 notebooks |
+| `config/` | all parameters as JSON; values chosen on VAL are written here automatically | – |
+| `features/` | feature matrices (`.npy`) per method and split, labels, image IDs, BoVW vocabularies, mRMR outputs, scalers, `feature_dictionary.json` | – |
+| `docs/` | code explanations, experiment log, parameter justifications, matrix evolution | – |
+
+Shared: `data/` (`dataset_index.csv`, `breeds.json`, fixed `splits/`; raw images go in `raw/`, not tracked), `src/config.py` (paths), `report/assets/`, `tools/html_to_pdf.js`.
 
 ### Inside `src/`
 
 ```
 src/
-├── main.py                 runs every stage in order
-├── config.py               paths and settings shared by everything
-├── data/                   dataset index, download, TRAIN/VAL/TEST splits
-├── preprocessing/          filters, histogram equalisation, normalisation
-├── features/
-│   ├── handcrafted/        colour, LBP, GLCM, HOG, pooled HOG
-│   ├── transformer.py      frozen Swin-T embeddings
-│   ├── bovw.py             SIFT + bag of visual words
-│   ├── feature_builder.py  builds and saves the feature matrices
-│   └── feature_dictionary.py
-├── selection/              mRMR feature selection
-├── classification/         distances, K-NN, standardisation, metrics
-├── stages/                 stage0 ... stage11, one file per pipeline stage
-├── analysis/               cost analysis, VAL/TEST gap
-├── reporting/              figures, report, dashboard, experiment log
-└── milestone2/             step01 ... step12 of Milestone 2
+├── config.py                   paths and settings shared by everything
+├── milestone1/
+│   ├── main.py                 runs every stage in order
+│   ├── data/                   dataset index, download, TRAIN/VAL/TEST splits
+│   ├── preprocessing/          filters, histogram equalisation, normalisation
+│   ├── features/
+│   │   ├── handcrafted/        colour, LBP, GLCM, HOG, pooled HOG
+│   │   ├── transformer.py      frozen Swin-T embeddings
+│   │   ├── bovw.py             SIFT + bag of visual words
+│   │   ├── feature_builder.py  builds and saves the feature matrices
+│   │   └── feature_dictionary.py
+│   ├── selection/              mRMR feature selection
+│   ├── classification/         distances, K-NN, standardisation, metrics
+│   ├── stages/                 stage0 ... stage11, one file per pipeline stage
+│   ├── analysis/               cost analysis, VAL/TEST gap
+│   └── reporting/              figures, report, dashboard, experiment log
+└── milestone2/                 step01 ... step12, build_report.py
 ```
 
 ## What is implemented from scratch

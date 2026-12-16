@@ -18,7 +18,7 @@ import torch
 from torchvision.models.segmentation import deeplabv3_mobilenet_v3_large
 
 from src import config
-from src.milestone2.step01_prepare_data import (M2_DIR, MASK_NAMES, SEED, WEIGHTS_DIR,
+from src.milestone2.step01_prepare_data import (M2_DIR, M2_TABLES, MASK_NAMES, SEED, WEIGHTS_DIR,
                                                 PetSegmentation)
 
 torch.set_num_threads(4)
@@ -132,7 +132,7 @@ def main(retrain=False):
     for split, r in [("VAL (chosen)", val), ("TEST (chosen)", test)]:
         rows.append({"setting": f"lr={hist['lr']}, epoch {hist['best_epoch']}", "split": split, **r,
                      "train_s": result["train_seconds"]})
-    pd.DataFrame(rows).to_csv(config.TABLES_DIR / "table_2_2_semantic_segmentation.csv", index=False)
+    pd.DataFrame(rows).to_csv(M2_TABLES / "table_2_2_semantic_segmentation.csv", index=False)
     print("TEST:", test)
     return result
 

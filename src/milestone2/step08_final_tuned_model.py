@@ -17,8 +17,8 @@ import pandas as pd
 import torch
 
 from src import config
-from src.classification.evaluation import accuracy, confusion_matrix, macro_f1
-from src.milestone2.step01_prepare_data import (IMAGES_FILE, M2_DIR, N_CLASSES, WEIGHTS_DIR,
+from src.milestone1.classification.evaluation import accuracy, confusion_matrix, macro_f1
+from src.milestone2.step01_prepare_data import (IMAGES_FILE, M2_DIR, M2_TABLES, N_CLASSES, WEIGHTS_DIR,
                                                 load_index, split_ids)
 from src.milestone2.step02_training_loop import BASE_SETTINGS, predict, train_classifier
 from src.milestone2.step06_compare_classifiers import FIG_DIR
@@ -58,7 +58,7 @@ def write_table(final):
               "val_f1": final["val_f1"], "train_minutes": final["train_minutes"], "chosen": True,
               "test_acc": final["test_acc"], "test_f1": final["test_f1"]}
     table = pd.concat([trials, pd.DataFrame([chosen])], ignore_index=True)
-    table.to_csv(config.TABLES_DIR / "table_2_4_hyperparameter_search.csv", index=False)
+    table.to_csv(M2_TABLES / "table_2_4_hyperparameter_search.csv", index=False)
     return table
 
 
