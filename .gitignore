@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .pytest_cache/
+
+# trained Milestone 2 weights, kept only on the local machine
+trained_models_LOCAL_ONLY/
