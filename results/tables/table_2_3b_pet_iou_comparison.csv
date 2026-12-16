@@ -1,0 +1,3 @@
+model,pet_iou_dataset,pet_iou_mean_per_image,strict_pet_class_iou,images_where_better
+Semantic (DeepLabV3),0.9059329935941782,0.8974132658101455,0.8674034034139645,2167
+Instance (Mask R-CNN),0.8976156277666991,0.8938668319268048,,1495

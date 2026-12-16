@@ -1,4 +1,4 @@
-# CSE480 Machine Vision — Milestone 1
+# CSE480 Machine Vision — Milestones 1 and 2
 
 **Breed recognition on Oxford-IIIT Pet (37 cat and dog breeds)** using three feature-extraction methods, mRMR feature selection, and 1-NN / K-NN classifiers written from scratch.
 
@@ -40,6 +40,36 @@ Images → Preprocessing → Feature extraction ─┬─ Handcrafted (colour, L
 | mRMR, k = 100 on ALL | 100 | 89.3 % | 89.1 % |
 
 All tables from the report (1.1–1.5) are saved as CSV in [`results/tables/`](results/tables/).
+
+## Milestone 2 — fine-tuned classifiers and segmentation
+
+Same splits as Milestone 1. PyTorch, torchvision pretrained weights, our own training and evaluation loops. Everything was trained on a 4-core CPU (no GPU).
+
+| Part | Model | TEST result |
+|---|---|---|
+| Classifier (CNN) | EfficientNet-B0 | 92.9 % accuracy, 92.7 % macro-F1 |
+| Classifier (transformer) | Swin-Tiny | 93.1 % accuracy, 92.9 % macro-F1 |
+| Classifier (our choice) | ConvNeXt-Tiny | 93.8 % accuracy, 93.6 % macro-F1 |
+| Best classifier after random search (10 trials, 7 hyper-parameters) | ConvNeXt-Tiny | 93.8 % accuracy, 93.7 % macro-F1 |
+| Milestone 1 best (for comparison) | K-NN on frozen Swin-T features | 89.5 % accuracy |
+| Semantic segmentation (pet / background / border) | DeepLabV3-MobileNetV3 | 78.1 % mean IoU, 92.4 % pixel accuracy |
+| Instance segmentation (pet) | Mask R-CNN ResNet-50 FPN | 75.2 % box AP, 80.5 % mask AP (IoU 0.5:0.95) |
+
+Tables 2.1–2.5 are in [`results/tables/`](results/tables/), figures in [`results/figures/milestone2/`](results/figures/milestone2/).
+A step-by-step explanation of every step, every chosen value and every line of code (in Arabic) is in [`dashboard/milestone2.html`](dashboard/milestone2.html).
+
+### Code and notebooks
+
+The work is split into 12 numbered steps in `src/milestone2/` and one notebook per team member in `notebooks/milestone2/`:
+
+| Notebook | Steps |
+|---|---|
+| `member1_data_training_loop_cnn.ipynb` | `step01_prepare_data`, `step02_training_loop`, `step03_cnn_efficientnet` |
+| `member2_transformer_convnext_comparison.ipynb` | `step04_transformer_swin`, `step05_convnext`, `step06_compare_classifiers` |
+| `member3_tuning_semantic_segmentation.ipynb` | `step07_random_search`, `step08_final_tuned_model`, `step09_semantic_segmentation` |
+| `member4_instance_segmentation_cost.ipynb` | `step10_instance_segmentation`, `step11_compare_segmentation`, `step12_accuracy_vs_cost` |
+
+The notebooks read the saved results by default (a few seconds). Set `RETRAIN = True` in a notebook to train again; on a CPU this takes hours. Training needs the dataset in `data/raw/oxford-iiit-pet` and `pip install -r requirements.txt` (adds `torchvision`, `torchmetrics`, `pycocotools`). Trained weights are saved in `data/weights/` and are not committed (about 450 MB).
 
 ## Quick start
 
@@ -87,8 +117,8 @@ Run part of the pipeline after the first full run:
 | `tests/` | pytest tests for the from-scratch algorithms and the feature matrices. |
 | `features/` | Feature matrices (`.npy`) per method and split, labels, image IDs, BoVW vocabularies, mRMR outputs, scalers, and `feature_dictionary.json`. |
 | `results/` | `tables/` (CSV), `figures/`, `predictions/`, `metrics/`, `cost_analysis/`. |
-| `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo. |
-| `dashboard/` | Interactive explanation of the project (Arabic). |
+| `notebooks/` | `01`–`08`, one per stage, plus the Table 1.3 demo. `milestone2/`: one notebook per team member. |
+| `dashboard/` | Interactive explanation of the project (Arabic); `milestone2.html` explains Milestone 2. |
 | `docs/` | Code explanations, experiment log, parameter justifications, matrix evolution. |
 | `report/` | Milestone 1 report (PDF, HTML, and Markdown source). |
 | `tools/` | Scripts that build the notebooks and convert the report to PDF. |
@@ -111,7 +141,8 @@ src/
 ├── classification/         distances, K-NN, standardisation, metrics
 ├── stages/                 stage0 ... stage11, one file per pipeline stage
 ├── analysis/               cost analysis, VAL/TEST gap
-└── reporting/              figures, report, dashboard, experiment log
+├── reporting/              figures, report, dashboard, experiment log
+└── milestone2/             step01 ... step12 of Milestone 2
 ```
 
 ## What is implemented from scratch

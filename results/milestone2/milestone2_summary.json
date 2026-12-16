@@ -1,0 +1,9 @@
+{
+  "best_untuned": "ConvNeXt-Tiny (our choice)",
+  "tuned_test_acc": 0.9381302807304442,
+  "tuned_test_f1": 0.9374296266220729,
+  "semantic_test_mean_iou": 0.7811667770513634,
+  "semantic_test_pixel_acc": 0.9235688004450825,
+  "instance_test_mask_ap": 0.8049576282501221,
+  "instance_test_box_ap": 0.7517008781433105
+}

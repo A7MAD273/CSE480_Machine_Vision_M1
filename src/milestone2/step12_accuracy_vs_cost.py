@@ -27,14 +27,14 @@ M1_COST_ROWS = {"color": "Colour", "lbp": "LBP", "glcm": "GLCM", "hog": "HOG", "
                 "bovw": "BoVW (SIFT + V=100)"}
 
 DIAGRAMS = {
-    "EfficientNet-B0 (CNN)": ["input 3x224x224", "stem conv 3x3", "MBConv stages 1-6\n(frozen)",
+    "EfficientNet-B0 (CNN)": ["input 3x224x224", "stem conv 3x3\n(frozen)", "MBConv stages 1-6\n(frozen)",
                               "MBConv stage 7 +\nconv 1x1 (fine-tuned)", "global avg pool\n1280",
                               "dropout + linear\n37 (new head)"],
-    "Swin-Tiny (transformer)": ["input 3x224x224", "patch embed 4x4\n96 channels",
+    "Swin-Tiny (transformer)": ["input 3x224x224", "patch embed 4x4\n(frozen)",
                                 "stages 1-3, windowed\nattention (frozen)",
                                 "patch merging +\nstage 4 (fine-tuned)", "layer norm +\navg pool 768",
                                 "dropout + linear\n37 (new head)"],
-    "ConvNeXt-Tiny (choice)": ["input 3x224x224", "stem conv 4x4\n96 channels",
+    "ConvNeXt-Tiny (choice)": ["input 3x224x224", "stem conv 4x4\n(frozen)",
                                "stages 1-3, 7x7 depth-wise\nconv blocks (frozen)",
                                "downsample +\nstage 4 (fine-tuned)", "avg pool + layer norm\n768",
                                "dropout + linear\n37 (new head)"],
@@ -56,6 +56,16 @@ def m1_points():
             ms = t15.loc[M1_COST_ROWS[r["feature_set"]], "time_per_image_ms"] + r["knn_predict_ms_per_image"]
             rows.append({"milestone": "M1", "configuration": f"K-NN on {r['feature_set']}",
                          "test_acc": r["knn_test_acc"], "ms_per_image": ms})
+    # ALL = the three methods together, so its extraction time is the sum of the three
+    all_ms = sum(t15.loc[n, "time_per_image_ms"] for n in ["All handcrafted", "Swin-T backbone (frozen)", "BoVW (SIFT + V=100)"])
+    r = t12[t12["feature_set"] == "all"].iloc[0]
+    rows.append({"milestone": "M1", "configuration": "K-NN on ALL", "test_acc": r["knn_test_acc"],
+                 "ms_per_image": all_ms + r["knn_predict_ms_per_image"]})
+    # mRMR kept only Swin-T columns for every k, so only the Swin-T features must be extracted
+    t14 = pd.read_csv(config.TABLES_DIR / "table_1_4_feature_selection.csv")
+    for _, r in t14.iterrows():
+        rows.append({"milestone": "M1", "configuration": f"K-NN on mRMR k={r['k']}", "test_acc": r["test_acc"],
+                     "ms_per_image": t15.loc["Swin-T backbone (frozen)", "time_per_image_ms"] + r["predict_ms_per_image"]})
     return rows
 
 
