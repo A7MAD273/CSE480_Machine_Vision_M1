@@ -820,34 +820,34 @@ pictures with two pets have a single merged instance.</p>
 <tbody>
 <tr>
 <td class="nowrap">1</td>
-<td><strong>B. The three classifiers and their cost</strong><br>Fine-tuning ResNet-50, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 12 trials (4 learning rates each); parameters, size, training and inference time.<br><br><strong>Semantic segmentation (model)</strong><br>U-Net with a pretrained ResNet-34 encoder for pet, background and border.</td>
-<td><code>classify.py</code> (<code>build_model</code>, freezing, <code>inference_ms</code>), <code>step1_classifiers.py</code>, Table 2.1 in <code>step6_tables.py</code>, <code>segment.py</code></td>
-<td>Table 2.1; Figure 1 (classifier block diagrams); Figure 5 (confusion matrices); Figure 6 (predictions); Figure 2 (U-Net block diagram)</td>
-<td>3.1, 3.3, 4</td>
+<td><strong>B. The three classifiers and their cost</strong><br>Fine-tuning EfficientNet-B0, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 6 trials (2 learning rates each); parameters, size, training and inference time.<br><br><strong>Semantic segmentation (model)</strong><br>DeepLabV3 with a pretrained MobileNetV3-Large encoder for pet, background and border.</td>
+<td><code>step02_training_loop.py</code> (<code>build_classifier</code>, freezing, <code>predict</code>), <code>step03_cnn_efficientnet.py</code>, <code>step04_transformer_swin.py</code>, <code>step05_convnext.py</code>, <code>step06_compare_classifiers.py</code>, <code>build_model</code> in <code>step09_semantic_segmentation.py</code></td>
+<td>Table 2.1 (Table 3); Figure 1 (network block diagrams); Figure 3 (confusion matrices); Figure 6 (predictions)</td>
+<td>2.2, 3, 5.1</td>
 <td class="share">25%</td>
 </tr>
 <tr>
 <td class="nowrap">2</td>
-<td><strong>C. Hyperparameter search and accuracy vs cost</strong><br>Random search of 7 hyperparameters, 20 trials on VAL, the chosen setting evaluated on TEST once; accuracy against cost for both milestones.<br><br><strong>Semantic segmentation (training and results)</strong><br>Learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
-<td><code>step2_search.py</code>, Table 2.4 and accuracy-vs-cost in <code>step6_tables.py</code>, <code>notebooks/demo.ipynb</code>, <code>step3_semantic.py</code>, Table 2.2 in <code>step6_tables.py</code></td>
-<td>Table 2.4; Figure 7 (VAL accuracy per hyperparameter); Figure 8 (search curves); Figure 11 (accuracy vs cost); Table 2.2; Figure 9, upper half (U-Net curves)</td>
-<td>3.2, 5 (search, cost, semantic)</td>
+<td><strong>C. Hyperparameter search and accuracy vs cost</strong><br>Random search of 7 hyperparameters, 10 trials on VAL, the chosen setting retrained and evaluated on TEST once; accuracy against cost for both milestones.<br><br><strong>Semantic segmentation (training and results)</strong><br>Learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
+<td><code>step07_random_search.py</code>, <code>step08_final_tuned_model.py</code>, <code>step12_accuracy_vs_cost.py</code>, <code>step09_semantic_segmentation.py</code>, <code>notebooks/milestone2/member3_tuning_semantic_segmentation.ipynb</code></td>
+<td>Table 2.4 (Table 4); Figure 4 (VAL accuracy per hyperparameter); Figure 5 (tuned curve); Table 10 &amp; Figure 9 (accuracy vs cost); Table 2.2 (Tables 5–6); Figure 7, left half (DeepLabV3 curves)</td>
+<td>2.3, 2.4, 5.2, 5.3, 5.6</td>
 <td class="share">25%</td>
 </tr>
 <tr>
 <td class="nowrap">3</td>
-<td><strong>E. Instance segmentation and the comparison</strong><br>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with the U-Net on the same TEST photos.</td>
-<td><code>instance.py</code>, <code>step4_instance.py</code>, <code>step5_compare_iou.py</code>, Table 2.3 in <code>step6_tables.py</code></td>
-<td>Table 2.3; Table 5 (pet IoU); Figure 3 (Mask R-CNN block diagram); Figure 9, lower half (Mask R-CNN curves); Figure 10 (segmentation examples)</td>
-<td>3.4, 3.5, 5 (instance, comparison)</td>
+<td><strong>E. Instance segmentation and the comparison</strong><br>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with DeepLabV3 on the same TEST photos.</td>
+<td><code>step10_instance_segmentation.py</code>, <code>step11_compare_segmentation.py</code>, <code>notebooks/milestone2/member4_instance_segmentation_cost.ipynb</code></td>
+<td>Table 2.3 (Tables 7–8); Table 9 (pet IoU); Figure 1 (Mask R-CNN block diagram); Figure 7, right half (Mask R-CNN curves); Figure 8 (segmentation examples)</td>
+<td>2.5, 5.4, 5.5</td>
 <td class="share">25%</td>
 </tr>
 <tr>
 <td class="nowrap">4</td>
-<td><strong>A. Data and training core</strong><br>Image and mask caches, GPU batches and augmentation, the training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
-<td><code>step0_cache.py</code>, <code>config.py</code>, <code>common.py</code>, <code>batches</code>, <code>augment</code> and <code>train_classifier</code> in <code>classify.py</code>, <code>tests/</code>, <code>run_all.py</code></td>
-<td>Figure 4 (classifier training curves); Figure A1 (augmentation examples); split and time-budget tables</td>
-<td>2, 7, Appendix</td>
+<td><strong>A. Data and training core</strong><br>Image and mask caches (256×256), CPU batches and augmentation, the shared training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
+<td><code>step01_prepare_data.py</code>, <code>src/config.py</code>, <code>train_classifier</code> and <code>run_trials</code> in <code>step02_training_loop.py</code>, <code>tests/milestone2/test_milestone2.py</code>, <code>tools/milestone2/make_notebooks.py</code></td>
+<td>Figure 2 (classifier training curves); Table 12 (Appendix A); split and time-budget protocol</td>
+<td>1, 2.1, 4, Appendix A</td>
 <td class="share">25%</td>
 </tr>
 </tbody>
