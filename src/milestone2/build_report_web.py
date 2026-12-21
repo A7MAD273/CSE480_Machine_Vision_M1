@@ -13,6 +13,7 @@ from src import config
 REPORT = config.ROOT / "report" / "milestone2"
 SOURCE = REPORT / "milestone2_report.html"
 OUTPUT = REPORT / "milestone2_report_web.html"
+TESTER = "../../dashboard/pet_tester/index.html"  # image testing page, relative to OUTPUT
 
 STYLE = """
 *{box-sizing:border-box}
@@ -27,6 +28,11 @@ a{color:var(--blue);overflow-wrap:anywhere}
 #menu header{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
 #menu header a{display:block;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.35}
 #menu header span{display:block;color:var(--soft);font-size:13px;font-weight:400}
+#menu header a.test,.test.float{display:block;padding:10px 14px;border-radius:6px;background:var(--blue);color:#fff;
+  font-weight:600;text-align:center;text-decoration:none}
+#menu header a.test{margin-top:12px}
+.test:hover{filter:brightness(1.12)}
+.test.float{display:none}
 #find{width:100%;margin-top:12px;padding:8px 10px;font:inherit;font-size:14px;border:1px solid var(--line);
   border-radius:6px;background:#f8fafc;color:var(--ink)}
 #menu nav{overflow-y:auto;padding:10px 10px 30px;flex:1;scrollbar-width:thin}
@@ -78,13 +84,14 @@ figure img{max-width:100%;height:auto;cursor:zoom-in}
   body.menu #menu{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(15,22,30,.4)}
   #open{display:block;position:fixed;right:16px;bottom:16px;z-index:10;padding:11px 18px;font:inherit;font-weight:600;
     color:#fff;background:var(--blue);border:0;border-radius:24px;cursor:pointer}
+  .test.float{display:block;position:fixed;left:16px;bottom:16px;z-index:10;padding:11px 18px;border-radius:24px}
   main{margin-left:0;padding:0}
   article{border:0;border-radius:0;padding:24px 18px 90px}
   .cover{flex-direction:column;align-items:flex-start}
   .cover .title{font-size:23px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu{transition:none!important}}
-@media print{#menu,#open{display:none!important}main{margin:0;padding:0}article{border:0;padding:0;max-width:none}
+@media print{#menu,#open,.test{display:none!important}main{margin:0;padding:0}article{border:0;padding:0;max-width:none}
   .scroll{overflow:visible}figure,tr{break-inside:avoid}}
 """
 
@@ -221,6 +228,7 @@ def build_web_report():
 <title>CSE480 Milestone 2 Report</title><style>{STYLE}</style></head><body>
 <aside id="menu">
 <header><a href="#top">Milestone 2 Report<span>CSE480 Machine Vision, Team 29</span></a>
+<a class="test" href="{TESTER}">Test an image</a>
 <input id="find" type="search" placeholder="Find a section, figure or table" aria-label="Find a section, figure or table"></header>
 <nav aria-label="Report contents">
 {chr(10).join(sections)}
@@ -232,6 +240,7 @@ def build_web_report():
 </details>
 <div id="none" hidden>Nothing matches.</div>
 </nav></aside>
+<a class="test float" href="{TESTER}">Test an image</a>
 <button id="open" type="button" aria-controls="menu" aria-expanded="false">Contents</button>
 <main><article>
 {body}
