@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSE480 Milestone 2 Report</title><style>
+*{box-sizing:border-box}
+:root{--ink:#1c2733;--soft:#5b6876;--line:#dde3ea;--blue:#1f5a99;--tint:#eaf1f9;--side:300px}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#f3f5f8;color:var(--ink);font:16px/1.65 'Segoe UI',Inter,Arial,sans-serif}
+a{color:var(--blue);overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+#menu{position:fixed;inset:0 auto 0 0;width:var(--side);background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:20}
+#menu header{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+#menu header a{display:block;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.35}
+#menu header span{display:block;color:var(--soft);font-size:13px;font-weight:400}
+#find{width:100%;margin-top:12px;padding:8px 10px;font:inherit;font-size:14px;border:1px solid var(--line);
+  border-radius:6px;background:#f8fafc;color:var(--ink)}
+#menu nav{overflow-y:auto;padding:10px 10px 30px;flex:1;scrollbar-width:thin}
+#menu nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4}
+#menu nav a.l2{font-weight:600;margin-top:4px}
+#menu nav a.l3{padding-left:24px;color:var(--soft);font-size:13.5px}
+#menu nav a:hover{background:#f1f4f8}
+#menu nav a.on{background:var(--tint);color:var(--blue)}
+#menu details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+#menu summary{cursor:pointer;padding:5px 10px;font-size:14px;font-weight:600}
+#menu details a{font-size:13px;color:var(--soft)}
+#none{padding:10px;color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+
+main{margin-left:var(--side);padding:32px 32px 80px}
+article{max-width:940px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:44px 56px 60px}
+.cover{display:flex;gap:28px;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.cover img{width:150px;flex:none}
+.cover .course{color:var(--soft)}
+.cover .title{font-size:27px;font-weight:700;line-height:1.25;margin:4px 0 6px}
+.cover .sub,.cover .date{color:var(--soft);font-size:14.5px}
+.cover .names{font-size:14.5px;margin:12px 0}
+h2{font-size:25px;line-height:1.3;margin:56px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--tint)}
+h3{font-size:18.5px;line-height:1.35;margin:34px 0 10px}
+section.summary h2{margin-top:32px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:24px} li{margin:6px 0}
+code{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:.87em;background:#f1f4f8;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:18px 0 6px}
+table{border-collapse:collapse;margin:0 auto;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 11px;text-align:center}
+th{background:var(--tint);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#f8fafc}
+.contrib td{text-align:left;vertical-align:top;font-size:13px}
+.contrib .together{margin:14px 0;padding:12px 16px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;font-size:14.5px}
+.cap{color:var(--soft);font-size:14px;font-style:italic;text-align:center;margin:8px auto 26px;max-width:760px}
+figure{margin:26px 0 0;text-align:center}
+figure img{max-width:100%;height:auto;cursor:zoom-in}
+:target{background:#fff6d6}
+
+#open{display:none}
+#zoom{border:0;padding:0;background:none;width:100vw;height:100vh;max-width:none;max-height:none;overflow:auto}
+#zoom::backdrop{background:rgba(15,22,30,.88)}
+#zoom img{display:block;margin:auto;min-height:0;max-width:96vw;max-height:96vh;background:#fff;cursor:zoom-out;position:absolute;inset:0}
+
+@media (max-width:960px){
+  #menu{transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(320px,86vw)}
+  body.menu #menu{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(15,22,30,.4)}
+  #open{display:block;position:fixed;right:16px;bottom:16px;z-index:10;padding:11px 18px;font:inherit;font-weight:600;
+    color:#fff;background:var(--blue);border:0;border-radius:24px;cursor:pointer}
+  main{margin-left:0;padding:0}
+  article{border:0;border-radius:0;padding:24px 18px 90px}
+  .cover{flex-direction:column;align-items:flex-start}
+  .cover .title{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu{transition:none!important}}
+@media print{#menu,#open{display:none!important}main{margin:0;padding:0}article{border:0;padding:0;max-width:none}
+  .scroll{overflow:visible}figure,tr{break-inside:avoid}}
+</style></head><body>
+<aside id="menu">
+<header><a href="#top">Milestone 2 Report<span>CSE480 Machine Vision, Team 29</span></a>
+<input id="find" type="search" placeholder="Find a section, figure or table" aria-label="Find a section, figure or table"></header>
+<nav aria-label="Report contents">
+<a class="l2" href="#s1">Summary</a>
+<a class="l3" href="#s2">Objectives</a>
+<a class="l2" href="#s3">1 Data and Splits</a>
+<a class="l2" href="#s4">2 Methods</a>
+<a class="l3" href="#s5">2.1 Shared training loop for the classifiers</a>
+<a class="l3" href="#s6">2.2 The three classifiers</a>
+<a class="l3" href="#s7">2.3 Random search</a>
+<a class="l3" href="#s8">2.4 Semantic segmentation</a>
+<a class="l3" href="#s9">2.5 Instance segmentation</a>
+<a class="l2" href="#s10">3 Network Architectures</a>
+<a class="l2" href="#s11">4 Protocol</a>
+<a class="l2" href="#s12">5 Results</a>
+<a class="l3" href="#s13">5.1 Classifiers (Table 2.1)</a>
+<a class="l3" href="#s14">5.2 Hyper-parameter tuning (Table 2.4)</a>
+<a class="l3" href="#s15">5.3 Semantic segmentation (Table 2.2)</a>
+<a class="l3" href="#s16">5.4 Instance segmentation (Table 2.3)</a>
+<a class="l3" href="#s17">5.5 Semantic versus instance masks on TEST</a>
+<a class="l3" href="#s18">5.6 Accuracy against cost across both milestones</a>
+<a class="l2" href="#s19">6 Discussion</a>
+<a class="l2" href="#s20">7 Individual Contributions</a>
+<a class="l2" href="#s21">References</a>
+<a class="l2" href="#s22">Appendix A: Repository and Reproduction</a>
+<details><summary>Figures (9)</summary>
+<a class="" href="#fig1">Figure 1: Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new</a>
+<a class="" href="#fig2">Figure 2: Training and validation accuracy of the three networks for both learning rates</a>
+<a class="" href="#fig3">Figure 3: TEST confusion matrices of the three networks (rows normalised)</a>
+<a class="" href="#fig4">Figure 4: VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)</a>
+<a class="" href="#fig5">Figure 5: Training and validation accuracy of the tuned ConvNeXt-Tiny</a>
+<a class="" href="#fig6">Figure 6: TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)</a>
+<a class="" href="#fig7">Figure 7: Training loss and VAL metric of the two segmentation models</a>
+<a class="" href="#fig8">Figure 8: TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)</a>
+<a class="" href="#fig9">Figure 9: Accuracy against cost for every configuration of both milestones</a>
+</details>
+<details><summary>Tables (12)</summary>
+<a class="" href="#tab1">Table 1: Main results on TEST (every setting chosen on VAL)</a>
+<a class="" href="#tab2">Table 2: Architectures, sizes and which layers are pretrained, frozen, fine-tuned or new</a>
+<a class="" href="#tab3">Table 3: Table 2.1, the three fine-tuned networks and the best Milestone 1 K-NN (training time of the K-NN = extracting the TRAIN features)</a>
+<a class="" href="#tab4">Table 4: Table 2.4, every random-search trial on ConvNeXt-Tiny (3 epochs each) and the chosen setting retrained with the full budget (bold)</a>
+<a class="" href="#tab5">Table 5: Settings tried on VAL for DeepLabV3</a>
+<a class="" href="#tab6">Table 6: Table 2.2, DeepLabV3-MobileNetV3 with learning rate 0.0003 and epoch 6; training time 52 minutes for both settings</a>
+<a class="" href="#tab7">Table 7: Settings tried on VAL for Mask R-CNN</a>
+<a class="" href="#tab8">Table 8: Table 2.3, Mask R-CNN with learning rate 0.01 and epoch 3; training time 168 minutes for both settings</a>
+<a class="" href="#tab9">Table 9: Pet IoU of both models on the same 3,669 TEST images (pet = pet + border for both, as Mask R-CNN was trained on merged masks)</a>
+<a class="" href="#tab10">Table 10: Accuracy and time to classify one image on our CPU (Milestone 1: feature extraction + K-NN; Milestone 2: network forward pass)</a>
+<a class="" href="#tab11">Table 11: Individual contributions to Milestone 2</a>
+<a class="" href="#tab12">Table 12: The twelve numbered steps of Milestone 2 and their outputs</a>
+</details>
+<div id="none" hidden>Nothing matches.</div>
+</nav></aside>
+<button id="open" type="button" aria-controls="menu" aria-expanded="false">Contents</button>
+<main><article>
+<section class="cover"><img src="../assets/asu_logo.png" alt="Ain Shams University Faculty of Engineering"><div id="top">
+<div class="course">CSE480 Machine Vision</div>
+<div class="title">Milestone 2 Report: Fine-Tuned Classifiers,<br>Semantic and Instance Segmentation</div>
+<div class="sub">Oxford-IIIT Pet, PyTorch, CPU training</div>
+<div class="names"><div style="margin-bottom:2mm">Team 29</div>Ahmed Khaled Mohamed Abdellfattah 23P0364<br>Mohamed Ashraf Salem 23P0377<br>Omar Kashef 23P0298<br>Tervina Samir 23P0363</div>
+<div class="date">Mechatronics Engineering Department<br>Fall 2026</div></div></section><section class='summary'><h2 id="s1">Summary</h2>
+<p>This report presents Milestone 2 of the CSE480 Machine Vision project on the Oxford-IIIT Pet dataset (37 breeds, 7,349 images, the same
+TRAIN / VAL / TEST split as Milestone 1). Three ImageNet-pretrained classifiers were fine-tuned with one shared training loop, the best one was
+tuned with a random search, and two segmentation models were trained on the trimaps. All training ran on a CPU.</p>
+<p><strong>ConvNeXt-Tiny</strong> is the best classifier: <strong>93.8 % TEST accuracy</strong> (93.6 % macro-F1), ahead of Swin-Tiny
+(93.1 %) and EfficientNet-B0 (92.9 %). All three beat the best Milestone 1 result, K-NN on frozen Swin-T features
+(89.5 %), by 3.4 to 4.3 points. A random search of seven hyper-parameters (10 trials) did not improve TEST accuracy
+(93.8 %). For segmentation, DeepLabV3 reaches <strong>78.1 % mean IoU</strong> and 92.4 % pixel accuracy
+on TEST, and Mask R-CNN reaches <strong>80.5 % mask AP</strong> and 75.2 % box AP (IoU 0.5:0.95).</p>
+<p><strong>Main finding.</strong> Fine-tuning only the last two blocks of a pretrained network is enough to gain about four points over the best
+nearest-neighbour result, at a lower inference cost for the CNNs. The choice between a modern CNN and a transformer of the same size
+matters less than one point here, and further hyper-parameter tuning gives differences of the size of the VAL noise.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Task</th>
+<th style="white-space:nowrap">Model</th>
+<th style="white-space:nowrap">TEST result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">Classification</td>
+<td style="white-space:nowrap">EfficientNet-B0</td>
+<td>92.9 % accuracy, 92.7 % macro-F1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Classification</td>
+<td style="white-space:nowrap">Swin-Tiny</td>
+<td>93.1 % accuracy, 92.9 % macro-F1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Classification</td>
+<td style="white-space:nowrap">ConvNeXt-Tiny</td>
+<td>93.8 % accuracy, 93.6 % macro-F1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Classification</td>
+<td style="white-space:nowrap">ConvNeXt-Tiny, tuned</td>
+<td>93.8 % accuracy, 93.7 % macro-F1</td>
+</tr>
+<tr>
+<td>Classification (Milestone 1)</td>
+<td>K-NN on frozen Swin-T features</td>
+<td>89.5 % accuracy, 89.2 % macro-F1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Semantic segmentation</td>
+<td style="white-space:nowrap">DeepLabV3-MobileNetV3</td>
+<td>78.1 % mean IoU, 92.4 % pixel accuracy</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Instance segmentation</td>
+<td>Mask R-CNN ResNet-50 FPN</td>
+<td>80.5 % mask AP, 75.2 % box AP</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab1">Table 1: Main results on TEST (every setting chosen on VAL)</div>
+<h3 id="s2">Objectives</h3>
+<ul>
+<li>Fine-tune a convolutional network, a transformer and a third network of our choice with the same training rules, and compare them fairly with the best Milestone 1 classifier.</li>
+<li>Tune at least five hyper-parameters of the best classifier with a random search on VAL and test the chosen setting once.</li>
+<li>Train an encoder-decoder network that labels every pixel as pet, background or border.</li>
+<li>Fine-tune Mask R-CNN to detect and segment each pet, and compare its masks with the semantic model.</li>
+<li>Report parameters, size, training and inference time for every model, and compare accuracy with cost across both milestones.</li>
+</ul></section><h2 id="s3">1 Data and Splits</h2>
+<p>The dataset is Oxford-IIIT Pet [1]: 7,349 images of 37 breeds, each with a breed label and a trimap (pet, background, border).
+Milestone 2 reuses the index files of Milestone 1 without any change: <strong>TRAIN = 2,944</strong>, <strong>VAL = 736</strong> (stratified by breed from the official
+trainval list, seed 42) and <strong>TEST = 3,669</strong> (the official test list). Every network is trained on TRAIN, every choice (learning rate, epoch,
+best network, hyper-parameters) is made on VAL, and TEST is evaluated once per final model.</p>
+<p>All images are resized once to 256 × 256 with bilinear interpolation and the trimaps to 256 × 256 with nearest-neighbour interpolation, so
+a mask keeps only the three values 0 (pet), 1 (background) and 2 (border). Both are cached as <code>.npy</code> files (<code>src/milestone2/step01_prepare_data.py</code>).
+Over the dataset about 30 % of the pixels are pet, 58 % background and 12 % border. Fourteen trimaps (7 in TRAIN, 7 in TEST) contain no
+pet pixel at all; they are kept, and for Mask R-CNN they become images with no object.</p>
+<h2 id="s4">2 Methods</h2>
+<h3 id="s5">2.1 Shared training loop for the classifiers</h3>
+<p>The training and evaluation loops are our own (<code>step02_training_loop.py</code>); only the architectures and their ImageNet weights come from
+torchvision. The same rules are used for all three networks:</p>
+<ul>
+<li><strong>Input and augmentation:</strong> a random crop covering 60 to 100 % of the 256 × 256 image, resized to 224 × 224, and a random horizontal
+  flip for TRAIN; a 224 × 224 centre crop for VAL and TEST; ImageNet mean and standard deviation normalisation.</li>
+<li><strong>Frozen layers:</strong> the three torchvision models store their body as a sequence <code>features</code>; all blocks except the last two are frozen
+  and keep their BatchNorm statistics. A new head (dropout 0.2 + linear layer to 37 classes) replaces the ImageNet classifier.</li>
+<li><strong>Loss and optimiser:</strong> cross-entropy with label smoothing 0.1; AdamW with weight decay 0.05; cosine learning-rate decay over the budget.</li>
+<li><strong>Budget and early stopping:</strong> at most 6 epochs, batch size 32; VAL accuracy is measured after every epoch, the best epoch's weights are
+  kept, and training stops after 2 epochs without improvement.</li>
+<li><strong>Trials:</strong> two learning rates per network (10⁻³ and 3 × 10⁻⁴), out of the 8 allowed; the trial with the higher VAL accuracy is kept.</li>
+</ul>
+<p>Accuracy, macro-F1 and confusion matrices are computed with the from-scratch functions of Milestone 1.</p>
+<h3 id="s6">2.2 The three classifiers</h3>
+<ul>
+<li><strong>EfficientNet-B0</strong> [2] (convolutional): a compact network of inverted-residual (MBConv) blocks with squeeze-and-excitation; chosen because it is
+  accurate with only 4 M parameters, which matters when training on a CPU.</li>
+<li><strong>Swin-Tiny</strong> [3] (transformer): self-attention inside shifted windows, with patch merging between four stages. It is the backbone used frozen
+  in Milestone 1, so the gain from fine-tuning can be measured directly.</li>
+<li><strong>ConvNeXt-Tiny</strong> [4] (our choice): a convolutional network modernised with transformer design choices (7 × 7 depth-wise convolutions,
+  LayerNorm, GELU, inverted bottlenecks). It has almost the same size as Swin-Tiny, which makes the CNN-versus-transformer comparison fair.</li>
+</ul>
+<h3 id="s7">2.3 Random search</h3>
+<p>The best network on VAL (ConvNeXt-Tiny) is tuned with a random search over <strong>seven</strong> hyper-parameters (<code>step07_random_search.py</code>):
+learning rate {10⁻⁴, 3 × 10⁻⁴, 10⁻³, 3 × 10⁻³}, weight decay {0, 0.01, 0.05, 0.1}, batch size {16, 32, 64}, dropout {0, 0.2, 0.4},
+label smoothing {0, 0.1, 0.2}, augmentation strength (minimum crop scale) {0.3, 0.6, 0.9} and the number of fine-tuned blocks {1, 2, 3}.
+Ten distinct settings are drawn with a fixed seed (at most 30 are allowed). To fit the CPU budget each search trial trains for 3 epochs; the
+winning setting is then retrained with the full 6-epoch budget (<code>step08_final_tuned_model.py</code>) and evaluated once on TEST.</p>
+<h3 id="s8">2.4 Semantic segmentation</h3>
+<p>DeepLabV3 [5] with a MobileNetV3-Large encoder [6], pretrained on COCO, predicts the three trimap classes for every pixel at 256 × 256
+(<code>step09_semantic_segmentation.py</code>). The last 1 × 1 convolution is replaced by a 3-class layer and the auxiliary head is removed; the whole
+network is trained. Loss: pixel-wise cross-entropy. Optimiser: AdamW (weight decay 10⁻⁴), batch size 16, random horizontal flip applied to the
+image and the mask together. Two learning rates (10⁻³ and 3 × 10⁻⁴) are trained for up to 6 epochs and the learning rate and the epoch with the
+highest VAL mean IoU are kept. Metrics: IoU per class, mean IoU over the three classes and pixel accuracy, computed from one pixel confusion
+matrix accumulated over the whole split.</p>
+<h3 id="s9">2.5 Instance segmentation</h3>
+<p>The COCO-pretrained Mask R-CNN with a ResNet-50 FPN backbone [7] from torchvision is fine-tuned with one class, pet, plus background
+(<code>step10_instance_segmentation.py</code>). The target of every image is built from its trimap: <strong>the instance mask is pet + border (the border
+pixels are merged into the pet)</strong>, because the border is the outline of the animal and leaving it out would cut a band around every mask;
+the box is the tightest rectangle around this mask; the label is 1. The box and mask predictors are replaced by 2-class layers, the ResNet-50
+body is frozen and the FPN, RPN and heads are trained with the built-in multi-task loss (classification, box regression, mask, objectness and
+RPN box losses). To make CPU training possible the images are kept at 256 × 256 (instead of 800 pixels), 500 / 300 RPN proposals are kept
+for training / testing, 128 proposals per image train the box head and at most 10 detections are returned. Optimiser: SGD with momentum 0.9
+and weight decay 10⁻⁴, batch size 4; two learning rates (0.01 and 0.005) for up to 3 epochs, selecting the learning rate and epoch with the
+highest VAL mask AP. Box AP and mask AP at IoU 0.5 and averaged over IoU 0.5:0.95 are computed with the COCO evaluator of torchmetrics.</p>
+<h2 id="s10">3 Network Architectures</h2>
+<figure class=""><img alt="Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new" src="../../results/milestone2/figures/fig15_network_diagrams.png"/><div class="cap" id="fig1">Figure 1: Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new</div></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Network</th>
+<th style="white-space:nowrap">Input → output</th>
+<th style="white-space:nowrap">Parameters (trainable)</th>
+<th style="white-space:nowrap">Pretrained on</th>
+<th style="white-space:nowrap">Frozen</th>
+<th style="white-space:nowrap">Fine-tuned</th>
+<th style="white-space:nowrap">New head</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">EfficientNet-B0</td>
+<td style="white-space:nowrap">3×224×224 → 37</td>
+<td style="white-space:nowrap">4.1 M (1.2 M)</td>
+<td style="white-space:nowrap">ImageNet-1k</td>
+<td>stem + MBConv stages 1–6</td>
+<td>MBConv stage 7 + 1×1 conv</td>
+<td>dropout + linear 1280→37</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Swin-Tiny</td>
+<td style="white-space:nowrap">3×224×224 → 37</td>
+<td style="white-space:nowrap">27.5 M (15.4 M)</td>
+<td style="white-space:nowrap">ImageNet-1k</td>
+<td>patch embedding + stages 1–3</td>
+<td>last patch merging + stage 4 + final norm</td>
+<td>dropout + linear 768→37</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">ConvNeXt-Tiny</td>
+<td style="white-space:nowrap">3×224×224 → 37</td>
+<td style="white-space:nowrap">27.8 M (15.5 M)</td>
+<td style="white-space:nowrap">ImageNet-1k</td>
+<td style="white-space:nowrap">stem + stages 1–3</td>
+<td>last downsampling + stage 4 + head norm</td>
+<td>dropout + linear 768→37</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">DeepLabV3-MobileNetV3</td>
+<td style="white-space:nowrap">3×256×256 → 3×256×256</td>
+<td style="white-space:nowrap">11.0 M (all)</td>
+<td style="white-space:nowrap">COCO (VOC classes)</td>
+<td style="white-space:nowrap">none</td>
+<td style="white-space:nowrap">encoder and ASPP</td>
+<td style="white-space:nowrap">1×1 conv 256→3</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Mask R-CNN R50-FPN</td>
+<td>3×256×256 → boxes, scores, 28×28 masks</td>
+<td style="white-space:nowrap">43.9 M (20.5 M)</td>
+<td style="white-space:nowrap">COCO</td>
+<td style="white-space:nowrap">ResNet-50 body</td>
+<td>FPN, RPN, box and mask heads</td>
+<td>2-class box and mask predictors</td>
+</tr>
+<tr>
+<td>Swin-Tiny (Milestone 1)</td>
+<td style="white-space:nowrap">3×224×224 → 768</td>
+<td style="white-space:nowrap">27.5 M (0)</td>
+<td style="white-space:nowrap">ImageNet-1k</td>
+<td style="white-space:nowrap">everything</td>
+<td style="white-space:nowrap">none</td>
+<td>none (K-NN on the embedding)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab2">Table 2: Architectures, sizes and which layers are pretrained, frozen, fine-tuned or new</div>
+<h2 id="s11">4 Protocol</h2>
+<ul>
+<li><strong>What is fitted on which split:</strong> all weights on TRAIN only; learning rates, epochs, the best classifier and the hyper-parameters on VAL only;
+  TEST once per final model (the three classifiers, the tuned classifier, the semantic and the instance model). No decision was changed after seeing TEST.</li>
+<li><strong>Seeds:</strong> 42 for the split (Milestone 1), for <code>torch.manual_seed</code> before every training run and for the random search.</li>
+<li><strong>Hardware:</strong> Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, 15.7 GB RAM, no GPU; PyTorch 2.15.0 on CPU.</li>
+<li><strong>Time budget:</strong> classifiers 20, 46 and 29 minutes (both trials), random search
+  88 minutes, final tuned run 17 minutes, semantic model 52 minutes and Mask R-CNN
+  168 minutes, about 7.0 hours of CPU time in total.
+  Inference times are measured on the same CPU, per image, over the whole TEST set.</li>
+</ul>
+<h2 id="s12">5 Results</h2>
+<h3 id="s13">5.1 Classifiers (Table 2.1)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Model</th>
+<th style="white-space:nowrap">VAL acc</th>
+<th style="white-space:nowrap">VAL F1</th>
+<th style="white-space:nowrap">TEST acc</th>
+<th style="white-space:nowrap">TEST F1</th>
+<th style="white-space:nowrap">Params (M)</th>
+<th style="white-space:nowrap">Trainable (M)</th>
+<th style="white-space:nowrap">Size (MB)</th>
+<th style="white-space:nowrap">Training (min)</th>
+<th style="white-space:nowrap">Inference (ms/img)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">EfficientNet-B0 (CNN)</td>
+<td style="white-space:nowrap">94.2 %</td>
+<td style="white-space:nowrap">94.1 %</td>
+<td style="white-space:nowrap">92.9 %</td>
+<td style="white-space:nowrap">92.7 %</td>
+<td style="white-space:nowrap">4.1</td>
+<td style="white-space:nowrap">1.2</td>
+<td style="white-space:nowrap">16</td>
+<td style="white-space:nowrap">20</td>
+<td style="white-space:nowrap">25</td>
+</tr>
+<tr>
+<td>Swin-Tiny (transformer)</td>
+<td style="white-space:nowrap">94.6 %</td>
+<td style="white-space:nowrap">94.6 %</td>
+<td style="white-space:nowrap">93.1 %</td>
+<td style="white-space:nowrap">92.9 %</td>
+<td style="white-space:nowrap">27.5</td>
+<td style="white-space:nowrap">15.4</td>
+<td style="white-space:nowrap">110</td>
+<td style="white-space:nowrap">46</td>
+<td style="white-space:nowrap">67</td>
+</tr>
+<tr>
+<td>ConvNeXt-Tiny (our choice)</td>
+<td style="white-space:nowrap">95.8 %</td>
+<td style="white-space:nowrap">95.8 %</td>
+<td style="white-space:nowrap">93.8 %</td>
+<td style="white-space:nowrap">93.6 %</td>
+<td style="white-space:nowrap">27.8</td>
+<td style="white-space:nowrap">15.5</td>
+<td style="white-space:nowrap">111</td>
+<td style="white-space:nowrap">29</td>
+<td style="white-space:nowrap">41</td>
+</tr>
+<tr>
+<td>M1 best: K-NN on transformer features (K=3, cosine)</td>
+<td style="white-space:nowrap">91.3 %</td>
+<td style="white-space:nowrap">91.2 %</td>
+<td style="white-space:nowrap">89.5 %</td>
+<td style="white-space:nowrap">89.2 %</td>
+<td style="white-space:nowrap">27.5</td>
+<td style="white-space:nowrap">0.0</td>
+<td style="white-space:nowrap">110</td>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">44</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab3">Table 3: Table 2.1, the three fine-tuned networks and the best Milestone 1 K-NN (training time of the K-NN = extracting the TRAIN features)</div>
+<p>All three networks beat the Milestone 1 K-NN by 3.4 to 4.3 points on TEST. The frozen backbone of Milestone 1 describes images in general
+ImageNet terms, while the fine-tuned last blocks learn exactly the differences between the 37 breeds. ConvNeXt-Tiny is best on VAL and TEST,
+but the three networks are within one point of each other, less than the standard error of VAL (about ±0.8 points with 736 images), so the
+CNN-versus-transformer choice is not decisive at this size. EfficientNet-B0 is seven times smaller and about twice as fast as the other two
+for a loss of one point; Swin-Tiny is the slowest at inference on a CPU because of its attention layers.</p>
+<figure class=""><img alt="Training and validation accuracy of the three networks for both learning rates" src="../../results/milestone2/figures/fig8_classifier_curves.png"/><div class="cap" id="fig2">Figure 2: Training and validation accuracy of the three networks for both learning rates</div></figure>
+<p>The curves show that every network is already near its best VAL accuracy after one or two epochs, which is the effect of pretraining. TRAIN
+accuracy approaches 100 % while VAL stays at 94 to 96 %: there is mild over-fitting, and keeping the best VAL epoch protects against it.
+The higher learning rate (10⁻³) won for all three networks.</p>
+<figure class="big"><img alt="TEST confusion matrices of the three networks (rows normalised)" src="../../results/milestone2/figures/fig9_classifier_confusions.png"/><div class="cap" id="fig3">Figure 3: TEST confusion matrices of the three networks (rows normalised)</div></figure>
+<p>The confusion matrices are strongly diagonal. The remaining errors are concentrated in a few pairs of visually similar breeds of the same species,
+not spread over all classes as with the handcrafted features of Milestone 1.</p>
+<h3 id="s14">5.2 Hyper-parameter tuning (Table 2.4)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Trial</th>
+<th style="white-space:nowrap">lr</th>
+<th style="white-space:nowrap">weight decay</th>
+<th style="white-space:nowrap">batch</th>
+<th style="white-space:nowrap">dropout</th>
+<th style="white-space:nowrap">label smoothing</th>
+<th style="white-space:nowrap">min crop</th>
+<th style="white-space:nowrap">blocks</th>
+<th style="white-space:nowrap">epochs</th>
+<th style="white-space:nowrap">VAL acc</th>
+<th style="white-space:nowrap">min</th>
+<th style="white-space:nowrap">TEST acc / F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">0.0001</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">64</td>
+<td style="white-space:nowrap">0.2</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.3</td>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">91.4 %</td>
+<td style="white-space:nowrap">8.9</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">0.0003</td>
+<td style="white-space:nowrap">0.01</td>
+<td style="white-space:nowrap">64</td>
+<td style="white-space:nowrap">0.4</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.9</td>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">94.8 %</td>
+<td style="white-space:nowrap">8.6</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">0.003</td>
+<td style="white-space:nowrap">0.01</td>
+<td style="white-space:nowrap">32</td>
+<td style="white-space:nowrap">0.4</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">0.3</td>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">95.0 %</td>
+<td style="white-space:nowrap">8.5</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">4</td>
+<td style="white-space:nowrap">0.003</td>
+<td style="white-space:nowrap">0.05</td>
+<td style="white-space:nowrap">32</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.6</td>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">93.6 %</td>
+<td style="white-space:nowrap">8.6</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">5</td>
+<td style="white-space:nowrap">0.0001</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">16</td>
+<td style="white-space:nowrap">0.2</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">0.9</td>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">95.2 %</td>
+<td style="white-space:nowrap">8.4</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">6</td>
+<td style="white-space:nowrap">0.0001</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">64</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">0.3</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">94.3 %</td>
+<td style="white-space:nowrap">12.1</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">7</td>
+<td style="white-space:nowrap">0.001</td>
+<td style="white-space:nowrap">0.05</td>
+<td style="white-space:nowrap">64</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.2</td>
+<td style="white-space:nowrap">0.3</td>
+<td style="white-space:nowrap">1</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">94.6 %</td>
+<td style="white-space:nowrap">6.6</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><strong>8</strong></td>
+<td style="white-space:nowrap">0.0003</td>
+<td style="white-space:nowrap">0.05</td>
+<td style="white-space:nowrap">16</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.6</td>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap"><strong>96.2 %</strong></td>
+<td style="white-space:nowrap">6.6</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">9</td>
+<td style="white-space:nowrap">0.003</td>
+<td style="white-space:nowrap">0.05</td>
+<td style="white-space:nowrap">16</td>
+<td style="white-space:nowrap">0.2</td>
+<td style="white-space:nowrap">0.1</td>
+<td style="white-space:nowrap">0.3</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">2.7 %</td>
+<td style="white-space:nowrap">10.2</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">10</td>
+<td style="white-space:nowrap">0.001</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">64</td>
+<td style="white-space:nowrap">0.4</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.9</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">92.7 %</td>
+<td style="white-space:nowrap">9.9</td>
+<td style="white-space:nowrap">–</td>
+</tr>
+<tr>
+<td style="white-space:nowrap"><strong>final</strong></td>
+<td style="white-space:nowrap">0.0003</td>
+<td style="white-space:nowrap">0.05</td>
+<td style="white-space:nowrap">16</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0</td>
+<td style="white-space:nowrap">0.6</td>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">6</td>
+<td style="white-space:nowrap"><strong>95.8 %</strong></td>
+<td style="white-space:nowrap">17.4</td>
+<td style="white-space:nowrap">93.8 % / 93.7 %</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab4">Table 4: Table 2.4, every random-search trial on ConvNeXt-Tiny (3 epochs each) and the chosen setting retrained with the full budget (bold)</div>
+<p>Trial 8 gave the highest VAL accuracy (96.2 %): learning rate 0.0003, weight decay
+0.05, batch size 16, no dropout, no label smoothing, crop scale 0.6 and two fine-tuned blocks.
+Retrained for 6 epochs it reached 95.8 % on VAL and <strong>93.8 % on TEST (93.7 % macro-F1)</strong>, the same TEST accuracy
+as the untuned ConvNeXt-Tiny. Trial 9 diverged (2.7 %): the largest learning rate (0.003) together with three fine-tuned blocks made the updates too large. The learning
+rate is therefore the most sensitive hyper-parameter; two fine-tuned blocks were better than one (too little capacity) and than three (slower and
+less stable); dropout and label smoothing changed VAL accuracy by less than one point.</p>
+<figure class=""><img alt="VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)" src="../../results/milestone2/figures/fig10_val_accuracy_vs_hyperparameters.png"/><div class="cap" id="fig4">Figure 4: VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)</div></figure>
+<figure class=""><img alt="Training and validation accuracy of the tuned ConvNeXt-Tiny" src="../../results/milestone2/figures/fig10b_tuned_curve.png"/><div class="cap" id="fig5">Figure 5: Training and validation accuracy of the tuned ConvNeXt-Tiny</div></figure>
+<figure class=""><img alt="TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)" src="../../results/milestone2/figures/fig11_tuned_predictions.png"/><div class="cap" id="fig6">Figure 6: TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)</div></figure>
+<h3 id="s15">5.3 Semantic segmentation (Table 2.2)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Setting</th>
+<th style="white-space:nowrap">Best epoch</th>
+<th style="white-space:nowrap">VAL mean IoU</th>
+<th style="white-space:nowrap">Training (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">lr = 0.001</td>
+<td style="white-space:nowrap">6</td>
+<td style="white-space:nowrap">76.0 %</td>
+<td style="white-space:nowrap">27</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">lr = 0.0003</td>
+<td style="white-space:nowrap">6</td>
+<td style="white-space:nowrap">77.7 %</td>
+<td style="white-space:nowrap">25</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab5">Table 5: Settings tried on VAL for DeepLabV3</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Split</th>
+<th style="white-space:nowrap">Mean IoU</th>
+<th style="white-space:nowrap">IoU pet</th>
+<th style="white-space:nowrap">IoU background</th>
+<th style="white-space:nowrap">IoU border</th>
+<th style="white-space:nowrap">Pixel accuracy</th>
+<th style="white-space:nowrap">Inference (ms/img)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">VAL</td>
+<td style="white-space:nowrap">77.7 %</td>
+<td style="white-space:nowrap">87.0 %</td>
+<td style="white-space:nowrap">93.4 %</td>
+<td style="white-space:nowrap">52.7 %</td>
+<td style="white-space:nowrap">92.4 %</td>
+<td style="white-space:nowrap">32</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">TEST</td>
+<td style="white-space:nowrap">78.1 %</td>
+<td style="white-space:nowrap">86.7 %</td>
+<td style="white-space:nowrap">93.1 %</td>
+<td style="white-space:nowrap">54.5 %</td>
+<td style="white-space:nowrap">92.4 %</td>
+<td style="white-space:nowrap">31</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab6">Table 6: Table 2.2, DeepLabV3-MobileNetV3 with learning rate 0.0003 and epoch 6; training time 52 minutes for both settings</div>
+<p>The smaller learning rate won, and for both settings the best epoch was the last one, so a longer budget would probably still help. Pet and
+background are segmented well; the border is the hard class (54.5 % IoU) because it is a thin band in which a one-pixel shift
+changes the IoU a lot and whose exact position is ambiguous even for the annotators. This is why the mean IoU is much lower than the pixel
+accuracy, which is dominated by the background (58 % of the pixels).</p>
+<h3 id="s16">5.4 Instance segmentation (Table 2.3)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Setting</th>
+<th style="white-space:nowrap">Best epoch</th>
+<th style="white-space:nowrap">VAL mask AP</th>
+<th style="white-space:nowrap">VAL box AP</th>
+<th style="white-space:nowrap">Training (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">lr = 0.01</td>
+<td style="white-space:nowrap">3</td>
+<td style="white-space:nowrap">80.9 %</td>
+<td style="white-space:nowrap">70.0 %</td>
+<td style="white-space:nowrap">84</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">lr = 0.005</td>
+<td style="white-space:nowrap">2</td>
+<td style="white-space:nowrap">80.6 %</td>
+<td style="white-space:nowrap">71.2 %</td>
+<td style="white-space:nowrap">84</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab7">Table 7: Settings tried on VAL for Mask R-CNN</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Split</th>
+<th style="white-space:nowrap">Box AP@0.5</th>
+<th style="white-space:nowrap">Box AP@0.5:0.95</th>
+<th style="white-space:nowrap">Mask AP@0.5</th>
+<th style="white-space:nowrap">Mask AP@0.5:0.95</th>
+<th style="white-space:nowrap">Inference (ms/img)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">VAL</td>
+<td style="white-space:nowrap">97.8 %</td>
+<td style="white-space:nowrap">70.0 %</td>
+<td style="white-space:nowrap">99.0 %</td>
+<td style="white-space:nowrap">80.9 %</td>
+<td style="white-space:nowrap">141</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">TEST</td>
+<td style="white-space:nowrap">98.6 %</td>
+<td style="white-space:nowrap">75.2 %</td>
+<td style="white-space:nowrap">98.7 %</td>
+<td style="white-space:nowrap">80.5 %</td>
+<td style="white-space:nowrap">141</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab8">Table 8: Table 2.3, Mask R-CNN with learning rate 0.01 and epoch 3; training time 168 minutes for both settings</div>
+<p>At IoU 0.5 the model finds almost every pet (box and mask AP near 99 %); the averages over 0.5:0.95 are lower because they also demand tight
+boundaries. Mask AP is higher than box AP: the box is derived from the extreme points of the mask (tail, ears, paws), so a small error at the
+outline moves the box edge more than it changes the mask. Mask R-CNN is about 4.6 times slower than the semantic model.</p>
+<figure class=""><img alt="Training loss and VAL metric of the two segmentation models" src="../../results/milestone2/figures/fig13_segmentation_curves.png"/><div class="cap" id="fig7">Figure 7: Training loss and VAL metric of the two segmentation models</div></figure>
+<h3 id="s17">5.5 Semantic versus instance masks on TEST</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Model</th>
+<th>Pet IoU (all TEST pixels)</th>
+<th style="white-space:nowrap">Mean pet IoU per image</th>
+<th style="white-space:nowrap">Strict pet-class IoU</th>
+<th style="white-space:nowrap">Images where better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">Semantic (DeepLabV3)</td>
+<td style="white-space:nowrap">90.6 %</td>
+<td style="white-space:nowrap">89.7 %</td>
+<td style="white-space:nowrap">86.7 %</td>
+<td style="white-space:nowrap">2167</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">Instance (Mask R-CNN)</td>
+<td style="white-space:nowrap">89.8 %</td>
+<td style="white-space:nowrap">89.4 %</td>
+<td style="white-space:nowrap">–</td>
+<td style="white-space:nowrap">1495</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab9">Table 9: Pet IoU of both models on the same 3,669 TEST images (pet = pet + border for both, as Mask R-CNN was trained on merged masks)</div>
+<p>Both models reach about 90 % pet IoU. The semantic model is slightly better overall because it predicts every pixel at full resolution, while
+Mask R-CNN predicts a 28 × 28 mask inside each box and upsamples it, which blurs thin parts. Mask R-CNN is better when the background resembles
+the animal: it first localises one object and then cuts it out. Its failure mode is a missed detection, which gives an IoU of zero.</p>
+<figure class=""><img alt="TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)" src="../../results/milestone2/figures/fig12_segmentation_examples.png"/><div class="cap" id="fig8">Figure 8: TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)</div></figure>
+<h3 id="s18">5.6 Accuracy against cost across both milestones</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Milestone</th>
+<th style="white-space:nowrap">Configuration</th>
+<th style="white-space:nowrap">TEST accuracy</th>
+<th style="white-space:nowrap">ms per image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on color</td>
+<td style="white-space:nowrap">5.4 %</td>
+<td style="white-space:nowrap">3.0</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on lbp</td>
+<td style="white-space:nowrap">6.4 %</td>
+<td style="white-space:nowrap">1.2</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on glcm</td>
+<td style="white-space:nowrap">5.5 %</td>
+<td style="white-space:nowrap">2.0</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on hog</td>
+<td style="white-space:nowrap">9.3 %</td>
+<td style="white-space:nowrap">0.5</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on pooled_hog</td>
+<td style="white-space:nowrap">6.0 %</td>
+<td style="white-space:nowrap">0.5</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on handcrafted</td>
+<td style="white-space:nowrap">10.3 %</td>
+<td style="white-space:nowrap">6.8</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on transformer</td>
+<td style="white-space:nowrap">89.5 %</td>
+<td style="white-space:nowrap">44.1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on bovw</td>
+<td style="white-space:nowrap">9.5 %</td>
+<td style="white-space:nowrap">13.0</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on ALL</td>
+<td style="white-space:nowrap">75.3 %</td>
+<td style="white-space:nowrap">63.9</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on mRMR k=20</td>
+<td style="white-space:nowrap">78.7 %</td>
+<td style="white-space:nowrap">44.1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on mRMR k=50</td>
+<td style="white-space:nowrap">87.2 %</td>
+<td style="white-space:nowrap">44.1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M1</td>
+<td style="white-space:nowrap">K-NN on mRMR k=100</td>
+<td style="white-space:nowrap">89.3 %</td>
+<td style="white-space:nowrap">44.1</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M2</td>
+<td style="white-space:nowrap">EfficientNet-B0 (CNN)</td>
+<td style="white-space:nowrap">92.9 %</td>
+<td style="white-space:nowrap">24.7</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M2</td>
+<td>Swin-Tiny (transformer)</td>
+<td style="white-space:nowrap">93.1 %</td>
+<td style="white-space:nowrap">67.3</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M2</td>
+<td>ConvNeXt-Tiny (our choice)</td>
+<td style="white-space:nowrap">93.8 %</td>
+<td style="white-space:nowrap">40.9</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">M2</td>
+<td style="white-space:nowrap">convnext_tiny tuned</td>
+<td style="white-space:nowrap">93.8 %</td>
+<td style="white-space:nowrap">42.0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab10">Table 10: Accuracy and time to classify one image on our CPU (Milestone 1: feature extraction + K-NN; Milestone 2: network forward pass)</div>
+<figure class=""><img alt="Accuracy against cost for every configuration of both milestones" src="../../results/milestone2/figures/fig14_accuracy_vs_cost.png"/><div class="cap" id="fig9">Figure 9: Accuracy against cost for every configuration of both milestones</div></figure>
+<p>The handcrafted features are the cheapest (1 to 7 ms) but reach only 5 to 10 %. The frozen Swin-T with K-NN was the big step (89.5 % at 44 ms).
+Fine-tuning adds 3 to 4 points: EfficientNet-B0 is the best trade-off (92.9 % at 25 ms, both faster and more accurate than the Milestone 1 best),
+ConvNeXt-Tiny is the most accurate (93.8 % at 41 ms) and Swin-Tiny the most expensive (67 ms) without being more accurate. The price of
+fine-tuning is training time: 20 to 46 minutes per network on the CPU, against about two minutes of feature extraction in Milestone 1.</p>
+<h2 id="s19">6 Discussion</h2>
+<p><strong>What worked.</strong> Fine-tuning only the last two blocks gave 93 to 94 % TEST accuracy in 20 to 46 minutes of CPU training per network.
+Pretraining did most of the work: every model was close to its best VAL score after one or two epochs. Early stopping on VAL with the best
+epoch kept handled the over-fitting visible in the curves. Both segmentation models reach about 90 % IoU for the whole animal.</p>
+<p><strong>What did not work.</strong> The random search did not improve TEST accuracy: the default setting was already good and the differences between
+settings are about the size of the VAL noise. A large learning rate with more fine-tuned blocks made training diverge. The border class of
+the trimap remains hard (54.5 % IoU).</p>
+<p><strong>Accuracy versus cost.</strong> For a CPU or a phone, EfficientNet-B0 gives the best accuracy per millisecond. For segmentation, the semantic model
+is both more accurate overall and about five times faster; Mask R-CNN is worth its cost only when separate instances or boxes are needed.</p>
+<p><strong>Limitations.</strong> Everything ran on a 4-core CPU, so the budgets are small: two trials per classifier, ten 3-epoch search trials, six epochs
+for the semantic model (still improving), three epochs and 256-pixel images for Mask R-CNN. With 736 VAL images, differences below about one
+point are not significant. Fourteen trimaps contain no pet and were kept. The trimap labels one region for all animals in an image, so
+pictures with two pets have a single merged instance.</p>
+<h2 id="s20">7 Individual Contributions</h2>
+<div class="contrib">
+<p><strong>Milestone 2: Individual contributions</strong></p>
+<p>CSE480 Machine Vision, Fall 26 · Fine-tuned networks and segmentation on Oxford-IIIT Pet · Repository: <a href="https://github.com/A7MAD273/CSE480_Machine_Vision_M1">https://github.com/A7MAD273/CSE480_Machine_Vision_M1</a> (branch <code>main</code>, tag <code>m2-final</code>)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Part of Milestone 2</th>
+<th>Code</th>
+<th>Tables and figures</th>
+<th>Report sections</th>
+<th style="white-space:nowrap">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nowrap">1</td>
+<td><strong>B. The three classifiers and their cost</strong><br>Fine-tuning EfficientNet-B0, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 6 trials (2 learning rates each); parameters, size, training and inference time.<br><br><strong>Semantic segmentation (model)</strong><br>DeepLabV3 with a pretrained MobileNetV3-Large encoder for pet, background and border.</td>
+<td><code>step02_training_loop.py</code> (<code>build_classifier</code>, freezing, <code>predict</code>), <code>step03_cnn_efficientnet.py</code>, <code>step04_transformer_swin.py</code>, <code>step05_convnext.py</code>, <code>step06_compare_classifiers.py</code>, <code>build_model</code> in <code>step09_semantic_segmentation.py</code></td>
+<td>Table 2.1 (Table 3); Figure 1 (network block diagrams); Figure 3 (confusion matrices); Figure 6 (predictions)</td>
+<td>2.2, 3, 5.1</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">2</td>
+<td><strong>C. Hyperparameter search and accuracy vs cost</strong><br>Random search of 7 hyperparameters, 10 trials on VAL, the chosen setting retrained and evaluated on TEST once; accuracy against cost for both milestones.<br><br><strong>Semantic segmentation (training and results)</strong><br>Learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
+<td><code>step07_random_search.py</code>, <code>step08_final_tuned_model.py</code>, <code>step12_accuracy_vs_cost.py</code>, <code>step09_semantic_segmentation.py</code>, <code>notebooks/milestone2/member3_tuning_semantic_segmentation.ipynb</code></td>
+<td>Table 2.4 (Table 4); Figure 4 (VAL accuracy per hyperparameter); Figure 5 (tuned curve); Table 10 &amp; Figure 9 (accuracy vs cost); Table 2.2 (Tables 5–6); Figure 7, left half (DeepLabV3 curves)</td>
+<td>2.3, 2.4, 5.2, 5.3, 5.6</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">3</td>
+<td><strong>E. Instance segmentation and the comparison</strong><br>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with DeepLabV3 on the same TEST photos.</td>
+<td><code>step10_instance_segmentation.py</code>, <code>step11_compare_segmentation.py</code>, <code>notebooks/milestone2/member4_instance_segmentation_cost.ipynb</code></td>
+<td>Table 2.3 (Tables 7–8); Table 9 (pet IoU); Figure 1 (Mask R-CNN block diagram); Figure 7, right half (Mask R-CNN curves); Figure 8 (segmentation examples)</td>
+<td>2.5, 5.4, 5.5</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">4</td>
+<td><strong>A. Data and training core</strong><br>Image and mask caches (256×256), CPU batches and augmentation, the shared training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
+<td><code>step01_prepare_data.py</code>, <code>src/config.py</code>, <code>train_classifier</code> and <code>run_trials</code> in <code>step02_training_loop.py</code>, <code>tests/milestone2/test_milestone2.py</code>, <code>tools/milestone2/make_notebooks.py</code></td>
+<td>Figure 2 (classifier training curves); Table 12 (Appendix A); split and time-budget protocol</td>
+<td>1, 2.1, 4, Appendix A</td>
+<td class="share">25%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="together"><strong>Done together by all four:</strong> Section 1 (summary) and Section 6 (discussion), the final test run and report build, the <code>m2-final</code> tag, and the oral-exam rehearsal (each member questioned on parts that are not their own). Every member can explain and change any part of the code.</div>
+</div>
+<div class="cap" id="tab11">Table 11: Individual contributions to Milestone 2</div>
+<h2 id="s21">References</h2>
+<ol>
+<li id="ref1">O. M. Parkhi, A. Vedaldi, A. Zisserman and C. V. Jawahar, "Cats and dogs," in <em>Proc. IEEE CVPR</em>, 2012, pp. 3498–3505.</li>
+<li id="ref2">M. Tan and Q. V. Le, "EfficientNet: Rethinking model scaling for convolutional neural networks," in <em>Proc. ICML</em>, 2019, pp. 6105–6114.</li>
+<li id="ref3">Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin and B. Guo, "Swin Transformer: Hierarchical vision transformer using shifted windows," in <em>Proc. IEEE/CVF ICCV</em>, 2021, pp. 10012–10022.</li>
+<li id="ref4">Z. Liu, H. Mao, C.-Y. Wu, C. Feichtenhofer, T. Darrell and S. Xie, "A ConvNet for the 2020s," in <em>Proc. IEEE/CVF CVPR</em>, 2022, pp. 11976–11986.</li>
+<li id="ref5">L.-C. Chen, G. Papandreou, F. Schroff and H. Adam, "Rethinking atrous convolution for semantic image segmentation," arXiv:1706.05587, 2017.</li>
+<li id="ref6">A. Howard et al., "Searching for MobileNetV3," in <em>Proc. IEEE/CVF ICCV</em>, 2019, pp. 1314–1324.</li>
+<li id="ref7">K. He, G. Gkioxari, P. Dollár and R. Girshick, "Mask R-CNN," in <em>Proc. IEEE ICCV</em>, 2017, pp. 2961–2969.</li>
+<li id="ref8">T.-Y. Lin et al., "Microsoft COCO: Common objects in context," in <em>Proc. ECCV</em>, 2014, pp. 740–755.</li>
+<li id="ref9">I. Loshchilov and F. Hutter, "Decoupled weight decay regularization," in <em>Proc. ICLR</em>, 2019.</li>
+<li id="ref10">J. Bergstra and Y. Bengio, "Random search for hyper-parameter optimization," <em>J. Mach. Learn. Res.</em>, vol. 13, pp. 281–305, 2012.</li>
+</ol>
+<h2 id="s22">Appendix A: Repository and Reproduction</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th style="white-space:nowrap">Step</th>
+<th style="white-space:nowrap">File (<code>src/milestone2/</code>)</th>
+<th style="white-space:nowrap">Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="white-space:nowrap">01</td>
+<td style="white-space:nowrap"><code>step01_prepare_data.py</code></td>
+<td><code>data/cache/m2_images_256.npy</code>, <code>m2_masks_256.npy</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap">02</td>
+<td><code>step02_training_loop.py</code></td>
+<td>shared training and evaluation functions</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">03–05</td>
+<td><code>step03_cnn_efficientnet.py</code>, <code>step04_transformer_swin.py</code>, <code>step05_convnext.py</code></td>
+<td><code>results/milestone2/classifiers/</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap">06</td>
+<td><code>step06_compare_classifiers.py</code></td>
+<td><code>table_2_1_classifiers.csv</code>, figures 8–9</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">07–08</td>
+<td><code>step07_random_search.py</code>, <code>step08_final_tuned_model.py</code></td>
+<td><code>table_2_4_hyperparameter_search.csv</code>, figures 10–11</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">09</td>
+<td><code>step09_semantic_segmentation.py</code></td>
+<td><code>table_2_2_semantic_segmentation.csv</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap">10</td>
+<td><code>step10_instance_segmentation.py</code></td>
+<td><code>table_2_3_instance_segmentation.csv</code></td>
+</tr>
+<tr>
+<td style="white-space:nowrap">11</td>
+<td><code>step11_compare_segmentation.py</code></td>
+<td><code>table_2_3b_pet_iou_comparison.csv</code>, figures 12–13</td>
+</tr>
+<tr>
+<td style="white-space:nowrap">12</td>
+<td><code>step12_accuracy_vs_cost.py</code></td>
+<td><code>table_2_5_accuracy_vs_cost.csv</code>, figures 14–15</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cap" id="tab12">Table 12: The twelve numbered steps of Milestone 2 and their outputs</div>
+<p>Each team member runs three steps from one notebook in <code>notebooks/milestone2/</code> (<code>member1</code> to <code>member4</code>). The notebooks read the saved
+results in a few seconds; setting <code>RETRAIN = True</code> trains again. Trained weights are written to <code>data/weights/</code> and are not committed.
+This report is rebuilt with <code>python -m src.milestone2.build_report</code>.</p>
+</article></main>
+<dialog id="zoom" aria-label="Enlarged figure"><img alt=""></dialog>
+<script>
+const menu = document.getElementById('menu'), links = [...menu.querySelectorAll('nav a')];
+const article = document.querySelector('article');
+
+// Turn "Table 3", "Figure 2" and "[4]" in the text into links.
+const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT), nodes = [];
+while (walker.nextNode()) {
+  if (!walker.currentNode.parentElement.closest('a,h2,h3,code,.cap,.cover')) nodes.push(walker.currentNode);
+}
+for (const node of nodes) {
+  const parts = node.data.split(/((?:Table|Figure) \d+(?![.\d])|\[\d+\])/);
+  if (parts.length < 2) continue;
+  node.replaceWith(...parts.map(text => {
+    const m = text.match(/^(?:(Table|Figure) |\[)(\d+)\]?$/);
+    const id = m && ({Table: 'tab', Figure: 'fig'}[m[1]] || 'ref') + m[2];
+    if (!m || !document.getElementById(id)) return text;
+    const a = document.createElement('a');
+    a.href = '#' + id; a.textContent = text;
+    return a;
+  }));
+}
+
+// Highlight the section being read.
+const heads = [...article.querySelectorAll('h2,h3')];
+let current = null;
+function keepVisible(a) {
+  const list = a.closest('nav'), box = list.getBoundingClientRect(), item = a.getBoundingClientRect();
+  if (item.top < box.top) list.scrollTop -= box.top - item.top + 40;
+  if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom + 40;
+}
+function mark() {
+  let head = heads[0];
+  for (const h of heads) if (h.getBoundingClientRect().top < 60) head = h;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) head = heads[heads.length - 1];
+  if (head === current) return;
+  current = head;
+  for (const a of links) {
+    const on = a.hash === '#' + head.id;
+    a.classList.toggle('on', on);
+    if (on) { a.setAttribute('aria-current', 'true'); keepVisible(a); }
+    else a.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll', mark, {passive: true});
+addEventListener('resize', mark);
+mark();
+
+// Filter the menu.
+const lists = [...menu.querySelectorAll('details')];
+document.getElementById('find').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const a of links) a.hidden = !a.textContent.toLowerCase().includes(q);
+  for (const d of lists) { d.hidden = ![...d.querySelectorAll('a')].some(a => !a.hidden); d.open = !!q; }
+  document.getElementById('none').hidden = links.some(a => !a.hidden);
+});
+
+// Menu button on small screens.
+const button = document.getElementById('open');
+const show = on => { document.body.classList.toggle('menu', on); button.setAttribute('aria-expanded', on); };
+button.addEventListener('click', e => { e.stopPropagation(); show(true); });
+document.addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('a')) show(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
+
+// Click a figure to enlarge it.
+const zoom = document.getElementById('zoom');
+article.addEventListener('click', e => {
+  if (!e.target.matches('figure img')) return;
+  zoom.firstElementChild.src = e.target.src;
+  zoom.firstElementChild.alt = e.target.alt;
+  zoom.showModal();
+});
+zoom.addEventListener('click', () => zoom.close());
+</script>
+</body></html>

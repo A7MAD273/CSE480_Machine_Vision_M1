@@ -6,7 +6,7 @@ Ain Shams University · Faculty of Engineering · Mechatronics Engineering Depar
 
 > 📊 An interactive walkthrough of every stage (in Arabic) is in [`dashboard/milestone1/index.html`](dashboard/milestone1/index.html). Open it in a browser.
 >
-> 📄 Reports: [`report/milestone1/milestone1_report.pdf`](report/milestone1/milestone1_report.pdf) and [`report/milestone2/milestone2_report.pdf`](report/milestone2/milestone2_report.pdf).
+> 📄 Reports: [`report/milestone1/milestone1_report.pdf`](report/milestone1/milestone1_report.pdf) and [`report/milestone2/milestone2_report.pdf`](report/milestone2/milestone2_report.pdf). Web version with a side menu: `report/milestone2/milestone2_report_web.html` (open it in a browser after cloning; rebuild with `python -m src.milestone2.build_report_web`).
 
 ---
 
