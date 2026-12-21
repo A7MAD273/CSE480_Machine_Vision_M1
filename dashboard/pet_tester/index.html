@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet Tester · CSE480 Milestone 2</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Pet Tester</h1>
+  <p>Try our five trained networks on any cat or dog photo</p>
+  <nav>
+    <a href="../../report/milestone2/milestone2_report_web.html">Read the report</a>
+  </nav>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-label="Photo">
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="28" rx="6" ry="8"/><ellipse cx="26" cy="15" rx="6" ry="9"/><ellipse cx="40" cy="15" rx="6" ry="9"/><ellipse cx="51" cy="28" rx="6" ry="8"/><path d="M32 29c-9 0-18 11-18 19 0 6 5 8 9 7 3-1 6-2 9-2s6 1 9 2c4 1 9-1 9-7 0-8-9-19-18-19z"/></g></svg>
+      <h2>Drop a cat or dog photo here</h2>
+      <button class="primary" id="choose">Choose a photo</button>
+      <p>or pick one from the gallery below</p>
+    </div>
+    <div class="picture" id="picture" hidden><canvas id="canvas"></canvas></div>
+    <div class="tools" id="tools" hidden>
+      <div class="segmented" id="views" role="group" aria-label="What to draw on the photo">
+        <button data-view="photo">Photo</button>
+        <button data-view="semantic">Pixel classes</button>
+        <button data-view="instance">Each pet</button>
+        <button data-view="truth">True mask</button>
+      </div>
+      <label class="slider">Overlay <input type="range" id="opacity" min="10" max="100" value="55"></label>
+      <button class="plain" id="another">Another photo</button>
+    </div>
+    <div class="legend" id="legend" hidden></div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+
+  <section class="results" aria-label="Results">
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div id="classifiers"></div>
+    <div class="finds" id="segmenters"></div>
+  </section>
+
+  <section class="gallery" aria-label="Gallery">
+    <div class="gallery-head">
+      <h2>Gallery</h2>
+      <div class="segmented" id="filter" role="group" aria-label="Show">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="cat" aria-pressed="false">Cats</button>
+        <button data-filter="dog" aria-pressed="false">Dogs</button>
+      </div>
+      <button class="plain" id="random">Surprise me</button>
+      <p>One random TEST photo per breed. The networks never trained on these.</p>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+</main>
+
+<footer>Everything runs inside your browser and no photo leaves your computer. Gallery photos: Oxford-IIIT Pet dataset, CC BY-SA 4.0.</footer>
+<div class="dropping" id="dropping" hidden>Drop it</div>
+
+<script src="models/manifest.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/loader.js"></script>
+<script src="js/resize.js"></script>
+<script src="js/worker.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
