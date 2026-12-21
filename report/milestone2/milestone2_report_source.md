@@ -94,7 +94,7 @@ and weight decay 10⁻⁴, batch size 4; two learning rates (0.01 and 0.005) for
 highest VAL mask AP. Box AP and mask AP at IoU 0.5 and averaged over IoU 0.5:0.95 are computed with the COCO evaluator of torchmetrics.
 
 ## 3 Network Architectures
-![Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new](../results/milestone2/figures/fig15_network_diagrams.png)
+![Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new](../../results/milestone2/figures/fig15_network_diagrams.png)
 
 | Network | Input → output | Parameters (trainable) | Pretrained on | Frozen | Fine-tuned | New head |
 |---|---|---|---|---|---|---|
@@ -134,13 +134,13 @@ but the three networks are within one point of each other, less than the standar
 CNN-versus-transformer choice is not decisive at this size. EfficientNet-B0 is seven times smaller and about twice as fast as the other two
 for a loss of one point; Swin-Tiny is the slowest at inference on a CPU because of its attention layers.
 
-![Training and validation accuracy of the three networks for both learning rates](../results/milestone2/figures/fig8_classifier_curves.png)
+![Training and validation accuracy of the three networks for both learning rates](../../results/milestone2/figures/fig8_classifier_curves.png)
 
 The curves show that every network is already near its best VAL accuracy after one or two epochs, which is the effect of pretraining. TRAIN
 accuracy approaches 100 % while VAL stays at 94 to 96 %: there is mild over-fitting, and keeping the best VAL epoch protects against it.
 The higher learning rate (10⁻³) won for all three networks.
 
-![TEST confusion matrices of the three networks (rows normalised)](../results/milestone2/figures/fig9_classifier_confusions.png)
+![TEST confusion matrices of the three networks (rows normalised)](../../results/milestone2/figures/fig9_classifier_confusions.png)
 
 The confusion matrices are strongly diagonal. The remaining errors are concentrated in a few pairs of visually similar breeds of the same species,
 not spread over all classes as with the handcrafted features of Milestone 1.
@@ -169,11 +169,11 @@ as the untuned ConvNeXt-Tiny. Trial 9 diverged (2.7 %): the largest learning rat
 rate is therefore the most sensitive hyper-parameter; two fine-tuned blocks were better than one (too little capacity) and than three (slower and
 less stable); dropout and label smoothing changed VAL accuracy by less than one point.
 
-![VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)](../results/milestone2/figures/fig10_val_accuracy_vs_hyperparameters.png)
+![VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)](../../results/milestone2/figures/fig10_val_accuracy_vs_hyperparameters.png)
 
-![Training and validation accuracy of the tuned ConvNeXt-Tiny](../results/milestone2/figures/fig10b_tuned_curve.png)
+![Training and validation accuracy of the tuned ConvNeXt-Tiny](../../results/milestone2/figures/fig10b_tuned_curve.png)
 
-![TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)](../results/milestone2/figures/fig11_tuned_predictions.png)
+![TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)](../../results/milestone2/figures/fig11_tuned_predictions.png)
 
 ### 5.3 Semantic segmentation (Table 2.2)
 | Setting | Best epoch | VAL mean IoU | Training (min) |
@@ -214,7 +214,7 @@ At IoU 0.5 the model finds almost every pet (box and mask AP near 99 %); the ave
 boundaries. Mask AP is higher than box AP: the box is derived from the extreme points of the mask (tail, ears, paws), so a small error at the
 outline moves the box edge more than it changes the mask. Mask R-CNN is about 4.6 times slower than the semantic model.
 
-![Training loss and VAL metric of the two segmentation models](../results/milestone2/figures/fig13_segmentation_curves.png)
+![Training loss and VAL metric of the two segmentation models](../../results/milestone2/figures/fig13_segmentation_curves.png)
 
 ### 5.5 Semantic versus instance masks on TEST
 | Model | Pet IoU (all TEST pixels) | Mean pet IoU per image | Strict pet-class IoU | Images where better |
@@ -228,7 +228,7 @@ Both models reach about 90 % pet IoU. The semantic model is slightly better over
 Mask R-CNN predicts a 28 × 28 mask inside each box and upsamples it, which blurs thin parts. Mask R-CNN is better when the background resembles
 the animal: it first localises one object and then cuts it out. Its failure mode is a missed detection, which gives an IoU of zero.
 
-![TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)](../results/milestone2/figures/fig12_segmentation_examples.png)
+![TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)](../../results/milestone2/figures/fig12_segmentation_examples.png)
 
 ### 5.6 Accuracy against cost across both milestones
 | Milestone | Configuration | TEST accuracy | ms per image |
@@ -252,7 +252,7 @@ the animal: it first localises one object and then cuts it out. Its failure mode
 
 Table: Accuracy and time to classify one image on our CPU (Milestone 1: feature extraction + K-NN; Milestone 2: network forward pass)
 
-![Accuracy against cost for every configuration of both milestones](../results/milestone2/figures/fig14_accuracy_vs_cost.png)
+![Accuracy against cost for every configuration of both milestones](../../results/milestone2/figures/fig14_accuracy_vs_cost.png)
 
 The handcrafted features are the cheapest (1 to 7 ms) but reach only 5 to 10 %. The frozen Swin-T with K-NN was the big step (89.5 % at 44 ms).
 Fine-tuning adds 3 to 4 points: EfficientNet-B0 is the best trade-off (92.9 % at 25 ms, both faster and more accurate than the Milestone 1 best),
