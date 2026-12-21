@@ -1,1 +1,1 @@
-window.PET_MODELS = {"efficientnet_b0": {"parts": 1, "bytes": 4404152}, "swin_t": {"parts": 2, "bytes": 29499431}, "convnext_tiny": {"parts": 2, "bytes": 28355937}, "deeplabv3": {"parts": 1, "bytes": 11275853}, "maskrcnn": {"parts": 3, "bytes": 44738715}};
+window.PET_MODELS = {"efficientnet_b0": {"parts": 1, "bytes": 4452947}, "swin_t": {"parts": 2, "bytes": 28725300}, "convnext_tiny": {"parts": 2, "bytes": 28446986}, "deeplabv3": {"parts": 1, "bytes": 11302071}, "maskrcnn": {"parts": 3, "bytes": 44728482}};

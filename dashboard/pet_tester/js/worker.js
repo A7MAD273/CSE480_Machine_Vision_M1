@@ -1,52 +1,60 @@
-// Code that runs one network in the background, so the page never freezes.
-// Each network gets its own worker; the function below becomes the worker's whole program.
+// Code that runs the networks in the background, so the page never freezes.
+// The function below becomes the worker's whole program.
 
 function networkWorker() {
-  let session = null;
+  const sessions = {};
+  let options = null;
 
-  const decode = texts => {
-    const pieces = texts.map(atob);
-    const bytes = new Uint8Array(pieces.reduce((n, p) => n + p.length, 0));
-    let at = 0;
-    for (const p of pieces) for (let i = 0; i < p.length; i++) bytes[at++] = p.charCodeAt(i);
-    return bytes;
-  };
-  const link = texts => URL.createObjectURL(new Blob([decode(texts)], { type: "text/javascript" }));
-
-  async function start({ runtime, model }) {
+  async function start({ runtime, device }) {
+    const link = bytes => URL.createObjectURL(new Blob([bytes], { type: "text/javascript" }));
     importScripts(link(runtime.js));
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { mjs: link(runtime.mjs) };
-    ort.env.wasm.wasmBinary = decode(runtime.wasm);
+    ort.env.wasm.wasmBinary = runtime.wasm;
     ort.env.logLevel = "error";
-    session = await ort.InferenceSession.create(decode(model), { executionProviders: ["wasm"], logSeverityLevel: 3 });
+    if (device === "gpu") ort.env.webgpu.powerPreference = "high-performance";
+    options = { executionProviders: [device === "gpu" ? "webgpu" : "wasm"], logSeverityLevel: 3 };
   }
 
-  async function run({ image }) {
+  async function open({ name, model }) {
+    sessions[name] = await ort.InferenceSession.create(new Uint8Array(model), options);
+  }
+
+  async function run({ name, image }) {
     const begin = performance.now();
-    const result = await session.run({ image: new ort.Tensor("uint8", image, [256, 256, 3]) });
+    const result = await sessions[name].run({ image: new ort.Tensor("uint8", image, [256, 256, 3]) });
     const outputs = {};
-    for (const [name, tensor] of Object.entries(result)) outputs[name] = tensor.data;
+    for (const [key, tensor] of Object.entries(result)) outputs[key] = tensor.data;
     return { outputs, ms: performance.now() - begin };
   }
 
-  self.onmessage = async ({ data }) => {
-    try {
-      const answer = data.type === "start" ? await start(data) : await run(data);
-      self.postMessage({ id: data.id, answer });
-    } catch (error) {
-      self.postMessage({ id: data.id, error: String(error?.message ?? error) });
-    }
+  // One job at a time: the graphics card runtime cannot run two networks at once.
+  const jobs = { start, open, run };
+  let last = Promise.resolve();
+  self.onmessage = ({ data }) => {
+    last = last.then(async () => {
+      try {
+        self.postMessage({ id: data.id, answer: await jobs[data.type](data) });
+      } catch (error) {
+        self.postMessage({ id: data.id, error: String(error?.message ?? error) });
+      }
+    });
   };
 }
 
-// One network: loads its files on first use, then answers run(image) calls.
-class Network {
-  constructor(name) {
-    this.name = name;
+// A background worker with the ONNX runtime for one device.
+class Engine {
+  constructor(device) {
     this.waiting = new Map();
     this.nextId = 0;
-    this.ready = null;
+    const code = new Blob([`(${networkWorker})()`], { type: "text/javascript" });
+    this.worker = new Worker(URL.createObjectURL(code));
+    this.worker.onmessage = ({ data }) => {
+      const { resolve, reject } = this.waiting.get(data.id);
+      this.waiting.delete(data.id);
+      data.error ? reject(new Error(data.error)) : resolve(data.answer);
+    };
+    this.started = loadRuntime(device).then(runtime => this.send({ type: "start", runtime, device }));
   }
 
   send(message) {
@@ -56,26 +64,55 @@ class Network {
       this.worker.postMessage({ ...message, id });
     });
   }
+}
+
+let gpuEngine = null;
+
+// One network: loads its files on first use, then answers run(image) calls.
+// On the graphics card all networks share one worker; on the processor each has its own,
+// so they run side by side. If the graphics card fails, the network moves to the processor.
+class Network {
+  constructor(name) {
+    this.name = name;
+    this.device = null;
+    this.ready = null;
+  }
+
+  async open(device) {
+    const engine = device === "gpu" ? gpuEngine ??= new Engine("gpu") : new Engine("cpu");
+    await engine.started;
+    const model = await loadFile("models", this.name, PET_MODELS[this.name].parts);
+    await engine.send({ type: "open", name: this.name, model });
+    this.engine = engine;
+    this.device = device;
+  }
 
   load() {
     this.ready ??= (async () => {
-      const runtime = await loadRuntime();
-      const model = await loadParts("models", this.name, PET_MODELS[this.name].parts);
-      const code = new Blob([`(${networkWorker})()`], { type: "text/javascript" });
-      this.worker = new Worker(URL.createObjectURL(code));
-      this.worker.onmessage = ({ data }) => {
-        const { resolve, reject } = this.waiting.get(data.id);
-        this.waiting.delete(data.id);
-        data.error ? reject(new Error(data.error)) : resolve(data.answer);
-      };
-      await this.send({ type: "start", runtime, model });
+      const device = await (Network.device ??= chooseDevice());
+      try {
+        await this.open(device);
+      } catch (error) {
+        if (device === "cpu") throw error;
+        console.warn(`${this.name}: graphics card failed, using the processor.`, error);
+        await this.open("cpu");
+      }
     })();
-    this.ready.catch(() => { this.ready = null; });      // a failed download can be tried again
+    this.ready.catch(() => { this.ready = null; });      // a failed load can be tried again
     return this.ready;
   }
 
   async run(image) {
     await this.load();
-    return this.send({ type: "run", image });
+    const job = { type: "run", name: this.name, image };
+    try {
+      return await this.engine.send(job);
+    } catch (error) {
+      if (this.device === "cpu") throw error;
+      console.warn(`${this.name}: graphics card failed, using the processor.`, error);
+      this.ready = this.open("cpu");
+      await this.ready;
+      return this.engine.send(job);
+    }
   }
 }

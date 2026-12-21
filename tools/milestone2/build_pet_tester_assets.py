@@ -22,7 +22,10 @@ from src.milestone2.step01_prepare_data import CACHE_SIZE, SEED, load_index, spl
 from tools.milestone2.export_web_models import PART_CHARS
 
 PAGE_DIR = config.ROOT / "dashboard" / "pet_tester"
-RUNTIME_FILES = {"ort_js": "ort.wasm.min.js", "ort_mjs": "ort-wasm-simd-threaded.mjs", "ort_wasm": "ort-wasm-simd-threaded.wasm"}
+RUNTIME_FILES = {                  # one version for the processor and one for the graphics card (WebGPU)
+    "cpu_js": "ort.wasm.min.js", "cpu_mjs": "ort-wasm-simd-threaded.mjs", "cpu_wasm": "ort-wasm-simd-threaded.wasm",
+    "gpu_js": "ort.webgpu.min.js", "gpu_mjs": "ort-wasm-simd-threaded.asyncify.mjs",
+    "gpu_wasm": "ort-wasm-simd-threaded.asyncify.wasm"}
 
 
 def data_url(data, kind):
@@ -32,8 +35,9 @@ def data_url(data, kind):
 def pack_runtime(dist):
     for name, file in RUNTIME_FILES.items():
         text = base64.b64encode((dist / file).read_bytes()).decode()
-        assert len(text) <= PART_CHARS
-        (PAGE_DIR / "runtime" / f"{name}.0.js").write_text(f'petPart("{name}",0,"{text}");\n')
+        for i in range(0, len(text), PART_CHARS):
+            part = i // PART_CHARS
+            (PAGE_DIR / "runtime" / f"{name}.{part}.js").write_text(f'petPart("{name}",{part},"{text[i:i + PART_CHARS]}");\n')
 
 
 def build_gallery():

@@ -18,25 +18,43 @@ function addScript(src) {
   });
 }
 
-// Returns the base64 pieces of one file and forgets them, so the memory can be freed.
-async function loadParts(folder, name, count) {
-  const texts = [];
-  for (let i = 0; i < count; i++) {
+// Returns the bytes of one file. The browser decodes the base64 itself (a data: address),
+// which stays fast even in browsers that run JavaScript slowly for security.
+async function loadFile(folder, name, count) {
+  const parts = await Promise.all(Array.from({ length: count }, async (_, i) => {
     await addScript(`${folder}/${name}.${i}.js`);
-    texts.push(petParts[`${name}.${i}`]);
+    const text = petParts[`${name}.${i}`];
     delete petParts[`${name}.${i}`];
-  }
-  return texts;
+    return (await fetch(`data:application/octet-stream;base64,${text}`)).blob();
+  }));
+  return new Blob(parts).arrayBuffer();
 }
 
-let runtimePromise = null;
+// "gpu" when the browser can use a real graphics card (WebGPU), otherwise "cpu".
+// Adding ?device=cpu or ?device=gpu to the address forces one of them.
+async function chooseDevice() {
+  const forced = new URLSearchParams(location.search).get("device");
+  if (forced) return forced;
+  try {
+    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
+    return adapter && !(adapter.info?.isFallbackAdapter ?? adapter.isFallbackAdapter) ? "gpu" : "cpu";
+  } catch {
+    return "cpu";
+  }
+}
 
-// The runtime is shared by all networks, so it is loaded once.
-function loadRuntime() {
-  runtimePromise ??= (async () => ({
-    js: await loadParts("runtime", "ort_js", 1),
-    mjs: await loadParts("runtime", "ort_mjs", 1),
-    wasm: await loadParts("runtime", "ort_wasm", 1),
-  }))();
-  return runtimePromise;
+const runtimes = {};
+
+// The ONNX runtime for one device: its script, its helper module and its WebAssembly file.
+function loadRuntime(device) {
+  runtimes[device] ??= (async () => {
+    const [js, mjs, wasm] = await Promise.all([
+      loadFile("runtime", `${device}_js`, 1),
+      loadFile("runtime", `${device}_mjs`, 1),
+      loadFile("runtime", `${device}_wasm`, device === "gpu" ? 2 : 1),
+    ]);
+    return { js, mjs, wasm };
+  })();
+  runtimes[device].catch(() => { delete runtimes[device]; });
+  return runtimes[device];
 }

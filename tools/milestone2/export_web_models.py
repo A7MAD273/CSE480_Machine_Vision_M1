@@ -8,7 +8,7 @@ and turned back into 32-bit floats when the page loads them; all calculations st
 A page opened with a double click cannot read binary files next to it, so each ONNX file is
 written as base64 text inside small .js files that the page loads with <script>.
 
-Run:  python -m tools.milestone2.export_web_models          (needs: pip install onnx onnxruntime)
+Run:  python -m tools.milestone2.export_web_models          (needs: pip install onnx onnxslim)
 """
 import argparse
 import base64
@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+import onnxslim
 import torch
 from onnx import helper, numpy_helper
 
@@ -137,7 +138,7 @@ def main():
         path = args.onnx_dir / f"{name}.onnx"
         torch.onnx.export(load_model(name, args.weights), (image,), str(path), opset_version=OPSET,
                           input_names=["image"], output_names=outputs, dynamo=False)
-        model = store_weights_as_int8(onnx.load(str(path)))
+        model = store_weights_as_int8(onnxslim.slim(str(path)))      # slim: remove constant calculations
         onnx.checker.check_model(model)
         small = args.onnx_dir / f"{name}.int8.onnx"
         onnx.save(model, str(small))

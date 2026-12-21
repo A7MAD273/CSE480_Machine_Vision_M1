@@ -3,6 +3,7 @@
 const SIZE = 256;                 // every network reads a 256 x 256 image
 const SCORE_THRESHOLD = 0.5;      // same as step 10: a detection counts above this score
 const MAX_SIDE = 1400;            // very large photos are drawn at this size on screen
+const SLOW_MS = 8000;             // ConvNeXt-Tiny normally needs about 0.6 s on a processor
 const CLASS_NAMES = ["Pet", "Background", "Border"];
 const CLASS_COLORS = [[10, 163, 140], [38, 60, 92], [242, 164, 19]];
 const PET_COLORS = [[10, 163, 140], [232, 93, 70], [92, 108, 224], [242, 164, 19]];
@@ -127,7 +128,7 @@ function showMessage(text) {
 function waiting(key) {
   if (!current) return `<p class="wait">Waiting for a photo</p>`;
   if (current.errors[key]) return `<p class="wait">Could not run: ${current.errors[key].replace(/</g, "&lt;")}</p>`;
-  return `<p class="wait busy">${networks[key].worker ? "Working" : "Loading the network"}</p>`;
+  return `<p class="wait busy">${networks[key].device ? "Working" : "Loading the network"}</p>`;
 }
 
 function card({ key, title, note }, body) {
@@ -186,6 +187,15 @@ function renderSegmenters() {
     }
   }
   $("segmenters").innerHTML = card(SEGMENTERS[0], semanticBody) + card(SEGMENTERS[1], instanceBody);
+}
+
+// Says where the networks run, and what to do when the browser is much slower than it should be.
+function renderDevice() {
+  const devices = new Set(LOAD_ORDER.map(key => networks[key].device).filter(Boolean));
+  if (!devices.size) return;
+  const slow = current?.results.convnext_tiny?.ms > SLOW_MS;
+  $("device").textContent = devices.has("gpu") ? "Running on your graphics card." : "Running on your processor.";
+  $("slow").hidden = !slow;
 }
 
 // ---------------------------------------------------------------- drawing on the photo
@@ -248,6 +258,7 @@ function render() {
   renderVerdict();
   renderClassifiers();
   renderSegmenters();
+  renderDevice();
   renderPhoto();
 }
 
@@ -307,3 +318,8 @@ addEventListener("paste", e => { if (e.clipboardData.files[0]) openPhoto(e.clipb
 
 buildGallery();
 render();
+
+// On this computer the files are local, so get the networks ready before the first photo.
+if (location.protocol === "file:") (async () => {
+  for (const key of LOAD_ORDER) await networks[key].load().catch(() => {});
+})();
