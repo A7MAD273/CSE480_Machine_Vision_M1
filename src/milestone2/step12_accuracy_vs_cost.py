@@ -26,6 +26,12 @@ M1_COST_ROWS = {"color": "Colour", "lbp": "LBP", "glcm": "GLCM", "hog": "HOG", "
                 "handcrafted": "All handcrafted", "transformer": "Swin-T backbone (frozen)",
                 "bovw": "BoVW (SIFT + V=100)"}
 
+# readable labels for the cost figure
+LABELS = {"K-NN on color": "K-NN on colour", "K-NN on lbp": "K-NN on LBP", "K-NN on glcm": "K-NN on GLCM",
+          "K-NN on hog": "K-NN on HOG", "K-NN on pooled_hog": "K-NN on pooled HOG",
+          "K-NN on handcrafted": "K-NN on all handcrafted", "K-NN on transformer": "K-NN on frozen Swin-T",
+          "K-NN on bovw": "K-NN on BoVW", "convnext_tiny tuned": "ConvNeXt-Tiny, tuned"}
+
 DIAGRAMS = {
     "EfficientNet-B0 (CNN)": ["input 3x224x224", "stem conv 3x3\n(frozen)", "MBConv stages 1-6\n(frozen)",
                               "MBConv stage 7 +\nconv 1x1 (fine-tuned)", "global avg pool\n1280",
@@ -80,16 +86,29 @@ def m2_points():
 
 
 def plot_accuracy_vs_cost(table):
-    fig, ax = plt.subplots(figsize=(10, 6))
-    for m, marker in [("M1", "o"), ("M2", "s")]:
-        part = table[table["milestone"] == m]
-        ax.scatter(part["ms_per_image"], part["test_acc"], marker=marker, s=60, label=f"Milestone {m[1]}")
-        for _, r in part.iterrows():
-            ax.annotate(r["configuration"], (r["ms_per_image"], r["test_acc"]), fontsize=7,
-                        xytext=(4, 3), textcoords="offset points")
-    ax.set_xscale("log"); ax.set_xlabel("time to classify one image on our CPU (ms, log scale)")
-    ax.set_ylabel("TEST accuracy"); ax.grid(alpha=0.3); ax.legend()
-    ax.set_title("Accuracy against cost, every configuration of both milestones")
+    """Left: every configuration. Right: zoom on the accurate ones, which are too close to label on the left."""
+    fig, (full, zoom) = plt.subplots(1, 2, figsize=(13, 6))
+    for ax in (full, zoom):
+        for m, marker in [("M1", "o"), ("M2", "s")]:
+            part = table[table["milestone"] == m]
+            ax.scatter(part["ms_per_image"], part["test_acc"], marker=marker, s=60, label={"M1": "Milestone 1 (K-NN on each feature set)", "M2": "Milestone 2 (fine-tuned networks)"}[m])
+        ax.set_xlabel("time to classify one image on our CPU (ms)"); ax.set_ylabel("TEST accuracy"); ax.grid(alpha=0.3)
+    # (x, y) shift in points and alignment of the labels that would touch each other
+    shifts = {"K-NN on hog": (0, 9, "center"), "K-NN on pooled_hog": (0, -17, "center"),
+              "K-NN on lbp": (0, 9, "center"), "K-NN on glcm": (0, -17, "center"), "K-NN on color": (0, 9, "center"),
+              "K-NN on handcrafted": (0, 9, "center"), "K-NN on bovw": (0, -17, "center"),
+              "K-NN on transformer": (8, 5, "left"), "K-NN on mRMR k=100": (8, -10, "left"),
+              "ConvNeXt-Tiny (our choice)": (0, 10, "right"), "convnext_tiny tuned": (8, 5, "left"),
+              "EfficientNet-B0 (CNN)": (0, -18, "center"), "Swin-Tiny (transformer)": (0, 10, "center"),
+              "K-NN on ALL": (0, 10, "center")}
+    for _, r in table.iterrows():
+        name = r["configuration"]
+        dx, dy, ha = shifts.get(name, (8, 4, "left"))
+        (zoom if r["test_acc"] > 0.5 else full).annotate(LABELS.get(name, name).replace("K-NN on ", ""), (r["ms_per_image"], r["test_acc"]),
+                                                         fontsize=9, xytext=(dx, dy), textcoords="offset points", ha=ha)
+    full.set_xscale("log"); full.set_ylim(0, 1); full.set_title("Every configuration (log time scale)"); full.legend(loc="center left")
+    zoom.set_xlim(15, 80); zoom.set_ylim(0.73, 0.96); zoom.set_title("Zoom on the accurate configurations")
+    fig.suptitle("Accuracy against cost, every configuration of both milestones")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig14_accuracy_vs_cost.png", dpi=120)
     plt.close(fig)

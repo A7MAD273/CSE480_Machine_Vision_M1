@@ -13,25 +13,77 @@ import numpy as np
 import pandas as pd
 
 from src import config
-from src.milestone1.reporting.report import (CSS, TEAM, TEAM_NAME, _contrib_cell, _find_pages, _p, _postprocess,
+from src.milestone1.reporting.report import (CSS, TEAM, TEAM_NAME, _find_pages, _p, _postprocess,
                                              _render_pdf)
 
 M2 = config.ROOT / "results" / "milestone2"
 R = config.ROOT / "report" / "milestone2"
 FIG2 = "../../results/milestone2/figures"
 
-# Milestone 2 split: one notebook (three numbered steps) per member, same order as TEAM
-CONTRIB_M2 = {
-    "Ahmed Khaled Mohamed Abdellfattah": ["Notebook 1: steps 01-03", "Image and trimap cache at 256 x 256, PyTorch datasets",
-                                          "Shared training and evaluation loop (freezing, AdamW, early stopping)",
-                                          "EfficientNet-B0 fine-tuning"],
-    "Omar Kashef": ["Notebook 2: steps 04-06", "Swin-Tiny fine-tuning", "ConvNeXt-Tiny fine-tuning",
-                    "Table 2.1, training curves and confusion matrices"],
-    "Tervina Samir": ["Notebook 3: steps 07-09", "Random search of seven hyper-parameters",
-                      "Final tuned classifier and Table 2.4", "DeepLabV3 semantic segmentation and Table 2.2"],
-    "Mohamed Ashraf Salem": ["Notebook 4: steps 10-12", "Mask R-CNN instance segmentation and Table 2.3",
-                             "Semantic versus instance comparison on TEST", "Accuracy versus cost and network diagrams"],
-}
+# readable names of the configurations in Table 10
+CONFIG_NAMES = {"K-NN on color": "K-NN on colour", "K-NN on lbp": "K-NN on LBP", "K-NN on glcm": "K-NN on GLCM",
+                "K-NN on hog": "K-NN on HOG", "K-NN on pooled_hog": "K-NN on pooled HOG",
+                "K-NN on handcrafted": "K-NN on all handcrafted", "K-NN on transformer": "K-NN on frozen Swin-T",
+                "K-NN on bovw": "K-NN on BoVW", "convnext_tiny tuned": "ConvNeXt-Tiny, tuned"}
+
+# Section 7, written by hand: the four parts of Milestone 2 and who covers what
+CONTRIB_CSS = """
+.contrib table{table-layout:fixed} .contrib th{white-space:normal!important} .contrib code{font-size:6.6pt;overflow-wrap:anywhere}
+.contrib th:nth-child(1){width:4%} .contrib th:nth-child(2){width:31%} .contrib td:nth-child(3),.contrib th:nth-child(3){width:26%}
+.contrib th:nth-child(4){width:21%} .contrib th:nth-child(5){width:11%} .contrib th:nth-child(6){width:7%} .contrib td:nth-child(5){white-space:normal!important}
+.contrib table{width:100%;font-size:7.4pt;line-height:1.28} .contrib td{text-align:left;white-space:normal;padding:4px 5px;vertical-align:top} .contrib th{padding:4px 5px} .contrib td.nowrap{white-space:nowrap;text-align:center} .contrib td.share{white-space:nowrap;text-align:center;font-weight:700} .contrib .together{margin-top:8px;padding:7px 10px;background:#faf8f0;border-left:3.5px solid #d4a017;font-size:8pt;line-height:1.35;text-align:left}
+"""
+CONTRIBUTIONS = """<div class="contrib">
+<p><strong>Milestone 2: Individual contributions</strong></p>
+<p>CSE480 Machine Vision, Fall 26 · Fine-tuned networks and segmentation on Oxford-IIIT Pet · Repository: <a href="https://github.com/A7MAD273/CSE480_Machine_Vision_M1">https://github.com/A7MAD273/CSE480_Machine_Vision_M1</a> (branch <code>main</code>, tag <code>m2-final</code>)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Part of Milestone 2</th>
+<th>Code</th>
+<th>Tables and figures</th>
+<th>Report sections</th>
+<th style="white-space:nowrap">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nowrap">1</td>
+<td><strong>The three classifiers and their cost</strong><br>Fine-tuning EfficientNet-B0, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 6 trials (2 learning rates each); parameters, size, training and inference time.<br><br><strong>Semantic segmentation (model)</strong><br>DeepLabV3 with a pretrained MobileNetV3-Large encoder for pet, background and border.</td>
+<td><code>step02_training_loop.py</code> (<code>build_classifier</code>, freezing, <code>predict</code>), <code>step03_cnn_efficientnet.py</code>, <code>step04_transformer_swin.py</code>, <code>step05_convnext.py</code>, <code>step06_compare_classifiers.py</code>, <code>build_model</code> in <code>step09_semantic_segmentation.py</code></td>
+<td>Table 2.1 (Table 3); Figure 1 (network block diagrams); Figure 3 (confusion matrices); Figure 6 (predictions)</td>
+<td>2.2, 3, 5.1</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">2</td>
+<td><strong>Hyperparameter search and accuracy vs cost</strong><br>Random search of 7 hyperparameters, 10 trials on VAL, the chosen setting retrained and evaluated on TEST once; accuracy against cost for both milestones.<br><br><strong>Semantic segmentation (training and results)</strong><br>Learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
+<td><code>step07_random_search.py</code>, <code>step08_final_tuned_model.py</code>, <code>step12_accuracy_vs_cost.py</code>, <code>step09_semantic_segmentation.py</code>, <code>notebooks/milestone2/member3_tuning_semantic_segmentation.ipynb</code></td>
+<td>Table 2.4 (Table 4); Figure 4 (VAL accuracy per hyperparameter); Figure 5 (tuned curve); Table 10 &amp; Figure 9 (accuracy vs cost); Table 2.2 (Tables 5–6); Figure 7, left half (DeepLabV3 curves)</td>
+<td>2.3, 2.4, 5.2, 5.3, 5.6</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">3</td>
+<td><strong>Instance segmentation and the comparison</strong><br>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with DeepLabV3 on the same TEST photos.</td>
+<td><code>step10_instance_segmentation.py</code>, <code>step11_compare_segmentation.py</code>, <code>notebooks/milestone2/member4_instance_segmentation_cost.ipynb</code></td>
+<td>Table 2.3 (Tables 7–8); Table 9 (pet IoU); Figure 1 (Mask R-CNN block diagram); Figure 7, right half (Mask R-CNN curves); Figure 8 (segmentation examples)</td>
+<td>2.5, 5.4, 5.5</td>
+<td class="share">25%</td>
+</tr>
+<tr>
+<td class="nowrap">4</td>
+<td><strong>Data and training core</strong><br>Image and mask caches (256×256), CPU batches and augmentation, the shared training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
+<td><code>step01_prepare_data.py</code>, <code>src/config.py</code>, <code>train_classifier</code> and <code>run_trials</code> in <code>step02_training_loop.py</code>, <code>tests/milestone2/test_milestone2.py</code>, <code>tools/milestone2/make_notebooks.py</code></td>
+<td>Figure 2 (classifier training curves); Table 12 (Appendix A); split and time-budget protocol</td>
+<td>1, 2.1, 4, Appendix A</td>
+<td class="share">25%</td>
+</tr>
+</tbody>
+</table>
+<div class="together"><strong>Done together by all four:</strong> the Summary and Section 6 (Discussion), the final test run and report build, the <code>m2-final</code> tag, and the oral-exam rehearsal (each member questioned on parts that are not their own). Every member can explain and change any part of the code.</div>
+</div>"""
 
 
 def j(path):
@@ -116,7 +168,7 @@ Table: Main results on TEST (every setting chosen on VAL)
     sem_rows = "".join(f"| lr = {t['lr']} | {t['best_epoch']} | {pc(t['best_val_mean_iou'])} | {t['train_seconds'] / 60:.0f} |\n" for t in SEM["trials"])
     ins_rows = "".join(f"| lr = {t['lr']} | {t['best_epoch']} | {pc(t['best_val_mask_ap'])} | {pc(max(t['val_box_ap']))} | {t['train_seconds'] / 60:.0f} |\n" for t in INS["trials"])
     sv, st, iv, it = SEM["val"], SEM["test"], INS["val"], INS["test"]
-    cost_rows = "".join(f"| {r['milestone']} | {r['configuration']} | {pc(r['test_acc'])} | {r['ms_per_image']:.1f} |\n" for _, r in D["t25"].iterrows())
+    cost_rows = "".join(f"| {r['milestone']} | {CONFIG_NAMES.get(r['configuration'], r['configuration'])} | {pc(r['test_acc'])} | {r['ms_per_image']:.1f} |\n" for _, r in D["t25"].iterrows())
 
     md["body"] = f"""## 1 Data and Splits
 The dataset is Oxford-IIIT Pet [1]: 7,349 images of 37 breeds, each with a breed label and a trimap (pet, background, border).
@@ -182,6 +234,12 @@ highest VAL mask AP. Box AP and mask AP at IoU 0.5 and averaged over IoU 0.5:0.9
 ## 3 Network Architectures
 ![Block diagrams of the five networks; blue blocks are pretrained and frozen, green blocks are pretrained and fine-tuned (or have no weights), orange blocks are new]({FIG2}/fig15_network_diagrams.png)
 
+The three classifiers share one pattern: the early layers, which detect general edges and textures, stay frozen, the last stage is fine-tuned,
+and a new linear layer gives the 37 breed scores. DeepLabV3 keeps the spatial map instead of pooling it: its encoder and ASPP module give a
+coarse feature map, a new 1 × 1 convolution turns it into three class scores, and the result is upsampled to 256 × 256. Mask R-CNN works in two steps: the
+RPN proposes boxes on the FPN features, then separate heads classify each box, refine it and draw a 28 × 28 mask inside it. The frozen Swin-Tiny of
+Milestone 1 has the same diagram as Swin-Tiny here, with every block frozen and no head: its 768 pooled values go directly to the K-NN.
+
 | Network | Input → output | Parameters (trainable) | Pretrained on | Frozen | Fine-tuned | New head |
 |---|---|---|---|---|---|---|
 | EfficientNet-B0 | 3×224×224 → 37 | {E['params_total'] / 1e6:.1f} M ({E['params_trainable'] / 1e6:.1f} M) | ImageNet-1k | stem + MBConv stages 1–6 | MBConv stage 7 + 1×1 conv | dropout + linear 1280→37 |
@@ -192,6 +250,9 @@ highest VAL mask AP. Box AP and mask AP at IoU 0.5 and averaged over IoU 0.5:0.9
 | Swin-Tiny (Milestone 1) | 3×224×224 → 768 | 27.5 M (0) | ImageNet-1k | everything | none | none (K-NN on the embedding) |
 
 Table: Architectures, sizes and which layers are pretrained, frozen, fine-tuned or new
+
+Swin-Tiny and ConvNeXt-Tiny have almost the same total and trainable size, so they differ mainly in the type of layer (attention or convolution).
+EfficientNet-B0 trains about thirteen times fewer weights. Only DeepLabV3 is trained completely; in Mask R-CNN about half of the weights stay frozen.
 
 ## 4 Protocol
 - **What is fitted on which split:** all weights on TRAIN only; learning rates, epochs, the best classifier and the hyper-parameters on VAL only;
@@ -225,7 +286,8 @@ The higher learning rate (10⁻³) won for all three networks.
 ![TEST confusion matrices of the three networks (rows normalised)]({FIG2}/fig9_classifier_confusions.png)
 
 The confusion matrices are strongly diagonal. The remaining errors are concentrated in a few pairs of visually similar breeds of the same species,
-not spread over all classes as with the handcrafted features of Milestone 1.
+not spread over all classes as with the handcrafted features of Milestone 1. The same three pairs are among the four most confused in all networks:
+Staffordshire Bull Terrier and American Pit Bull Terrier, Birman and Ragdoll, and Egyptian Mau and Bengal.
 
 ### 5.2 Hyper-parameter tuning (Table 2.4)
 | Trial | lr | weight decay | batch | dropout | label smoothing | min crop | blocks | epochs | VAL acc | min | TEST acc / F1 |
@@ -236,15 +298,27 @@ Table: Table 2.4, every random-search trial on ConvNeXt-Tiny (3 epochs each) and
 Trial {best_trial['trial']} gave the highest VAL accuracy ({pc(best_trial['val_acc'])}): learning rate {float(best_trial['lr']):g}, weight decay
 {float(best_trial['weight_decay']):g}, batch size {int(best_trial['batch_size'])}, no dropout, no label smoothing, crop scale {float(best_trial['min_crop_scale']):g} and two fine-tuned blocks.
 Retrained for 6 epochs it reached {pc(T['val_acc'])} on VAL and **{pc(T['test_acc'])} on TEST ({pc(T['test_f1'])} macro-F1)**, the same TEST accuracy
-as the untuned ConvNeXt-Tiny. {"Trial " + str(failed.iloc[0]['trial']) + " diverged (" + pc(failed.iloc[0]['val_acc']) + "): the largest learning rate (0.003) together with three fine-tuned blocks made the updates too large. " if len(failed) else ""}The learning
-rate is therefore the most sensitive hyper-parameter; two fine-tuned blocks were better than one (too little capacity) and than three (slower and
-less stable); dropout and label smoothing changed VAL accuracy by less than one point.
+as the untuned ConvNeXt-Tiny. {"Trial " + str(failed.iloc[0]['trial']) + " diverged (" + pc(failed.iloc[0]['val_acc']) + "): the largest learning rate (0.003) together with three fine-tuned blocks made the updates too large. " if len(failed) else ""}A too large
+learning rate is therefore the main risk, and it grows with the number of fine-tuned blocks.
 
 ![VAL accuracy against each tuned hyper-parameter (the diverged trial is not drawn)]({FIG2}/fig10_val_accuracy_vs_hyperparameters.png)
 
+The clearest patterns are in the batch size and the number of fine-tuned blocks: the two best trials (95.2 % and 96.2 %) both use batch size 16 and
+two blocks, and no trial with batch size 64 exceeds 94.8 %. The two trials without weight decay are the two weakest of those drawn (91.4 % and 92.7 %). Dropout,
+label smoothing and crop scale show no clear trend. Each trial changes all seven values at once and there are only ten trials, so
+these plots show tendencies and not the separate effect of one hyper-parameter.
+
 ![Training and validation accuracy of the tuned ConvNeXt-Tiny]({FIG2}/fig10b_tuned_curve.png)
 
+TRAIN accuracy rises from 82.9 % to 99.9 % in six epochs, while VAL accuracy moves only from 93.8 % to 95.8 %, with a small dip at epoch 3. The
+best VAL value is reached at epoch 5 and repeated at epoch 6, so more epochs would mostly fit TRAIN better. The final 95.8 % is slightly below the
+96.2 % of the 3-epoch search trial, a difference of three VAL images.
+
 ![TEST images with the true breed and the breed predicted by the tuned network (green correct, red wrong)]({FIG2}/fig11_tuned_predictions.png)
+
+Seven of the eight images are classified correctly despite different poses, backgrounds and lighting. The one mistake, a Birman predicted as Ragdoll, is
+typical: these two long-haired, colour-pointed cats are the second most confused pair of the tuned network (24 of its 227 TEST errors), after
+Staffordshire Bull Terrier and American Pit Bull Terrier (30 errors). The ten most confused pairs cause 59 % of all errors.
 
 ### 5.3 Semantic segmentation (Table 2.2)
 | Setting | Best epoch | VAL mean IoU | Training (min) |
@@ -283,6 +357,10 @@ outline moves the box edge more than it changes the mask. Mask R-CNN is about {i
 
 ![Training loss and VAL metric of the two segmentation models]({FIG2}/fig13_segmentation_curves.png)
 
+For DeepLabV3 the TRAIN loss falls at every epoch and the VAL mean IoU is still rising at epoch 6 (from 74.9 % to 77.7 % with the smaller learning rate), so
+the model is not over-fitting yet. Mask R-CNN gains most between epochs 1 and 2; with learning rate 0.01 the VAL mask AP rises from 77.2 % to 80.9 %, while
+with 0.005 it peaks at epoch 2 (80.6 %) and then stays level. The two learning rates end within 0.3 points of each other.
+
 ### 5.5 Semantic versus instance masks on TEST
 | Model | Pet IoU (all TEST pixels) | Mean pet IoU per image | Strict pet-class IoU | Images where better |
 |---|---|---|---|---|
@@ -291,11 +369,18 @@ outline moves the box edge more than it changes the mask. Mask R-CNN is about {i
 
 Table: Pet IoU of both models on the same 3,669 TEST images (pet = pet + border for both, as Mask R-CNN was trained on merged masks)
 
-Both models reach about 90 % pet IoU. The semantic model is slightly better overall because it predicts every pixel at full resolution, while
-Mask R-CNN predicts a 28 × 28 mask inside each box and upsamples it, which blurs thin parts. Mask R-CNN is better when the background resembles
-the animal: it first localises one object and then cuts it out. Its failure mode is a missed detection, which gives an IoU of zero.
+Both models reach about 90 % pet IoU. The semantic model is slightly better overall, by 0.8 points over all pixels and 0.4 points per
+image, and it wins on 59 % of the images. The output resolution does not explain this, because both networks predict a coarse map and upsample it: DeepLabV3 one map
+for the whole image, Mask R-CNN a 28 × 28 mask inside each box. A more likely reason is the training: DeepLabV3 was trained completely for six epochs with a loss on
+every pixel, while Mask R-CNN kept its body frozen and had three epochs. The failure mode of Mask R-CNN is a missed detection, which gives an IoU of
+zero; this happened in 2 TEST images. Seven more images score zero for both models because their trimap contains no pet.
 
 ![TEST examples from the image where Mask R-CNN wins most (top) to the image where the semantic model wins most (bottom)]({FIG2}/fig12_segmentation_examples.png)
+
+In the first row the cat lies in a cushion of a similar colour: the semantic model labels most of the cushion as pet (IoU 0.30), while Mask R-CNN first localises
+the animal and then cuts it out (0.81). In the three middle rows, which are typical images, both models give almost the same silhouette (0.90 to 0.94) and
+differ only at the outline, the tail and the paws. In the last row the dog is small and dark: Mask R-CNN does not detect it (0.00), while the semantic model
+still finds it (0.83).
 
 ### 5.6 Accuracy against cost across both milestones
 | Milestone | Configuration | TEST accuracy | ms per image |
@@ -328,12 +413,7 @@ point are not significant. Fourteen trimaps contain no pet and were kept. The tr
 pictures with two pets have a single merged instance.
 
 ## 7 Individual Contributions
-<div class="contrib" markdown="1">
-
-| Member | ID | Contribution |
-|---|---|---|
-""" + "".join(f"| {n} | {i} | {_contrib_cell(CONTRIB_M2[n])} |\n" for n, i in TEAM) + """
-</div>
+""" + CONTRIBUTIONS + """
 
 Table: Individual contributions to Milestone 2
 
@@ -364,7 +444,7 @@ Table: Individual contributions to Milestone 2
 
 Table: The twelve numbered steps of Milestone 2 and their outputs
 
-Each team member runs three steps from one notebook in `notebooks/milestone2/` (`member1` to `member4`). The notebooks read the saved
+The twelve steps are run from four notebooks in `notebooks/milestone2/` (`member1` to `member4`), three steps in each. They read the saved
 results in a few seconds; setting `RETRAIN = True` trains again. Trained weights are written to `data/weights/` and are not committed.
 This report is rebuilt with `python -m src.milestone2.build_report`.
 """
@@ -396,7 +476,7 @@ def build_report():
         toc = "".join(row("l2" if lvl == "h2" else "l3", a, t, pages) for a, lvl, t in heads)
         lof = "".join(row("lf", a, t, pages) for a, t in figs)
         lot = "".join(row("lt", a, t, pages) for a, t in tabs)
-        return (f"<!doctype html><html><head><meta charset='utf-8'><title>CSE480 Milestone 2 Report</title><style>{CSS}</style></head><body>"
+        return (f"<!doctype html><html><head><meta charset='utf-8'><title>CSE480 Milestone 2 Report</title><style>{CSS}{CONTRIB_CSS}</style></head><body>"
                 f"{cover}<section class='summary'>{summary.replace('<h2', '<h2 style=\"break-before:page\"', 1)}</section>"
                 f"<section class='toc'><h2>Table of Contents</h2>{toc}</section>"
                 f"<section class='toc'><h2>List of Figures</h2>{lof}</section>"
