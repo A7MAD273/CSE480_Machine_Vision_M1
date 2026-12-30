@@ -28,9 +28,9 @@ CONFIG_NAMES = {"K-NN on color": "K-NN on colour", "K-NN on lbp": "K-NN on LBP",
 
 # Section 7, written by hand: the four parts of Milestone 2 and who covers what
 CONTRIB_CSS = """
-.contrib table{table-layout:fixed} .contrib th{white-space:normal!important} .contrib code{font-size:6.6pt;overflow-wrap:anywhere}
-.contrib th:nth-child(1){width:4%} .contrib th:nth-child(2){width:31%} .contrib td:nth-child(3),.contrib th:nth-child(3){width:26%}
-.contrib th:nth-child(4){width:21%} .contrib th:nth-child(5){width:11%} .contrib th:nth-child(6){width:7%} .contrib td:nth-child(5){white-space:normal!important}
+.contrib td:first-child{white-space:normal!important} .contrib table{table-layout:fixed} .contrib th{white-space:normal!important} .contrib code{font-size:6.6pt;overflow-wrap:anywhere}
+.contrib th:nth-child(1){width:15%} .contrib th:nth-child(2){width:27%} .contrib td:nth-child(3),.contrib th:nth-child(3){width:23%}
+.contrib th:nth-child(4){width:18%} .contrib th:nth-child(5){width:10%} .contrib th:nth-child(6){width:7%} .contrib td:nth-child(5){white-space:normal!important}
 .contrib table{width:100%;font-size:7.4pt;line-height:1.28} .contrib td{text-align:left;white-space:normal;padding:4px 5px;vertical-align:top} .contrib th{padding:4px 5px} .contrib td.nowrap{white-space:nowrap;text-align:center} .contrib td.share{white-space:nowrap;text-align:center;font-weight:700} .contrib .together{margin-top:8px;padding:7px 10px;background:#faf8f0;border-left:3.5px solid #d4a017;font-size:8pt;line-height:1.35;text-align:left}
 """
 CONTRIBUTIONS = """<div class="contrib">
@@ -39,7 +39,7 @@ CONTRIBUTIONS = """<div class="contrib">
 <table>
 <thead>
 <tr>
-<th>#</th>
+<th>Member</th>
 <th>Part of Milestone 2</th>
 <th>Code</th>
 <th>Tables and figures</th>
@@ -49,7 +49,7 @@ CONTRIBUTIONS = """<div class="contrib">
 </thead>
 <tbody>
 <tr>
-<td class="nowrap">1</td>
+<td><strong>Omar Kashef</strong><br>23P0298</td>
 <td><strong>The three classifiers and their cost</strong><br>Fine-tuning EfficientNet-B0, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 6 trials (2 learning rates each); parameters, size, training and inference time.<br><br><strong>Semantic segmentation (model)</strong><br>DeepLabV3 with a pretrained MobileNetV3-Large encoder for pet, background and border.</td>
 <td><code>step02_training_loop.py</code> (<code>build_classifier</code>, freezing, <code>predict</code>), <code>step03_cnn_efficientnet.py</code>, <code>step04_transformer_swin.py</code>, <code>step05_convnext.py</code>, <code>step06_compare_classifiers.py</code>, <code>build_model</code> in <code>step09_semantic_segmentation.py</code></td>
 <td>Table 2.1 (Table 3); Figure 1 (network block diagrams); Figure 3 (confusion matrices); Figure 6 (predictions)</td>
@@ -57,7 +57,7 @@ CONTRIBUTIONS = """<div class="contrib">
 <td class="share">25%</td>
 </tr>
 <tr>
-<td class="nowrap">2</td>
+<td><strong>Tervina Samir</strong><br>23P0363</td>
 <td><strong>Hyperparameter search and accuracy vs cost</strong><br>Random search of 7 hyperparameters, 10 trials on VAL, the chosen setting retrained and evaluated on TEST once; accuracy against cost for both milestones.<br><br><strong>Semantic segmentation (training and results)</strong><br>Learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
 <td><code>step07_random_search.py</code>, <code>step08_final_tuned_model.py</code>, <code>step12_accuracy_vs_cost.py</code>, <code>step09_semantic_segmentation.py</code>, <code>notebooks/milestone2/member3_tuning_semantic_segmentation.ipynb</code></td>
 <td>Table 2.4 (Table 4); Figure 4 (VAL accuracy per hyperparameter); Figure 5 (tuned curve); Table 10 &amp; Figure 9 (accuracy vs cost); Table 2.2 (Tables 5–6); Figure 7, left half (DeepLabV3 curves)</td>
@@ -65,7 +65,7 @@ CONTRIBUTIONS = """<div class="contrib">
 <td class="share">25%</td>
 </tr>
 <tr>
-<td class="nowrap">3</td>
+<td><strong>Ahmed Khaled Mohamed Abdellfattah</strong><br>23P0364</td>
 <td><strong>Instance segmentation and the comparison</strong><br>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with DeepLabV3 on the same TEST photos.</td>
 <td><code>step10_instance_segmentation.py</code>, <code>step11_compare_segmentation.py</code>, <code>notebooks/milestone2/member4_instance_segmentation_cost.ipynb</code></td>
 <td>Table 2.3 (Tables 7–8); Table 9 (pet IoU); Figure 1 (Mask R-CNN block diagram); Figure 7, right half (Mask R-CNN curves); Figure 8 (segmentation examples)</td>
@@ -73,7 +73,7 @@ CONTRIBUTIONS = """<div class="contrib">
 <td class="share">25%</td>
 </tr>
 <tr>
-<td class="nowrap">4</td>
+<td><strong>Mohamed Ashraf Salem</strong><br>23P0377</td>
 <td><strong>Data and training core</strong><br>Image and mask caches (256×256), CPU batches and augmentation, the shared training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
 <td><code>step01_prepare_data.py</code>, <code>src/config.py</code>, <code>train_classifier</code> and <code>run_trials</code> in <code>step02_training_loop.py</code>, <code>tests/milestone2/test_milestone2.py</code>, <code>tools/milestone2/make_notebooks.py</code></td>
 <td>Figure 2 (classifier training curves); Table 12 (Appendix A); split and time-budget protocol</td>
