@@ -19,6 +19,7 @@ from src.milestone1.reporting.report import (CSS, TEAM, TEAM_NAME, _find_pages, 
 M2 = config.ROOT / "results" / "milestone2"
 R = config.ROOT / "report" / "milestone2"
 FIG2 = "../../results/milestone2/figures"
+REPO_URL = "https://github.com/A7MAD273/CSE480_Machine_Vision_M1"
 
 # readable names of the configurations in Table 10
 CONFIG_NAMES = {"K-NN on color": "K-NN on colour", "K-NN on lbp": "K-NN on LBP", "K-NN on glcm": "K-NN on GLCM",
@@ -28,6 +29,8 @@ CONFIG_NAMES = {"K-NN on color": "K-NN on colour", "K-NN on lbp": "K-NN on LBP",
 
 # Section 7, written by hand: the four parts of Milestone 2 and who covers what
 CONTRIB_CSS = """
+tr:has(> :nth-child(7)) > *{white-space:normal!important;padding:2.5px 4px}
+tr:has(> :nth-child(10)) > td:not(:first-child):not(:last-child){white-space:nowrap!important}
 .contrib td:first-child{white-space:normal!important} .contrib table{table-layout:fixed} .contrib th{white-space:normal!important} .contrib code{font-size:6.6pt;overflow-wrap:anywhere}
 .contrib th:nth-child(1){width:15%} .contrib th:nth-child(2){width:27%} .contrib td:nth-child(3),.contrib th:nth-child(3){width:23%}
 .contrib th:nth-child(4){width:18%} .contrib th:nth-child(5){width:10%} .contrib th:nth-child(6){width:7%} .contrib td:nth-child(5){white-space:normal!important}
@@ -467,7 +470,8 @@ def build_report():
 <div class="title">Milestone 2 Report: Fine-Tuned Classifiers,<br>Semantic and Instance Segmentation</div>
 <div class="sub">Oxford-IIIT Pet, PyTorch, CPU training</div>
 <div class="names"><div style="margin-bottom:2mm">{TEAM_NAME}</div>{names}</div>
-<div class="date">Mechatronics Engineering Department<br>Fall 2026</div></section>"""
+<div class="date">Mechatronics Engineering Department<br>Fall 2026</div>
+<div class="date">Repository: <a href="{REPO_URL}">{REPO_URL}</a></div></section>"""
 
     def row(cls, anchor, text, pages):
         return f'<div class="row {cls}"><span class="t">{text}</span><span class="d"></span><span class="n">{pages.get(anchor, "")}</span></div>'
